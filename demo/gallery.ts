@@ -47,11 +47,11 @@ for (const button of document.querySelectorAll<HTMLElement>("[data-toast]")) {
 }
 
 document.querySelector("#undo-toast")!.addEventListener("click", () => {
-  toast("Moved to the pantry", { action: { label: "Undo", run: () => toast("Put back") } });
+  toast("Moved to the archive", { action: { label: "Undo", run: () => toast("Put back") } });
 });
 
 document.querySelector("#ask")!.addEventListener("click", async () => {
-  const yes = await ask({ title: "Share this?", body: "Anyone on your tailnet with the link can open it.", ok: "Share" });
+  const yes = await ask({ title: "Share this?", body: "Anyone with the link can open it.", ok: "Share" });
   toast(yes ? "Shared" : "Not shared");
 });
 

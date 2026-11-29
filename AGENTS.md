@@ -5,9 +5,9 @@ says what tofu is and how apps use it.
 
 ## What tofu is
 
-The shared look of Jorge's self-hosted web apps (pasta first, then daemon, kourier and others): CSS tokens,
-component classes, and a few Web Components. Apps depend on it by git tag (`github:jorgeper/tofu#vX.Y.Z`), so a
-change here reaches an app only when that app's tag is bumped.
+A shared look for any set of self-hosted web apps: CSS tokens, component classes, and a few Web Components.
+Apps depend on it by git tag (`github:jorgeper/tofu#vX.Y.Z`), so a change here reaches an app only when that
+app's tag is bumped.
 
 ## Rules
 
@@ -18,6 +18,10 @@ change here reaches an app only when that app's tag is bumped.
   that no token defines.
 - **Every class is `t-…`, every variable `--t-…`**, and a component's private variables have no prefix
   (`--btn-bg`).
+- **Tofu knows nothing about the apps that use it.** No app's name, wording, pictures or setup (its hosting,
+  its sign-in) goes in tofu: not in the code, the comments, the demo or the docs. Examples use made-up apps
+  (Photos, Files, Notes) and `example.net` addresses. Something an app needs goes in as a general component,
+  named for what it is, not for that app.
 - **Web Components draw into the light DOM** (no shadow root) so the CSS reaches them.
 - **The demo shows everything.** A new component, variant or state goes on `demo/index.html` in the same
   change, and a new pattern (a page layout, say) on a sample page. Check it with `bun run demo` in light,

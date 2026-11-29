@@ -12,11 +12,11 @@ const note = (kind: Note["kind"], title: string, body: string, ago: number, pinn
 });
 
 let notes: Note[] = [
-  note("Code", "Deploy pasta", "bun scripts/deploy.ts --from main", 2, true),
-  note("Link", "Tailscale serve docs", "https://tailscale.com/kb/1312/serve", 45),
-  note("Text", "Groceries", "Tofu, noodles, spring onions, chilli crisp", 60 * 5),
-  note("Text", "Name ideas", "tofu, bento, denim, stencil, gingham", 60 * 26, true),
-  note("Code", "Restart daemon", "systemctl --user restart daemon", 60 * 24 * 3),
+  note("Code", "Back up photos", "rsync -a ~/Photos backup:/photos", 2, true),
+  note("Link", "Trail map", "https://example.com/trail-map", 45),
+  note("Text", "Groceries", "Tofu, rice, spring onions, ginger", 60 * 5),
+  note("Text", "Gift ideas", "A good pen, a plant, a puzzle", 60 * 26, true),
+  note("Code", "Restart the web server", "sudo systemctl restart nginx", 60 * 24 * 3),
 ];
 let show: "all" | "pinned" = "all";
 let query = "";
@@ -53,7 +53,7 @@ function card(n: Note): HTMLElement {
       <button class="t-btn small" type="button" data-act="copy">Copy</button>
       <button class="t-btn small quiet" type="button" data-act="pin"></button>
       <span class="t-spacer"></span>
-      <button class="t-btn small quiet danger" type="button" data-act="toss">Toss</button>
+      <button class="t-btn small quiet danger" type="button" data-act="delete">Delete</button>
     </footer>`;
   el.querySelector(".t-chip")!.textContent = n.kind;
   el.querySelector(".t-card-title")!.textContent = n.title;
@@ -96,12 +96,12 @@ async function act(n: Note, what: string | undefined) {
     n.pinned = !n.pinned;
     draw();
     toast(n.pinned ? "Pinned" : "Unpinned");
-  } else if (what === "toss") {
-    if (n.pinned && !(await ask({ title: "Toss a pinned note?", body: `“${n.title}” is pinned.`, ok: "Toss", danger: true }))) return;
+  } else if (what === "delete") {
+    if (n.pinned && !(await ask({ title: "Delete a pinned note?", body: `“${n.title}” is pinned.`, ok: "Delete", danger: true }))) return;
     const before = notes;
     notes = notes.filter((m) => m !== n);
     draw();
-    toast("Tossed", {
+    toast("Deleted", {
       action: {
         label: "Undo",
         run: () => {

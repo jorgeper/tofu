@@ -18,9 +18,9 @@
   <script slot="apps" type="application/json">
     [
       { "name": "Tofu", "href": "/", "icon": "/icon.svg", "note": "This demo" },
-      { "name": "Pasta", "href": "https://pasta.example.ts.net", "note": "Scratchpad" },
-      { "name": "Daemon", "href": "https://daemon.example.ts.net" },
-      { "name": "Kourier", "href": "https://kourier.example.ts.net" }
+      { "name": "Photos", "href": "https://photos.example.net", "note": "Albums and backups" },
+      { "name": "Files", "href": "https://files.example.net" },
+      { "name": "Status", "href": "https://status.example.net" }
     ]
   </script>
 
@@ -51,7 +51,7 @@
         <h2 class="t-section-title">Section title</h2>
         <p>Body text is 17px. It has <a href="#type">links</a>, <code>inline code</code> and <kbd>⌘K</kbd> keys.</p>
         <p class="t-muted">Muted text, for what matters less.</p>
-        <pre><code>const pasta = await fetch("/api/items");</code></pre>
+        <pre><code>const items = await fetch("/api/items");</code></pre>
       </div></div>
     </section>
 
@@ -81,8 +81,8 @@
       <p>Two or three views of the same thing. The one shown is <code>aria-pressed="true"</code>, <code>aria-current="page"</code> or <code>.on</code>.</p>
       <div class="ex"><div class="ex-live t-stack">
         <div class="t-seg" role="group" aria-label="View">
-          <button type="button" aria-pressed="true">Scratchpad</button>
-          <button type="button" aria-pressed="false">Pantry</button>
+          <button type="button" aria-pressed="true">Inbox</button>
+          <button type="button" aria-pressed="false">Archive</button>
         </div>
         <div class="t-seg small" role="group" aria-label="Show">
           <button type="button" aria-pressed="false">Raw</button>
@@ -175,7 +175,7 @@
             <button class="t-btn small" type="button">Copy</button>
             <button class="t-btn small quiet" type="button">Download</button>
             <span class="t-spacer"></span>
-            <button class="t-btn small quiet danger" type="button">Toss</button>
+            <button class="t-btn small quiet danger" type="button">Delete</button>
           </footer>
         </article>
         <article class="t-card">
@@ -226,7 +226,7 @@
       <h2 class="t-section-title">Empty state</h2>
       <div class="ex"><div class="ex-live">
         <div class="t-empty">
-          <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><path d="M8 26h48v6a24 18 0 0 1-48 0zM4 26h56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><path d="M8 36l8-22h32l8 22v14H8zM8 36h14l3 6h14l3-6h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <b>Nothing here yet</b>
           Things you add show up here, newest first.
           <br><button class="t-btn primary" type="button">Add the first one</button>
@@ -256,9 +256,9 @@
         <div class="t-menu" id="demo-menu" popover role="menu">
           <div class="t-menu-label">Item</div>
           <button class="t-menu-item" type="button" role="menuitem">Rename</button>
-          <button class="t-menu-item" type="button" role="menuitem">Move to Everyone's</button>
+          <button class="t-menu-item" type="button" role="menuitem">Duplicate</button>
           <div class="t-menu-sep"></div>
-          <button class="t-menu-item danger" type="button" role="menuitem">Toss</button>
+          <button class="t-menu-item danger" type="button" role="menuitem">Delete</button>
         </div>
       </div></div>
     </section>

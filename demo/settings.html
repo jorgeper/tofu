@@ -18,9 +18,9 @@
   <script slot="apps" type="application/json">
     [
       { "name": "Tofu", "href": "/", "icon": "/icon.svg", "note": "This demo" },
-      { "name": "Pasta", "href": "https://pasta.example.ts.net", "note": "Scratchpad" },
-      { "name": "Daemon", "href": "https://daemon.example.ts.net" },
-      { "name": "Kourier", "href": "https://kourier.example.ts.net" }
+      { "name": "Photos", "href": "https://photos.example.net", "note": "Albums and backups" },
+      { "name": "Files", "href": "https://files.example.net" },
+      { "name": "Status", "href": "https://status.example.net" }
     ]
   </script>
 
@@ -35,14 +35,14 @@
       <div class="t-group-body">
         <div class="t-row">
           <span class="t-avatar large">AL</span>
-          <span class="t-row-main"><span>Ada Lovelace</span><small class="t-row-sub">ada@example.com · signed in by Tailscale</small></span>
+          <span class="t-row-main"><span>Ada Lovelace</span><small class="t-row-sub">ada@example.com</small></span>
         </div>
         <div class="t-row">
-          <span class="t-row-main">Tailnet</span>
-          <span class="t-row-value">example.ts.net</span>
+          <span class="t-row-main">Server</span>
+          <span class="t-row-value">home.example.net</span>
         </div>
       </div>
-      <p class="t-group-foot">There is no password: being on the tailnet is the key.</p>
+      <p class="t-group-foot">Your account is managed where you sign in, not here.</p>
     </section>
 
     <section class="t-group">
@@ -58,7 +58,7 @@
         </div>
         <div class="t-row">
           <span class="t-row-main">Open on</span>
-          <select class="t-select" aria-label="Open on"><option>Scratchpad</option><option>Pantry</option></select>
+          <select class="t-select" aria-label="Open on"><option>Inbox</option><option>Archive</option></select>
         </div>
       </div>
     </section>
@@ -92,7 +92,7 @@
           <label class="t-field">
             <span class="t-label">Short bio</span>
             <textarea class="t-textarea" name="bio" placeholder="A line or two about you"></textarea>
-            <small class="t-hint">Shown next to what you share on Everyone's.</small>
+            <small class="t-hint">Shown next to what you share.</small>
           </label>
         </div>
         <footer class="t-card-acts">
@@ -115,7 +115,7 @@
         </button>
         <button class="t-row danger" type="button" id="wipe">Delete everything…</button>
       </div>
-      <p class="t-group-foot">Deleting cannot be undone, and takes the pantry with it.</p>
+      <p class="t-group-foot">Deleting cannot be undone, and takes the archive with it.</p>
     </section>
 
     <section class="t-group">

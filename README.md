@@ -1,8 +1,8 @@
 # tofu
 
 One look for all your self-hosted web apps. Tofu takes on the flavour of whatever it's cooked with: put it under
-each app on your tailnet and they share the same buttons, settings pages, navigation, and light and dark
-themes, while each app keeps its own content.
+each of your apps and they share the same buttons, settings pages, navigation, and light and dark themes,
+while each app keeps its own content.
 
 It has no framework and no build step. It is plain CSS plus a few light-DOM Web Components, written in
 TypeScript for [Bun](https://bun.sh).
@@ -15,8 +15,8 @@ bun install
 bun run demo
 ```
 
-That opens <http://localhost:3000> in your browser. It runs only on your machine and needs no server or
-tailnet. It has three pages:
+That opens <http://localhost:3000> in your browser. It runs only on your machine and needs no server. It
+has three pages:
 
 - **Components**: every component in every state, with its markup to copy.
 - **Notes**: a small working app built only from tofu (add, search, pin, copy, delete with Undo).
@@ -52,12 +52,12 @@ bun add github:jorgeper/tofu#v0.1.0
 <link rel="stylesheet" href="tofu/tofu.css">
 <script type="module">import "tofu";</script>
 
-<tofu-shell name="Pasta" logo="/icon.svg" user="Ada Lovelace">
-  <a slot="nav" href="/">Scratchpad</a>
-  <a slot="nav" href="/pantry">Pantry</a>
-  <button slot="actions" class="t-btn small">Shelve all</button>
+<tofu-shell name="Photos" logo="/icon.svg" user="Ada Lovelace">
+  <a slot="nav" href="/">Library</a>
+  <a slot="nav" href="/albums">Albums</a>
+  <button slot="actions" class="t-btn small">Upload</button>
   <script slot="apps" type="application/json">
-    [{ "name": "Pasta", "href": "https://pasta.example.ts.net" }, { "name": "Daemon", "href": "https://daemon.example.ts.net" }]
+    [{ "name": "Photos", "href": "https://photos.example.net" }, { "name": "Files", "href": "https://files.example.net" }]
   </script>
 
   <main class="t-page">…</main>
@@ -70,13 +70,15 @@ import { ask, toast } from "tofu";
 if (await ask({ title: "Delete everything?", ok: "Delete", danger: true })) toast("Deleted");
 ```
 
-Behind [`tailscale serve`](https://tailscale.com/kb/1312/serve), the server can fill in `user` and `user-pic`
-from the `Tailscale-User-Name` and `Tailscale-User-Profile-Pic` request headers.
+`user` and `user-pic` are whatever your server knows about who is signed in, for example from the identity
+headers an auth proxy adds to each request.
 
 ## Rules
 
 - **Only `tokens.css` names colours and sizes.** An app that needs a new one adds a token. A test enforces this.
 - **Everything is in the demo.** A new component or state goes on the Components page in the same change.
+- **Generic.** No app's names, words or pictures appear in tofu, the demo included. Examples use made-up
+  apps and `example.net` addresses.
 - **Light DOM only.** Tofu's CSS and the app's own CSS both reach everything.
 - **Every class starts with `t-`**, and every variable with `--t-`, so they never clash with an app's own.
 

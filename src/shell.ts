@@ -2,11 +2,11 @@
  *  do; the app's own content under it. It draws into the page itself (no shadow DOM), so tofu's CSS and the
  *  app's own reach everything in it.
  *
- *  <tofu-shell name="Pasta" logo="/icon.svg" user="Ada Lovelace" user-pic="/me.png">
- *    <a slot="nav" href="/">Scratchpad</a>
- *    <a slot="nav" href="/pantry">Pantry</a>
- *    <button slot="actions" class="t-btn small">Shelve all</button>
- *    <script slot="apps" type="application/json">[{ "name": "Pasta", "href": "https://pasta.example.ts.net" }]</script>
+ *  <tofu-shell name="Photos" logo="/icon.svg" user="Ada Lovelace" user-pic="/me.png">
+ *    <a slot="nav" href="/">Library</a>
+ *    <a slot="nav" href="/albums">Albums</a>
+ *    <button slot="actions" class="t-btn small">Upload</button>
+ *    <script slot="apps" type="application/json">[{ "name": "Photos", "href": "https://photos.example.net" }]</script>
  *    …the page…
  *  </tofu-shell>
  *

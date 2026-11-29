@@ -33,7 +33,7 @@ document.querySelector("#export")!.addEventListener("click", () => toast("Export
 document.querySelector("#wipe")!.addEventListener("click", async () => {
   const yes = await ask({
     title: "Delete everything?",
-    body: "All 128 items and the pantry go for good. This cannot be undone.",
+    body: "All 128 items and the archive go for good. This cannot be undone.",
     ok: "Delete everything",
     danger: true,
   });
