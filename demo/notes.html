@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tofu · Notes</title>
+<link rel="icon" href="../src/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../src/tofu.css">
+<link rel="stylesheet" href="./demo.css">
+<script type="module" src="./notes.ts"></script>
+</head>
+<body>
+<tofu-shell name="Tofu" logo="/icon.svg" user="Ada Lovelace">
+  <a slot="nav" href="/">Components</a>
+  <a slot="nav" href="/notes">Notes</a>
+  <a slot="nav" href="/settings">Settings</a>
+  <button slot="actions" id="theme" class="t-btn icon quiet" type="button"></button>
+  <script slot="apps" type="application/json">
+    [
+      { "name": "Tofu", "href": "/", "icon": "/icon.svg", "note": "This demo" },
+      { "name": "Pasta", "href": "https://pasta.example.ts.net", "note": "Scratchpad" },
+      { "name": "Daemon", "href": "https://daemon.example.ts.net" },
+      { "name": "Kourier", "href": "https://kourier.example.ts.net" }
+    ]
+  </script>
+
+  <main class="t-page">
+    <header class="t-page-head">
+      <h1 class="t-page-title">Notes</h1>
+      <p class="t-page-sub">A small app made only from tofu: add, find, pin, copy and toss notes. Nothing is saved.</p>
+    </header>
+
+    <div class="t-stack">
+      <form class="t-inline" id="add">
+        <input class="t-input" id="new" placeholder="Write a note…" aria-label="New note" autocomplete="off">
+        <button class="t-btn primary">Add</button>
+      </form>
+      <div class="t-inline">
+        <input class="t-input" id="search" type="search" placeholder="Search notes" aria-label="Search notes">
+        <div class="t-seg" role="group" aria-label="Show">
+          <button type="button" aria-pressed="true" data-show="all">All</button>
+          <button type="button" aria-pressed="false" data-show="pinned">Pinned</button>
+        </div>
+      </div>
+      <div class="t-stack" id="list"></div>
+      <div class="t-empty" id="empty" hidden>
+        <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><path d="M27 12a15 15 0 1 1 0 30 15 15 0 0 1 0-30zM38 38l14 14" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+        <b>No notes match</b>
+        <span id="empty-why">Try other words, or show all notes.</span>
+      </div>
+    </div>
+  </main>
+</tofu-shell>
+</body>
+</html>

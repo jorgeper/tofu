@@ -1,0 +1,48 @@
+import { expect, test } from "bun:test";
+import { Glob } from "bun";
+import { initials } from "../src/initials.ts";
+
+const root = new URL("..", import.meta.url).pathname;
+const tokens = await Bun.file(`${root}src/tokens.css`).text();
+const defined = new Set([...tokens.matchAll(/(--t-[\w-]+)\s*:/g)].map((m) => m[1]));
+
+async function read(pattern: string) {
+  const files: [string, string][] = [];
+  for await (const file of new Glob(pattern).scan(root)) files.push([file, await Bun.file(root + file).text()]);
+  return files;
+}
+
+test("every --t- token in use is defined in tokens.css", async () => {
+  const missing: string[] = [];
+  for (const [file, text] of await read("{src,demo}/**/*.{css,ts,html}")) {
+    for (const m of text.matchAll(/var\((--t-[\w-]+)/g)) if (!defined.has(m[1])) missing.push(`${file}: ${m[1]}`);
+  }
+  expect(missing).toEqual([]);
+});
+
+test("the gallery's swatches name real tokens", async () => {
+  const gallery = await Bun.file(`${root}demo/gallery.ts`).text();
+  const list = gallery.match(/const colours = \[([^\]]+)\]/)![1]!;
+  const names = [...list.matchAll(/"([\w-]+)"/g)].map((m) => `--t-${m[1]}`);
+  expect(names.filter((n) => !defined.has(n))).toEqual([]);
+});
+
+test("only tokens.css names colours", async () => {
+  // White on a coloured button and the switch's knob are the same in both themes, so they may stay; anything
+  // else belongs in a token.
+  const allowed = /#ffffff|rgba\(0, 0, 0, 0\.3\)|%23[0-9a-f]{6}/gi;
+  const found: string[] = [];
+  for (const [file, text] of await read("src/**/*.css")) {
+    if (file.endsWith("tokens.css")) continue;
+    const bare = text.replace(allowed, "");
+    for (const m of bare.matchAll(/#[0-9a-f]{3,8}\b|rgba?\(/gi)) found.push(`${file}: ${m[0]}`);
+  }
+  expect(found).toEqual([]);
+});
+
+test("initials", () => {
+  expect(initials("Ada Lovelace")).toBe("AL");
+  expect(initials("grace")).toBe("G");
+  expect(initials("jane.doe@example.com")).toBe("JD");
+  expect(initials("  ")).toBe("?");
+});

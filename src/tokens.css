@@ -1,0 +1,77 @@
+/* Tofu's tokens: every colour, size and shape an app may use. Each colour is given for light and dark at once,
+   and the page follows the system's scheme unless <html data-theme="light|dark"> says otherwise.
+   Nothing outside this file names a raw colour or size: an app that needs a new one adds it here. */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces, from the page back to what floats over it. */
+  --t-bg: light-dark(#ffffff, #1c1c1e);
+  --t-surface: light-dark(#e9e9eb, #2c2c2e);
+  --t-surface-2: light-dark(#f2f2f5, #242426);
+  --t-raised: light-dark(#d9d9de, #3a3a3c);
+  --t-elevated: light-dark(#ffffff, #2c2c2e);
+  --t-bar: light-dark(rgba(255, 255, 255, 0.9), rgba(28, 28, 30, 0.88));
+  --t-hover: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.05));
+  --t-hair: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.1));
+
+  /* Words. */
+  --t-text: light-dark(#111113, #f2f2f7);
+  --t-muted: light-dark(#8a8a8e, #8e8e93);
+  --t-link: light-dark(#2f5fb3, #a9c4f5);
+
+  /* What a press does, and how it went. */
+  --t-accent: light-dark(#3d74d6, #4f86e8);
+  --t-accent-soft: light-dark(rgba(47, 95, 179, 0.13), rgba(169, 196, 245, 0.16));
+  --t-on-accent: #ffffff;
+  --t-ok: light-dark(#248a3d, #30d158);
+  --t-on-ok: light-dark(#ffffff, #06270f);
+  --t-warn: light-dark(#e07800, #ff9f0a);
+  --t-danger: light-dark(#d70015, #ff6961);
+  --t-on-danger: #ffffff;
+
+  /* Code. */
+  --t-code: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.1));
+  --t-pre: light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.28));
+
+  --t-shadow: 0 2px 10px light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.45));
+  --t-shadow-lg: 0 12px 40px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.55));
+  --t-scrim: rgba(0, 0, 0, 0.45);
+
+  /* Type. 17px is the body size: nothing a person types into is smaller than 16px, or an iPhone zooms in. */
+  --t-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --t-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --t-text-xs: 12px;
+  --t-text-sm: 13px;
+  --t-text-md: 15px;
+  --t-text-base: 17px;
+  --t-text-lg: 20px;
+  --t-text-xl: 28px;
+
+  /* Space, on a 4px step. */
+  --t-1: 4px;
+  --t-2: 8px;
+  --t-3: 12px;
+  --t-4: 16px;
+  --t-5: 24px;
+  --t-6: 32px;
+
+  /* Shapes. */
+  --t-r-sm: 6px;
+  --t-r-md: 12px;
+  --t-r-lg: 20px;
+  --t-r-pill: 999px;
+
+  /* The width of a page's one column. */
+  --t-col: 760px;
+
+  --t-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 0.15s;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
