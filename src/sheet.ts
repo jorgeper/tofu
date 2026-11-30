@@ -106,6 +106,11 @@ export class Sheet {
 
   /** Opens the sheet on `page`, or, already open, starts it again from `page`. */
   open(page: SheetPage) {
+    // Opened again while it was moving away: it stays, and comes back.
+    if (this.#closing) {
+      this.#closing = false;
+      delete this.dialog.dataset.closing;
+    }
     this.#stack = [];
     this.#show({ page, node: draw(page), scroll: 0 }, this.dialog.open ? "fade" : "none");
     if (!this.dialog.open) {
@@ -159,6 +164,8 @@ export class Sheet {
     this.#closing = true;
     this.dialog.dataset.closing = "";
     await animationsDone(this.dialog);
+    // Opened again while it moved away: it stays open.
+    if (!this.#closing) return;
     this.dialog.close();
     delete this.dialog.dataset.closing;
     this.#closing = false;

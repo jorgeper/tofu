@@ -119,7 +119,8 @@
 }
 
 @media (min-width: 1200px) {
-  body:has(> .t-app) {
+  /* Around the frame, while it shows: it may sit in a wrapper of the app's own. */
+  body:has(.t-app:not([hidden])) {
     background: var(--t-desk);
   }
 
