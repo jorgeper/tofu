@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.5.0 (2026-11-30)
+
 ### Changed
 
 - Big titles (`.t-page-title`, `.t-section-title`, `.t-dialog-title`, `.t-status-title`) are Figtree Medium
