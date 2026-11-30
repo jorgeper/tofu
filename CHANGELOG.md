@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0 (2026-11-30)
+
 ### Added
 
 - The first tofu: tokens for light and dark, buttons, segmented control, text fields, switches, chips, dots,
