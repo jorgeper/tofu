@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.0 (2026-11-30)
+
 ### Added
 
 - `tofu/server`, for a server that writes its own pages: `bundleCss()` bundles a stylesheet that imports
