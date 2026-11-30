@@ -17,14 +17,29 @@ let notes: Note[] = [
   note("Text", "Groceries", "Tofu, rice, spring onions, ginger", 60 * 5),
   note("Text", "Gift ideas", "A good pen, a plant, a puzzle", 60 * 26, true),
   note("Code", "Restart the web server", "sudo systemctl restart nginx", 60 * 24 * 3),
+  note("Text", "Book club", "Next month: The Left Hand of Darkness", 60 * 24 * 4),
+  note("Link", "Bread recipe", "https://example.com/no-knead-bread", 60 * 24 * 5),
+  note("Text", "Bike", "Pump the tyres, oil the chain, new bell", 60 * 24 * 6),
+  note("Code", "Disk usage", "du -sh * | sort -h | tail", 60 * 24 * 8),
+  note("Text", "Holiday", "Book the train before the 15th", 60 * 24 * 9),
+  note("Link", "Weather", "https://example.com/forecast", 60 * 24 * 11),
+  note("Text", "Plants", "Water the fern on Sundays", 60 * 24 * 13),
+  note("Code", "Find big files", "find . -size +100M", 60 * 24 * 15),
+  note("Text", "Ideas", "A shelf for the hallway", 60 * 24 * 20),
 ];
 let show: "all" | "pinned" = "all";
 let query = "";
 let fresh: number | undefined;
+/** How many are on the page; "Load more" adds this many again. */
+const step = 6;
+let limit = step;
 
 const list = document.querySelector<HTMLElement>("#list")!;
 const empty = document.querySelector<HTMLElement>("#empty")!;
 const emptyWhy = document.querySelector<HTMLElement>("#empty-why")!;
+const more = document.querySelector<HTMLElement>("#more")!;
+const moreButton = document.querySelector<HTMLButtonElement>("#more-btn")!;
+const moreRange = document.querySelector<HTMLElement>("#more-range")!;
 
 function draw() {
   const words = query.trim().toLowerCase();
@@ -32,10 +47,28 @@ function draw() {
     .filter((n) => show === "all" || n.pinned)
     .filter((n) => !words || `${n.title} ${n.body}`.toLowerCase().includes(words))
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.at - a.at);
-  list.replaceChildren(...shown.map(card));
+  list.removeAttribute("aria-busy");
+  list.replaceChildren(...shown.slice(0, limit).map(card));
+  more.hidden = shown.length === 0;
+  moreButton.hidden = shown.length <= limit;
+  moreRange.textContent = `Showing ${Math.min(limit, shown.length)} of ${shown.length}`;
   empty.hidden = shown.length > 0;
   emptyWhy.textContent = notes.length === 0 ? "Write one above." : words ? "Try other words." : "Pin a note to see it here.";
   fresh = undefined;
+}
+
+/** The shape of cards that are on their way. */
+function skeletons(count: number): HTMLElement[] {
+  return Array.from({ length: count }, () => {
+    const el = document.createElement("article");
+    el.className = "t-card";
+    el.innerHTML = `
+      <div class="t-card-body">
+        <span class="t-skeleton line" style="width: 45%"></span>
+        <span class="t-skeleton" style="height: 44px; margin-top: 10px"></span>
+      </div>`;
+    return el;
+  });
 }
 
 function card(n: Note): HTMLElement {
@@ -135,8 +168,19 @@ document.querySelector<HTMLFormElement>("#add")!.addEventListener("submit", (eve
   draw();
 });
 
+moreButton.addEventListener("click", () => {
+  moreButton.setAttribute("aria-busy", "true");
+  list.append(...skeletons(2));
+  setTimeout(() => {
+    moreButton.removeAttribute("aria-busy");
+    limit += step;
+    draw();
+  }, 500);
+});
+
 document.querySelector("#search")!.addEventListener("input", (event) => {
   query = (event.target as HTMLInputElement).value;
+  limit = step;
   draw();
 });
 
@@ -146,7 +190,11 @@ seg.addEventListener("click", (event) => {
   if (!pressed) return;
   for (const b of seg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === pressed));
   show = pressed.dataset.show as typeof show;
+  limit = step;
   draw();
 });
 
-draw();
+// The notes take a moment to "arrive", so the page shows their shape first.
+list.setAttribute("aria-busy", "true");
+list.replaceChildren(...skeletons(3));
+setTimeout(draw, 600);

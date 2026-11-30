@@ -1,0 +1,241 @@
+/* Lists of things: rows, choosing several at once, and paging through many. */
+
+/* ---------- List ---------- */
+
+/* Rows in a rounded box, a line between each. Put .plain on it for rows straight on the page. */
+.t-list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--t-surface);
+  list-style: none;
+}
+
+.t-list.plain {
+  border-radius: 0;
+  background: none;
+}
+
+.t-list > * {
+  position: relative;
+}
+
+/* The line between two rows starts where the words do. */
+.t-list > * + *::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--t-4);
+  z-index: 1;
+  border-top: 0.5px solid var(--t-hair);
+}
+
+.t-list > :has(> .t-item > .t-item-lead) + *::before,
+.t-list > .t-item:has(> .t-item-lead) + *::before {
+  left: 62px;
+}
+
+/* One row. It can be an <li>, or an <a>, <button> or <label> in one. */
+.t-item {
+  display: flex;
+  align-items: center;
+  gap: var(--t-3);
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: var(--t-2) var(--t-4);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+:is(a, button, label).t-item {
+  cursor: pointer;
+}
+
+:is(a, button, label).t-item:hover {
+  background: var(--t-hover);
+}
+
+/* Chosen: its checkbox is ticked, or it says so. */
+.t-item:has(> .t-item-lead > input:checked),
+.t-item:has(> input:checked),
+.t-item[aria-selected="true"] {
+  background: var(--t-accent-soft);
+}
+
+/* What is at the start of a row: a checkbox, an icon on a tile, or an avatar. 30px wide, so rows line up. */
+.t-item-lead {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+}
+
+.t-item-lead input {
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* An icon on a coloured tile. Set --tile on it for another colour. */
+.t-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--t-r-sm);
+  background: var(--tile, var(--t-accent));
+  color: var(--t-on-accent);
+}
+
+.t-tile.muted {
+  background: var(--t-raised);
+  color: var(--t-text);
+}
+
+.t-item-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.t-item-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.t-item-sub {
+  overflow: hidden;
+  color: var(--t-muted);
+  font-size: var(--t-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What is at the end: a value, a chip, a time, a chevron, a small button. */
+.t-item-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--t-2);
+  color: var(--t-muted);
+  font-size: var(--t-text-md);
+}
+
+/* ---------- Selection bar: what can be done to the rows chosen ---------- */
+
+.t-selbar {
+  position: sticky;
+  bottom: calc(env(safe-area-inset-bottom) + var(--t-3));
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: var(--t-2);
+  margin-top: var(--t-3);
+  padding: 6px 6px 6px var(--t-4);
+  border-radius: var(--t-r-pill);
+  background: var(--t-elevated);
+  box-shadow: var(--t-shadow-lg);
+  font-size: var(--t-text-md);
+  font-weight: 600;
+  animation: t-rise 0.18s ease-out;
+}
+
+/* ---------- Paging ---------- */
+
+.t-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--t-1);
+  margin: var(--t-4) 0;
+}
+
+.t-pager-pages {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.t-pager-page {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0 var(--t-2);
+  border: 0;
+  border-radius: var(--t-r-pill);
+  background: none;
+  color: var(--t-text);
+  font: 500 var(--t-text-md) / 1 var(--t-font);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.t-pager-page:hover {
+  background: var(--t-hover);
+}
+
+.t-pager-page[aria-current="page"] {
+  background: var(--t-accent-soft);
+  color: var(--t-link);
+  font-weight: 700;
+  cursor: default;
+}
+
+.t-pager-gap {
+  min-width: 20px;
+  color: var(--t-muted);
+  text-align: center;
+}
+
+.t-pager-now {
+  display: none;
+  padding: 0 var(--t-2);
+  color: var(--t-muted);
+  font-size: var(--t-text-md);
+}
+
+.t-pager [aria-disabled="true"] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+@media (max-width: 560px) {
+  .t-pager-pages,
+  .t-pager-word {
+    display: none;
+  }
+
+  .t-pager-now {
+    display: block;
+  }
+}
+
+/* "21–40 of 213". */
+.t-range {
+  color: var(--t-muted);
+  font-size: var(--t-text-sm);
+}
+
+/* A "Load more" button under a list, and how many there are. */
+.t-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: var(--t-4) 0;
+}

@@ -10,16 +10,27 @@
     ".": "./src/index.ts",
     "./tofu.css": "./src/tofu.css",
     "./tokens.css": "./src/tokens.css",
-    "./icon.svg": "./src/icon.svg"
+    "./icon.svg": "./src/icon.svg",
+    "./theme-early.js": "./src/theme-early.js"
   },
-  "files": ["src"],
+  "files": [
+    "src"
+  ],
   "scripts": {
     "demo": "bun scripts/demo.ts",
+    "shots": "bun scripts/shots.ts",
+    "icons": "bun scripts/icons.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",
+    "@types/pixelmatch": "^5.2.6",
+    "@types/pngjs": "^6.0.5",
+    "lucide-static": "0.460.0",
+    "pixelmatch": "6.0.0",
+    "playwright-core": "1.48.0",
+    "pngjs": "7.0.0",
     "typescript": "^7.0.2"
   }
 }

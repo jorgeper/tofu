@@ -1,4 +1,8 @@
-/** Light, dark, or whatever the system says. The choice is kept in this browser, for this app. */
+/** Light, dark, or whatever the system says. The choice is kept in this browser, for this app.
+ *
+ *  Tofu also keeps the browser's own colour (the phone's status bar, the tab strip) the same as the page's, so
+ *  an app should not add <meta name="theme-color"> of its own. To keep a dark page from flashing light while
+ *  it loads, put theme-early.js in the page's <head>, before any stylesheet. */
 
 export type Theme = "system" | "light" | "dark";
 
@@ -30,4 +34,24 @@ export function applyTheme(theme: Theme = getTheme()) {
   const root = document.documentElement;
   if (theme === "system") delete root.dataset.theme;
   else root.dataset.theme = theme;
+  matchBrowser();
+}
+
+/** Applies the saved theme now, and follows the system's scheme when it changes. */
+export function watchTheme() {
+  applyTheme();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", matchBrowser);
+}
+
+/** The browser's colour is the page's background, as it is drawn now. */
+function matchBrowser() {
+  if (!document.body) return;
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][data-tofu]');
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.name = "theme-color";
+    meta.setAttribute("data-tofu", "");
+    document.head.prepend(meta);
+  }
+  meta.content = getComputedStyle(document.body).backgroundColor;
 }

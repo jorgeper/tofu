@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tofu · Not found</title>
+<script>try{var t=localStorage.getItem("tofu-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="../src/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../src/tofu.css">
+<link rel="stylesheet" href="./demo.css">
+<script type="module" src="./errors.ts"></script>
+</head>
+<body>
+<tofu-shell name="Tofu" logo="/icon.svg" user="Ada Lovelace">
+  <a slot="nav" href="/">Components</a>
+  <a slot="nav" href="/notes">Notes</a>
+  <a slot="nav" href="/files">Files</a>
+  <a slot="nav" href="/settings">Settings</a>
+  <button slot="actions" id="theme" class="t-btn icon quiet" type="button"></button>
+  <script slot="apps" type="application/json">
+    [
+      { "name": "Tofu", "href": "/", "icon": "/icon.svg", "note": "This demo" },
+      { "name": "Photos", "href": "https://photos.example.net", "note": "Albums and backups" },
+      { "name": "Files", "href": "https://files.example.net" },
+      { "name": "Status", "href": "https://status.example.net" }
+    ]
+  </script>
+
+  <main class="t-page">
+      <div class="t-status-page" data-kind="not-found">
+        <div class="t-status-icon"><tofu-icon name="search" size="34"></tofu-icon></div>
+        <div class="t-status-code">404</div>
+        <h1 class="t-status-title">Nothing here</h1>
+        <p class="t-status-text">The page may have moved, or the link has a typo.</p>
+        <div class="t-cluster"><a class="t-btn primary" href="/">Go home</a><button class="t-btn" type="button" data-back>Back</button></div>
+      </div>
+  </main>
+</tofu-shell>
+</body>
+</html>

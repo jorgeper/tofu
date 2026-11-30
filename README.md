@@ -16,11 +16,14 @@ bun run demo
 ```
 
 That opens <http://localhost:3000> in your browser. It runs only on your machine and needs no server. It
-has three pages:
+has these pages:
 
 - **Components**: every component in every state, with its markup to copy.
-- **Notes**: a small working app built only from tofu (add, search, pin, copy, delete with Undo).
+- **Notes**: a small working app built only from tofu (add, search, pin, copy, delete with Undo, Load more).
+- **Files**: a file list: choose several, upload with progress, numbered pages, a file's details to copy.
 - **Settings**: a whole settings page, with a theme switch that actually works.
+- **Error pages**: not found, something went wrong, offline, no access. Any address the demo doesn't
+  have shows the Not found one.
 
 Edit anything in `src/` and the page reloads. Use `PORT=4000 bun run demo` to pick a different port, or
 `bun run demo --no-open` to leave the browser closed.
@@ -32,10 +35,16 @@ Edit anything in `src/` and the page reloads. Use `PORT=4000 bun run demo` to pi
 | `src/tokens.css` | Every colour, size, radius and font as a `--t-*` variable, each with a light and a dark value. |
 | `src/base.css` | The page itself: reset, body text, links, code, focus rings. |
 | `src/components.css` | Components, each a `t-` class: buttons, segmented control, fields, switch, chips, dots, avatars, cards, settings groups and rows, banners, empty state, toast, dialog, menu. |
-| `src/tofu.css` | All three in one file. Link this one. |
+| `src/lists.css` | Lists of rows (with tiles, avatars or checkboxes), the selection bar, a pager, Load more. |
+| `src/progress.css` | Progress bars (known and unknown length), rings, steps, and skeleton placeholders while loading. |
+| `src/details.css` | Icons, label/value details, values to copy (and secrets to reveal), code with a Copy button, and whole-page error messages. |
+| `src/tofu.css` | All of the above in one file. Link this one. |
 | `<tofu-shell>` | The bar on top of every app: the app's name (and a switcher to your other apps), its pages, its actions, and who's signed in. |
+| `<tofu-icon name="…">` | 62 icons from [Lucide](https://lucide.dev), the size and colour of the text around them. `icon()` gives one from script. |
 | `toast()`, `ask()` | A message that goes away on its own (optionally with Undo), and a confirm dialog that's a bottom sheet on phones. |
-| `setTheme()` | Light, dark or system, remembered in that browser. |
+| `drawPager()` | Fills a pager: Previous, page numbers with gaps, Next; "Page 3 of 10" on a phone. |
+| `data-copy`, `data-reveal` | Copy and show/hide buttons that need no script of your own. `copy()` works over plain http too. |
+| `setTheme()` | Light, dark or system, remembered in that browser. Tofu keeps the browser's own colour (a phone's status bar) matching the page. |
 
 Menus need no script of their own. A `.t-menu` with `popover`, opened by a button with `popovertarget`, is
 positioned under that button.
@@ -70,12 +79,56 @@ import { ask, toast } from "tofu";
 if (await ask({ title: "Delete everything?", ok: "Delete", danger: true })) toast("Deleted");
 ```
 
+To keep a dark page from flashing light while it loads, put `src/theme-early.js` in the `<head>` before the
+stylesheets (as a plain `<script>`, or pasted inline). Don't add a `<meta name="theme-color">` of your own;
+tofu sets it.
+
+### On a phone's home screen
+
+Give the app a manifest and icons so it opens full screen from the home screen. An iPhone needs a square PNG
+for its icon (it cannot use an SVG):
+
+```html
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">   <!-- 180×180 PNG -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+```
+
+```json
+{
+  "name": "Photos",
+  "display": "standalone",
+  "start_url": "/",
+  "background_color": "#1c1c1e",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
+```
+
+`viewport-fit=cover` lets the page reach the screen's edges; tofu's bar and pages already keep clear of the
+notch and the home bar.
+
 `user` and `user-pic` are whatever your server knows about who is signed in, for example from the identity
 headers an auth proxy adds to each request.
 
+## Checking a change
+
+```sh
+bun test            # tokens defined, colours only in tokens.css, every word on a colour readable (4.5:1)
+bun run typecheck
+bun run shots       # every demo page, light and dark, desktop and phone, against the last run
+```
+
+`bun run shots` saves pictures the first time and, after that, lists what looks different, with a picture of
+each difference in `.shots/diff/`. Run it before a change and after. `bun run shots --update` accepts the new
+look. The pictures stay on your machine, since fonts differ between machines. The first time it needs
+Chromium: `bunx playwright-core install chromium`.
+
 ## Rules
 
-- **Only `tokens.css` names colours and sizes.** An app that needs a new one adds a token. A test enforces this.
+- **Only `tokens.css` names colours and sizes.** An app that needs a new one adds a token. A test enforces this,
+  and another checks that every word on a colour can be read, in both themes.
 - **Everything is in the demo.** A new component or state goes on the Components page in the same change.
 - **Generic.** No app's names, words or pictures appear in tofu, the demo included. Examples use made-up
   apps and `example.net` addresses.
@@ -84,4 +137,4 @@ headers an auth proxy adds to each request.
 
 ## Licence
 
-MIT
+MIT. The icons are from [Lucide](https://lucide.dev) (ISC); their licence is at the top of `src/icons.ts`.

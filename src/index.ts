@@ -1,16 +1,23 @@
-/** Tofu's script. Importing it defines <tofu-shell>, places menus, and applies the theme the person chose.
- *  The look itself is in tofu.css, which the page links on its own. */
+/** Tofu's script. Importing it defines <tofu-shell> and <tofu-icon>, wires up menus and copy buttons, and
+ *  applies the theme the person chose. The look itself is in tofu.css, which the page links on its own. */
 
+import { copyButtons } from "./copy.ts";
+import { TofuIcon } from "./icon.ts";
 import { placeMenus } from "./menu.ts";
 import { TofuShell } from "./shell.ts";
-import { applyTheme } from "./theme.ts";
+import { watchTheme } from "./theme.ts";
 
 export { ask, type AskOptions } from "./ask.ts";
+export { copy } from "./copy.ts";
+export { icon, icons, type IconName, TofuIcon } from "./icon.ts";
 export { initials } from "./initials.ts";
+export { drawPager, pageList, type PagerOptions } from "./pager.ts";
 export { type App, TofuShell } from "./shell.ts";
 export { applyTheme, getTheme, setTheme, type Theme } from "./theme.ts";
 export { toast, type ToastOptions } from "./toast.ts";
 
-applyTheme();
+watchTheme();
 placeMenus();
+copyButtons();
+if (!customElements.get("tofu-icon")) customElements.define("tofu-icon", TofuIcon);
 if (!customElements.get("tofu-shell")) customElements.define("tofu-shell", TofuShell);

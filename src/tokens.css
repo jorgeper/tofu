@@ -16,17 +16,20 @@
 
   /* Words. */
   --t-text: light-dark(#111113, #f2f2f7);
-  --t-muted: light-dark(#8a8a8e, #8e8e93);
+  --t-muted: light-dark(#636368, #9a9aa0);
   --t-link: light-dark(#2f5fb3, #a9c4f5);
 
-  /* What a press does, and how it went. */
-  --t-accent: light-dark(#3d74d6, #4f86e8);
+  /* What a press does, and how it went. Every word on a colour here can be read: tests/contrast.test.ts
+     checks each pair at 4.5:1 or better, in both themes. */
+  --t-accent: light-dark(#3a70d2, #3870d4);
   --t-accent-soft: light-dark(rgba(47, 95, 179, 0.13), rgba(169, 196, 245, 0.16));
   --t-on-accent: #ffffff;
-  --t-ok: light-dark(#248a3d, #30d158);
+  --t-ok: light-dark(#1f7a35, #30d158);
   --t-on-ok: light-dark(#ffffff, #06270f);
-  --t-warn: light-dark(#e07800, #ff9f0a);
-  --t-danger: light-dark(#d70015, #ff6961);
+  --t-warn: light-dark(#a85500, #ff9f0a);
+  --t-danger: light-dark(#c8001a, #ff6961);
+  /* A red button: darker than red words, so white on it can be read. */
+  --t-danger-fill: light-dark(#c8001a, #cc2f27);
   --t-on-danger: #ffffff;
 
   /* Code. */

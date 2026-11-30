@@ -12,6 +12,7 @@
  *
  *  With a list of apps, the name opens a switcher to the others. */
 
+import { icon } from "./icon.ts";
 import { initials } from "./initials.ts";
 
 export type App = { name: string; href: string; icon?: string; note?: string };
@@ -161,13 +162,8 @@ function avatar(name: string, pic: string | null): HTMLElement {
 }
 
 function caret(): SVGElement {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("class", "t-caret");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("width", "14");
-  svg.setAttribute("height", "14");
-  svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = `<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const svg = icon("chevron-down", 14);
+  svg.classList.add("t-caret");
   return svg;
 }
 

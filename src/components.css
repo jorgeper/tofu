@@ -202,7 +202,7 @@ tofu-shell:not(:defined) > [slot] {
 }
 
 .t-btn.danger {
-  --btn-bg: var(--t-danger);
+  --btn-bg: var(--t-danger-fill);
   --btn-fg: var(--t-on-danger);
   font-weight: 600;
 }
@@ -796,7 +796,7 @@ tofu-shell:not(:defined) > [slot] {
   text-align: center;
 }
 
-.t-empty > svg {
+.t-empty > :is(svg, tofu-icon) {
   display: block;
   margin: 0 auto var(--t-3);
 }

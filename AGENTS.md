@@ -33,10 +33,16 @@ app's tag is bumped.
 ## Checks
 
 ```sh
-bun test            # tokens, colours, helpers
+bun test            # tokens, colours, readable contrast, helpers
 bun run typecheck
+bun run shots       # before and after a change: lists every demo page that looks different
 bun run demo        # look at it
 ```
+
+- **Icons** come from Lucide through `scripts/icons.ts`: add a line there and run `bun run icons`; never edit
+  `src/icons.ts` by hand.
+- **A colour change** must keep `tests/contrast.test.ts` passing; add a pair there for any new
+  words-on-colour combination.
 
 ## Every change an app would notice goes in the changelog
 

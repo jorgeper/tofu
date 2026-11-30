@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tofu · Components</title>
+<script>try{var t=localStorage.getItem("tofu-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="../src/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../src/tofu.css">
 <link rel="stylesheet" href="./demo.css">
@@ -13,6 +14,7 @@
 <tofu-shell name="Tofu" logo="/icon.svg" user="Ada Lovelace">
   <a slot="nav" href="/">Components</a>
   <a slot="nav" href="/notes">Notes</a>
+  <a slot="nav" href="/files">Files</a>
   <a slot="nav" href="/settings">Settings</a>
   <button slot="actions" id="theme" class="t-btn icon quiet" type="button"></button>
   <script slot="apps" type="application/json">
@@ -31,10 +33,11 @@
     </header>
 
     <nav class="demo-toc t-cluster" aria-label="Sections">
-      <a href="#colors">Colours</a> <a href="#type">Type</a> <a href="#buttons">Buttons</a> <a href="#seg">Segmented</a>
-      <a href="#fields">Fields</a> <a href="#switches">Switches</a> <a href="#chips">Chips</a> <a href="#cards">Cards</a>
-      <a href="#rows">Rows</a> <a href="#banners">Banners</a> <a href="#empty">Empty</a> <a href="#feedback">Feedback</a>
-      <a href="#menu">Menu</a>
+      <a href="#colors">Colours</a> <a href="#type">Type</a> <a href="#icons">Icons</a> <a href="#buttons">Buttons</a>
+      <a href="#seg">Segmented</a> <a href="#fields">Fields</a> <a href="#switches">Switches</a> <a href="#chips">Chips</a>
+      <a href="#cards">Cards</a> <a href="#lists">Lists</a> <a href="#paging">Paging</a> <a href="#progress">Progress</a>
+      <a href="#details">Details</a> <a href="#rows">Rows</a> <a href="#banners">Banners</a> <a href="#empty">Empty</a>
+      <a href="#errors">Errors</a> <a href="#feedback">Feedback</a> <a href="#menu">Menu</a>
     </nav>
 
     <section class="demo-section" id="colors">
@@ -52,6 +55,19 @@
         <p>Body text is 17px. It has <a href="#type">links</a>, <code>inline code</code> and <kbd>⌘K</kbd> keys.</p>
         <p class="t-muted">Muted text, for what matters less.</p>
         <pre><code>const items = await fetch("/api/items");</code></pre>
+      </div></div>
+    </section>
+
+    <section class="demo-section" id="icons">
+      <h2 class="t-section-title">Icons</h2>
+      <p><code>&lt;tofu-icon name="delete"&gt;</code> takes the size and colour of the text around it; <code>size="24"</code> sets pixels. From script, <code>icon("delete")</code>. Press one to copy its markup.</p>
+      <div class="icon-grid" id="icon-grid"></div>
+      <div class="ex"><div class="ex-live t-cluster">
+        <button class="t-btn primary" type="button"><tofu-icon name="upload"></tofu-icon> Upload</button>
+        <button class="t-btn" type="button"><tofu-icon name="share"></tofu-icon> Share</button>
+        <button class="t-btn icon quiet" type="button" aria-label="More"><tofu-icon name="more"></tofu-icon></button>
+        <span class="t-chip ok"><tofu-icon name="success"></tofu-icon> Healthy</span>
+        <tofu-icon name="warning" size="28" label="Warning" style="color: var(--t-warn)"></tofu-icon>
       </div></div>
     </section>
 
@@ -117,6 +133,13 @@
           <span class="t-label">Note</span>
           <textarea class="t-textarea" placeholder="Several lines"></textarea>
         </label>
+        <div class="t-field">
+          <span class="t-label">Password</span>
+          <div class="t-inline">
+            <input class="t-input" type="password" value="correct horse" aria-label="Password">
+            <button class="t-btn icon quiet" type="button" data-reveal aria-label="Show"><tofu-icon name="eye"></tofu-icon></button>
+          </div>
+        </div>
         <input class="t-input" type="search" placeholder="Search" aria-label="Search">
         <form class="t-inline" onsubmit="return false">
           <input class="t-input" placeholder="Paste a link" aria-label="Link">
@@ -184,6 +207,136 @@
       </div></div>
     </section>
 
+    <section class="demo-section" id="lists">
+      <h2 class="t-section-title">Lists</h2>
+      <p>Rows, lighter than cards: for files, people, devices, log lines. A row can lead with a tile, an avatar or a checkbox, and end with a value, a chip, a time or a chevron. A heading over a list is a <code>t-group-title</code>.</p>
+      <div class="ex"><div class="ex-live">
+        <h3 class="t-group-title">Today</h3>
+        <ul class="t-list">
+          <li>
+            <a class="t-item" href="#lists">
+              <span class="t-item-lead"><span class="t-tile"><tofu-icon name="folder"></tofu-icon></span></span>
+              <span class="t-item-main"><span class="t-item-title">Holiday photos</span><span class="t-item-sub">214 items</span></span>
+              <span class="t-item-end"><tofu-icon name="chevron-right"></tofu-icon></span>
+            </a>
+          </li>
+          <li class="t-item">
+            <span class="t-item-lead"><span class="t-avatar">AL</span></span>
+            <span class="t-item-main"><span class="t-item-title">Ada Lovelace</span><span class="t-item-sub">Last seen 5 min ago</span></span>
+            <span class="t-item-end"><span class="t-chip ok">Online</span></span>
+          </li>
+          <li class="t-item">
+            <span class="t-item-lead"><span class="t-tile muted"><tofu-icon name="file-text"></tofu-icon></span></span>
+            <span class="t-item-main"><span class="t-item-title">notes.md</span><span class="t-item-sub">12 KB</span></span>
+            <span class="t-item-end">09:14</span>
+          </li>
+        </ul>
+      </div></div>
+      <p>Choosing several: a checkbox leads each row, and a bar says how many are chosen and what can be done to them.</p>
+      <div class="ex"><div class="ex-live" id="pick">
+        <ul class="t-list">
+          <li><label class="t-item"><span class="t-item-lead"><input type="checkbox"></span><span class="t-item-main"><span class="t-item-title">invoice-march.pdf</span><span class="t-item-sub">220 KB</span></span></label></li>
+          <li><label class="t-item"><span class="t-item-lead"><input type="checkbox"></span><span class="t-item-main"><span class="t-item-title">invoice-april.pdf</span><span class="t-item-sub">231 KB</span></span></label></li>
+          <li><label class="t-item"><span class="t-item-lead"><input type="checkbox"></span><span class="t-item-main"><span class="t-item-title">receipts.zip</span><span class="t-item-sub">4.8 MB</span></span></label></li>
+        </ul>
+        <div class="t-selbar" hidden>
+          <span>1 selected</span>
+          <span class="t-spacer"></span>
+          <button class="t-btn small" type="button"><tofu-icon name="download"></tofu-icon> Download</button>
+          <button class="t-btn small danger" type="button">Delete</button>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="demo-section" id="paging">
+      <h2 class="t-section-title">Paging</h2>
+      <p>Numbered pages: <code>drawPager(nav, { page, pages, href })</code> fills an empty <code>&lt;nav&gt;</code>, with links for a server-drawn list or <code>onPage</code> for one drawn in the page. On a phone it says “Page 3 of 10”.</p>
+      <div class="ex"><div class="ex-live">
+        <nav class="t-pager" id="pager-demo" aria-label="Pages"></nav>
+      </div></div>
+      <p>Or more of the same list, for feeds and logs.</p>
+      <div class="ex"><div class="ex-live">
+        <div class="t-more">
+          <button class="t-btn" type="button">Load more</button>
+          <span class="t-range">Showing 20 of 213</span>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="demo-section" id="progress">
+      <h2 class="t-section-title">Progress</h2>
+      <p>A bar is a <code>&lt;progress&gt;</code>: with a value it fills up, without one it runs back and forth. A ring is for small spaces.</p>
+      <div class="ex"><div class="ex-live t-stack">
+        <div class="t-meter">
+          <div class="t-meter-label"><span>Uploading 3 files</span><span id="meter-value">42%</span></div>
+          <progress class="t-progress" id="meter" value="42" max="100">42%</progress>
+        </div>
+        <div class="t-meter">
+          <div class="t-meter-label"><span>Disk</span><span>91% full</span></div>
+          <progress class="t-progress warn" value="91" max="100">91%</progress>
+        </div>
+        <div class="t-meter">
+          <div class="t-meter-label"><span>Checking for updates</span></div>
+          <progress class="t-progress">Checking</progress>
+        </div>
+        <div class="t-cluster">
+          <span class="t-ring" style="--value: 25" role="progressbar" aria-valuenow="25" aria-label="Syncing"></span>
+          <span class="t-ring" style="--value: 70; --size: 32px" role="progressbar" aria-valuenow="70" aria-label="Syncing"></span>
+          <span class="t-ring ok" style="--value: 100" role="progressbar" aria-valuenow="100" aria-label="Synced"></span>
+          <button class="t-btn" type="button" id="meter-run"><span class="t-ring" style="--value: 0" id="meter-ring"></span> Run the upload</button>
+        </div>
+      </div></div>
+      <p>Steps through a setup, and the shape of what is loading.</p>
+      <div class="ex"><div class="ex-live t-stack">
+        <ol class="t-steps">
+          <li class="done">Choose</li>
+          <li aria-current="step">Upload</li>
+          <li>Share</li>
+        </ol>
+        <ul class="t-list" aria-busy="true" aria-label="Loading">
+          <li class="t-item"><span class="t-item-lead"><span class="t-skeleton circle"></span></span><span class="t-item-main"><span class="t-skeleton line" style="width: 55%"></span><span class="t-skeleton line" style="width: 30%"></span></span></li>
+          <li class="t-item"><span class="t-item-lead"><span class="t-skeleton circle"></span></span><span class="t-item-main"><span class="t-skeleton line" style="width: 70%"></span><span class="t-skeleton line" style="width: 25%"></span></span></li>
+        </ul>
+        <article class="t-card">
+          <div class="t-card-body">holiday-2026.zip is uploading…</div>
+          <progress class="t-progress edge" value="64" max="100">64%</progress>
+        </article>
+      </div></div>
+    </section>
+
+    <section class="demo-section" id="details">
+      <h2 class="t-section-title">Details and values to copy</h2>
+      <p>One thing's facts, and the values people copy out of it. Copy and reveal buttons need no script of your own: <code>data-copy</code> and <code>data-reveal</code>.</p>
+      <div class="ex"><div class="ex-live t-stack">
+        <dl class="t-details">
+          <div><dt>Name</dt><dd>holiday-2026.zip</dd></div>
+          <div><dt>Size</dt><dd>1.4 GB</dd></div>
+          <div><dt>Added</dt><dd>30 Nov 2026, 09:14</dd></div>
+          <div><dt>Checksum</dt><dd class="mono wide">sha256:9f2c4b7a1e0d8c3f6a5b2e9d7c1f4a8e</dd></div>
+        </dl>
+        <div class="t-field">
+          <span class="t-label">Share link</span>
+          <div class="t-copy">
+            <input class="t-input t-copy-value" readonly value="https://files.example.net/s/k3v9-holiday" aria-label="Share link">
+            <button class="t-btn icon small" type="button" data-copy aria-label="Copy"><tofu-icon name="copy"></tofu-icon></button>
+          </div>
+        </div>
+        <div class="t-field">
+          <span class="t-label">API key</span>
+          <div class="t-copy">
+            <input class="t-input t-copy-value" type="password" readonly value="demo-key-not-a-real-secret" aria-label="API key">
+            <button class="t-btn icon small quiet" type="button" data-reveal aria-label="Show"><tofu-icon name="eye"></tofu-icon></button>
+            <button class="t-btn icon small" type="button" data-copy aria-label="Copy"><tofu-icon name="copy"></tofu-icon></button>
+          </div>
+          <small class="t-hint">Anyone with this key can upload. Keep it to yourself.</small>
+        </div>
+        <div class="t-code">
+          <pre><code>curl -fsSL https://files.example.net/install.sh | sh</code></pre>
+          <button class="t-btn icon small quiet" type="button" data-copy aria-label="Copy"><tofu-icon name="copy"></tofu-icon></button>
+        </div>
+      </div></div>
+    </section>
+
     <section class="demo-section" id="rows">
       <h2 class="t-section-title">Groups and rows</h2>
       <p>What a settings page is made of. See the Settings page for a whole one.</p>
@@ -230,6 +383,20 @@
           <b>Nothing here yet</b>
           Things you add show up here, newest first.
           <br><button class="t-btn primary" type="button">Add the first one</button>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="demo-section" id="errors">
+      <h2 class="t-section-title">Error pages</h2>
+      <p>A whole page for when there is nothing to show: not found, something went wrong, offline, no access. See them all on <a href="/errors">the error pages</a>, or open <a href="/no-such-page">a page that is not there</a>.</p>
+      <div class="ex"><div class="ex-live">
+        <div class="t-status-page">
+          <div class="t-status-icon"><tofu-icon name="search" size="34"></tofu-icon></div>
+          <div class="t-status-code">404</div>
+          <h2 class="t-status-title">Nothing here</h2>
+          <p class="t-status-text">The page may have moved, or the link has a typo.</p>
+          <div class="t-cluster"><a class="t-btn primary" href="/">Go home</a></div>
         </div>
       </div></div>
     </section>

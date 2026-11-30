@@ -28,9 +28,9 @@ test("the gallery's swatches name real tokens", async () => {
 });
 
 test("only tokens.css names colours", async () => {
-  // White on a coloured button and the switch's knob are the same in both themes, so they may stay; anything
-  // else belongs in a token.
-  const allowed = /#ffffff|rgba\(0, 0, 0, 0\.3\)|%23[0-9a-f]{6}/gi;
+  // White on a coloured button, the switch's knob and black in a mask (which only says where to draw) are the
+  // same in both themes, so they may stay; anything else belongs in a token.
+  const allowed = /#ffffff|#000\b|rgba\(0, 0, 0, 0\.3\)|%23[0-9a-f]{6}/gi;
   const found: string[] = [];
   for (const [file, text] of await read("src/**/*.css")) {
     if (file.endsWith("tokens.css")) continue;

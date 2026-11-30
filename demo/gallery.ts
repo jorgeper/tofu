@@ -1,6 +1,6 @@
 /* The components page: its colour swatches, and what its example buttons do. */
 
-import { ask, toast } from "../src/index.ts";
+import { ask, copy, drawPager, icons, toast } from "../src/index.ts";
 import { showMarkup } from "./common.ts";
 
 const colours = [
@@ -19,8 +19,64 @@ for (const name of colours) {
   swatches.append(swatch);
 }
 
+// Every icon, with its name; a press copies its markup.
+const grid = document.querySelector("#icon-grid")!;
+for (const name of Object.keys(icons)) {
+  const cell = document.createElement("button");
+  cell.type = "button";
+  cell.className = "icon-cell";
+  cell.title = `<tofu-icon name="${name}">`;
+  cell.innerHTML = `<tofu-icon name="${name}" size="22"></tofu-icon><span></span>`;
+  cell.querySelector("span")!.textContent = name;
+  cell.addEventListener("click", async () => {
+    if (await copy(`<tofu-icon name="${name}"></tofu-icon>`)) toast(`Copied <tofu-icon name="${name}">`);
+  });
+  grid.append(cell);
+}
+
 // Markup is taken before any example is pressed, so it shows what was written.
 showMarkup();
+
+// Choosing rows brings up the bar that says how many.
+const pick = document.querySelector("#pick")!;
+const bar = pick.querySelector<HTMLElement>(".t-selbar")!;
+pick.addEventListener("change", () => {
+  const n = pick.querySelectorAll("input:checked").length;
+  bar.hidden = n === 0;
+  bar.querySelector("span")!.textContent = `${n} selected`;
+});
+bar.addEventListener("click", (event) => {
+  if (!(event.target as Element).closest("button")) return;
+  for (const box of pick.querySelectorAll<HTMLInputElement>("input:checked")) box.checked = false;
+  bar.hidden = true;
+  toast("Done (not really)");
+});
+
+// A pager that pages.
+const pagerNav = document.querySelector<HTMLElement>("#pager-demo")!;
+const goTo = (page: number) => drawPager(pagerNav, { page, pages: 12, onPage: goTo });
+goTo(5);
+
+// The upload runs: the bar and the ring fill together.
+const meter = document.querySelector<HTMLProgressElement>("#meter")!;
+const meterValue = document.querySelector<HTMLElement>("#meter-value")!;
+const ring = document.querySelector<HTMLElement>("#meter-ring")!;
+const run = document.querySelector<HTMLButtonElement>("#meter-run")!;
+run.addEventListener("click", () => {
+  run.disabled = true;
+  let value = 0;
+  const step = setInterval(() => {
+    value = Math.min(100, value + 4);
+    meter.value = value;
+    meterValue.textContent = `${value}%`;
+    ring.style.setProperty("--value", String(value));
+    if (value === 100) {
+      clearInterval(step);
+      run.disabled = false;
+      toast("Uploaded", { tone: "ok" });
+    }
+  }, 80);
+});
 
 // A segmented control's buttons take turns being on.
 for (const seg of document.querySelectorAll(".ex .t-seg")) {

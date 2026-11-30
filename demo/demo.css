@@ -77,3 +77,36 @@
   margin: 0;
   white-space: pre-wrap;
 }
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--t-1);
+  margin-bottom: var(--t-3);
+}
+
+.icon-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px var(--t-1) var(--t-2);
+  border: 0;
+  border-radius: var(--t-r-md);
+  background: none;
+  color: var(--t-text);
+  cursor: pointer;
+}
+
+.icon-cell:hover {
+  background: var(--t-surface);
+}
+
+.icon-cell span {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--t-muted);
+  font: 11px/1.2 var(--t-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
