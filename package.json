@@ -11,7 +11,9 @@
     "./tofu.css": "./src/tofu.css",
     "./tokens.css": "./src/tokens.css",
     "./icon.svg": "./src/icon.svg",
-    "./theme-early.js": "./src/theme-early.js"
+    "./theme-early.js": "./src/theme-early.js",
+    "./fonts.css": "./src/fonts.css",
+    "./fonts/*": "./src/fonts/*"
   },
   "files": [
     "src"
@@ -20,10 +22,13 @@
     "demo": "bun scripts/demo.ts",
     "shots": "bun scripts/shots.ts",
     "icons": "bun scripts/icons.ts",
+    "fonts": "bun scripts/fonts.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@fontsource-variable/jetbrains-mono": "5.2.6",
+    "@fontsource-variable/nunito": "5.2.6",
     "@types/bun": "^1.4.4",
     "@types/pixelmatch": "^5.2.6",
     "@types/pngjs": "^6.0.5",

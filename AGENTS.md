@@ -39,6 +39,8 @@ bun run shots       # before and after a change: lists every demo page that look
 bun run demo        # look at it
 ```
 
+- **Fonts** come from Fontsource through `scripts/fonts.ts` (`bun run fonts`); never edit `src/fonts.css` or
+  `src/fonts/` by hand.
 - **Icons** come from Lucide through `scripts/icons.ts`: add a line there and run `bun run icons`; never edit
   `src/icons.ts` by hand.
 - **A colour change** must keep `tests/contrast.test.ts` passing; add a pair there for any new

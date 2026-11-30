@@ -14,6 +14,8 @@
 - Progress: bars, rings, steps, and skeleton placeholders while a page loads.
 - Every word on a colour reads at 4.5:1 or better in both themes, and a test keeps it so.
 - `<tofu-icon>`: 62 icons from Lucide.
+- Nunito for words and JetBrains Mono for code, shipped inside tofu. Pages no longer use each device's own
+  font.
 - Details (labels and values), values to copy, secrets to reveal, and code with a Copy button.
 - Error pages: not found, something went wrong, offline, no access.
 - The browser's own colour (a phone's status bar) follows the page's theme, and `theme-early.js` keeps a dark

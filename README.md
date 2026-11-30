@@ -38,6 +38,7 @@ Edit anything in `src/` and the page reloads. Use `PORT=4000 bun run demo` to pi
 | `src/lists.css` | Lists of rows (with tiles, avatars or checkboxes), the selection bar, a pager, Load more. |
 | `src/progress.css` | Progress bars (known and unknown length), rings, steps, and skeleton placeholders while loading. |
 | `src/details.css` | Icons, label/value details, values to copy (and secrets to reveal), code with a Copy button, and whole-page error messages. |
+| `src/fonts.css` | [Nunito](https://fonts.google.com/specimen/Nunito) for words and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) for code, shipped in `src/fonts/` so no page asks another site for them. |
 | `src/tofu.css` | All of the above in one file. Link this one. |
 | `<tofu-shell>` | The bar on top of every app: the app's name (and a switcher to your other apps), its pages, its actions, and who's signed in. |
 | `<tofu-icon name="…">` | 62 icons from [Lucide](https://lucide.dev), the size and colour of the text around them. `icon()` gives one from script. |
@@ -78,6 +79,10 @@ import { ask, toast } from "tofu";
 
 if (await ask({ title: "Delete everything?", ok: "Delete", danger: true })) toast("Deleted");
 ```
+
+`tofu.css` finds its fonts at `./fonts/` beside it. A bundler (`bun build`, or Bun serving the page) copies
+them for you. If your server pastes the CSS into the page instead, also serve `src/fonts/` and make sure the
+`url("./fonts/…")` paths in it point there.
 
 To keep a dark page from flashing light while it loads, put `src/theme-early.js` in the `<head>` before the
 stylesheets (as a plain `<script>`, or pasted inline). Don't add a `<meta name="theme-color">` of your own;
@@ -137,4 +142,5 @@ Chromium: `bunx playwright-core install chromium`.
 
 ## Licence
 
-MIT. The icons are from [Lucide](https://lucide.dev) (ISC); their licence is at the top of `src/icons.ts`.
+MIT. The icons are from [Lucide](https://lucide.dev) (ISC); their licence is at the top of `src/icons.ts`. The
+fonts, Nunito and JetBrains Mono, are under the SIL Open Font License; their licences are in `src/fonts/`.

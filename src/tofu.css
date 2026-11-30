@@ -1,4 +1,5 @@
 /* All of tofu in one stylesheet: link this one. */
+@import "./fonts.css";
 @import "./tokens.css";
 @import "./base.css";
 @import "./components.css";
