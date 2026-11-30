@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.0 (2026-11-30)
+
 ### Added
 
 - Motion that can be chosen: `setMotion("full" | "reduced" | "off" | "system")`, kept in the browser like
