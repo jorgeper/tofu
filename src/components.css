@@ -18,8 +18,9 @@
 .t-page-title {
   margin: 0;
   font-size: var(--t-text-xl);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--t-font-title);
+  font-weight: var(--t-title-weight);
+  letter-spacing: -0.02em;
 }
 
 .t-page-sub {
@@ -31,7 +32,9 @@
 .t-section-title {
   margin: 0 0 var(--t-3);
   font-size: var(--t-text-lg);
-  font-weight: 700;
+  font-family: var(--t-font-title);
+  font-weight: var(--t-title-weight);
+  letter-spacing: -0.02em;
 }
 
 .t-stack {
@@ -891,7 +894,9 @@ tofu-shell:not(:defined) > [slot] {
 .t-dialog-title {
   margin: 0 0 6px;
   font-size: var(--t-text-lg);
-  font-weight: 700;
+  font-family: var(--t-font-title);
+  font-weight: var(--t-title-weight);
+  letter-spacing: -0.02em;
 }
 
 .t-dialog-body {

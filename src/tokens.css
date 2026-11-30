@@ -40,10 +40,13 @@
   --t-shadow-lg: 0 12px 40px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.55));
   --t-scrim: rgba(0, 0, 0, 0.45);
 
-  /* Type: Nunito, soft and round like the cube, and JetBrains Mono for code, both shipped with tofu (fonts.css).
+  /* Type: Nunito, soft and round like the cube, for words; Sora Light, thin and clean, for big titles (pages,
+     sections, dialogs, status pages); and JetBrains Mono for code, all shipped with tofu (fonts.css).
      The device's own fonts stand in until they load. 17px is the body size: nothing a person types into is
      smaller than 16px, or an iPhone zooms in. */
   --t-font: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --t-font-title: "Sora", var(--t-font);
+  --t-title-weight: 300;
   --t-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --t-text-xs: 12px;
   --t-text-sm: 13px;

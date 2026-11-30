@@ -1,12 +1,13 @@
 /* `bun run fonts`: copies tofu's fonts into src/fonts/ and writes src/fonts.css, from the Fontsource packages
-   (dev dependencies only). Nunito for words, JetBrains Mono for code, both variable (every weight in one file)
-   and both under the SIL Open Font License. Each alphabet is its own file, and a browser downloads only the
+   (dev dependencies only). Nunito for words, Sora for big titles, JetBrains Mono for code, all variable (every weight in one file)
+   and all under the SIL Open Font License. Each alphabet is its own file, and a browser downloads only the
    ones a page uses. */
 
 import { mkdir, rm } from "node:fs/promises";
 
 const fonts = [
   { pkg: "nunito", family: "Nunito" },
+  { pkg: "sora", family: "Sora" },
   { pkg: "jetbrains-mono", family: "JetBrains Mono" },
 ];
 
@@ -40,8 +41,8 @@ for (const { pkg, family } of fonts) {
 
 await Bun.write(
   new URL("../src/fonts.css", import.meta.url),
-  `/* Tofu's fonts, shipped with tofu so no page asks another site for them: Nunito for words and JetBrains Mono
-   for code. Written by scripts/fonts.ts (bun run fonts), so change that, not this. Licences are in fonts/. */
+  `/* Tofu's fonts, shipped with tofu so no page asks another site for them: Nunito for words, Sora for big titles
+   and JetBrains Mono for code. Written by scripts/fonts.ts (bun run fonts), so change that, not this. Licences are in fonts/. */
 
 ${faces.join("\n\n")}
 `,

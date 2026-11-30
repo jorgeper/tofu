@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- Big titles (`.t-page-title`, `.t-section-title`, `.t-dialog-title`, `.t-status-title`) are Sora Light, thin
+  and clean, instead of bold Nunito. Words stay Nunito. New tokens: `--t-font-title` and `--t-title-weight`.
+  No markup changes.
+
 ## 0.1.0 (2026-11-30)
 
 ### Added
