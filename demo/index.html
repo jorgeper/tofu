@@ -11,15 +11,15 @@
 <script type="module" src="./gallery.ts"></script>
 </head>
 <body>
-<tofu-shell name="Tofu" logo="/icon.svg" user="Ada Lovelace">
-  <a slot="nav" href="/">Components</a>
-  <a slot="nav" href="/notes">Notes</a>
-  <a slot="nav" href="/files">Files</a>
-  <a slot="nav" href="/settings">Settings</a>
+<tofu-shell name="Tofu" logo="icon.svg" user="Ada Lovelace">
+  <a slot="nav" href="./">Components</a>
+  <a slot="nav" href="notes">Notes</a>
+  <a slot="nav" href="files">Files</a>
+  <a slot="nav" href="settings">Settings</a>
   <button slot="actions" id="theme" class="t-btn icon quiet" type="button"></button>
   <script slot="apps" type="application/json">
     [
-      { "name": "Tofu", "href": "/", "icon": "/icon.svg", "note": "This demo" },
+      { "name": "Tofu", "href": "./", "icon": "icon.svg", "note": "This demo" },
       { "name": "Photos", "href": "https://photos.example.net", "note": "Albums and backups" },
       { "name": "Files", "href": "https://files.example.net" },
       { "name": "Status", "href": "https://status.example.net" }
@@ -389,14 +389,14 @@
 
     <section class="demo-section" id="errors">
       <h2 class="t-section-title">Error pages</h2>
-      <p>A whole page for when there is nothing to show: not found, something went wrong, offline, no access. See them all on <a href="/errors">the error pages</a>, or open <a href="/no-such-page">a page that is not there</a>.</p>
+      <p>A whole page for when there is nothing to show: not found, something went wrong, offline, no access. See them all on <a href="errors">the error pages</a>.</p>
       <div class="ex"><div class="ex-live">
         <div class="t-status-page">
           <div class="t-status-icon"><tofu-icon name="search" size="34"></tofu-icon></div>
           <div class="t-status-code">404</div>
           <h2 class="t-status-title">Nothing here</h2>
           <p class="t-status-text">The page may have moved, or the link has a typo.</p>
-          <div class="t-cluster"><a class="t-btn primary" href="/">Go home</a></div>
+          <div class="t-cluster"><a class="t-btn primary" href="./">Go home</a></div>
         </div>
       </div></div>
     </section>

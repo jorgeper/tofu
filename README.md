@@ -25,6 +25,9 @@ has these pages:
 - **Error pages**: not found, something went wrong, offline, no access. Any address the demo doesn't
   have shows the Not found one.
 
+It is also online at <https://jorgeper.github.io/tofu/>. `bun run build:demo` builds it as plain files in
+`dist/demo/` for any static host; its links are relative, so it works from any folder.
+
 Edit anything in `src/` and the page reloads. Use `PORT=4000 bun run demo` to pick a different port, or
 `bun run demo --no-open` to leave the browser closed.
 

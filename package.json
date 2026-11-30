@@ -20,6 +20,7 @@
   ],
   "scripts": {
     "demo": "bun scripts/demo.ts",
+    "build:demo": "bun scripts/build-demo.ts",
     "shots": "bun scripts/shots.ts",
     "icons": "bun scripts/icons.ts",
     "fonts": "bun scripts/fonts.ts",

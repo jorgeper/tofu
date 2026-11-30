@@ -11,15 +11,15 @@
 <script type="module" src="./errors.ts"></script>
 </head>
 <body>
-<tofu-shell name="Tofu" logo="/icon.svg" user="Ada Lovelace">
-  <a slot="nav" href="/">Components</a>
-  <a slot="nav" href="/notes">Notes</a>
-  <a slot="nav" href="/files">Files</a>
-  <a slot="nav" href="/settings">Settings</a>
+<tofu-shell name="Tofu" logo="icon.svg" user="Ada Lovelace">
+  <a slot="nav" href="./">Components</a>
+  <a slot="nav" href="notes">Notes</a>
+  <a slot="nav" href="files">Files</a>
+  <a slot="nav" href="settings">Settings</a>
   <button slot="actions" id="theme" class="t-btn icon quiet" type="button"></button>
   <script slot="apps" type="application/json">
     [
-      { "name": "Tofu", "href": "/", "icon": "/icon.svg", "note": "This demo" },
+      { "name": "Tofu", "href": "./", "icon": "icon.svg", "note": "This demo" },
       { "name": "Photos", "href": "https://photos.example.net", "note": "Albums and backups" },
       { "name": "Files", "href": "https://files.example.net" },
       { "name": "Status", "href": "https://status.example.net" }
@@ -40,7 +40,7 @@
         <div class="t-status-code">404</div>
         <h1 class="t-status-title">Nothing here</h1>
         <p class="t-status-text">The page may have moved, or the link has a typo.</p>
-        <div class="t-cluster"><a class="t-btn primary" href="/">Go home</a><button class="t-btn" type="button" data-back>Back</button></div>
+        <div class="t-cluster"><a class="t-btn primary" href="./">Go home</a><button class="t-btn" type="button" data-back>Back</button></div>
       </div>
       <div class="t-status-page" data-kind="error">
         <div class="t-status-icon danger"><tofu-icon name="error" size="34"></tofu-icon></div>
@@ -60,7 +60,7 @@
         <div class="t-status-code">403</div>
         <h1 class="t-status-title">You don’t have access</h1>
         <p class="t-status-text">Ask whoever runs this app to let you in.</p>
-        <div class="t-cluster"><a class="t-btn primary" href="/">Go home</a></div>
+        <div class="t-cluster"><a class="t-btn primary" href="./">Go home</a></div>
       </div>
   </main>
 </tofu-shell>
