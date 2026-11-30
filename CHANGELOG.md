@@ -2,6 +2,36 @@
 
 ## Unreleased
 
+### Added
+
+- `tofu/server`, for a server that writes its own pages: `bundleCss()` bundles a stylesheet that imports
+  tofu and hands back the fonts as files to serve (left to itself `Bun.build` writes every font into the
+  sheet), `themeEarly()` gives the theme lines for the head and the `'sha256-…'` that lets them run under a
+  Content-Security-Policy, and `iconSvg()` gives an icon as text, so it is in the page before any script runs.
+- `askText()`: a dialog that asks for a line of words. Return is the OK button; Cancel, Escape or a press
+  outside gives `null`.
+- A dialog that is a sheet on a phone stands on the keyboard. Tofu's script keeps the new `--t-keyboard`
+  token at the keyboard's height.
+- `<tofu-shell>` keeps a bar the server has already written (a `<header class="t-bar">` as its first child),
+  so the bar can be in the page's first answer. The README has the markup.
+- `<tofu-shell compact>`, or `.t-bar.compact`: a short row of pages stays beside the name on a phone.
+- `<tofu-shell>` takes a child with `slot="logo"` in place of the logo picture, and one with `slot="brand"`
+  in place of the whole name.
+- Icons: `expand`, `collapse` and `swap`.
+- `--t-scrim-deep`: what is behind one thing shown whole, such as a picture.
+- `.t-select.small`, a small pill of a select, and `<select class="t-chip">`, a chip that is a choice.
+
+### Changed
+
+- A field in a dialog (`.t-input`, `.t-select`, `.t-textarea` in `.t-dialog`) is in the page's colour, so
+  its edges show in the dark theme.
+- A name in the bar that is a `<span>` or a `<div>`, not a link or a button, no longer looks pressable.
+
+### Fixed
+
+- `theme-early.js` has no markup in its comment, so pasting it into a page whole no longer upsets what counts
+  the page's script blocks.
+
 ## 0.2.0 (2026-11-30)
 
 ### Changed

@@ -1,11 +1,11 @@
 /* The components page: its colour swatches, and what its example buttons do. */
 
-import { ask, copy, drawPager, icons, toast } from "../src/index.ts";
+import { ask, askText, copy, drawPager, icons, toast } from "../src/index.ts";
 import { showMarkup } from "./common.ts";
 
 const colours = [
   "bg", "surface", "surface-2", "raised", "elevated", "text", "muted", "link",
-  "accent", "accent-soft", "ok", "warn", "danger", "hair",
+  "accent", "accent-soft", "ok", "warn", "danger", "hair", "scrim", "scrim-deep",
 ];
 const swatches = document.querySelector("#swatches")!;
 for (const name of colours) {
@@ -114,4 +114,9 @@ document.querySelector("#ask")!.addEventListener("click", async () => {
 document.querySelector("#ask-danger")!.addEventListener("click", async () => {
   const yes = await ask({ title: "Delete everything?", body: "This cannot be undone.", ok: "Delete", danger: true });
   toast(yes ? "Deleted (not really)" : "Kept", { tone: yes ? "bad" : undefined });
+});
+
+document.querySelector("#ask-text")!.addEventListener("click", async () => {
+  const name = await askText({ title: "Name this album", body: "You can change it later.", value: "Summer", ok: "Save", required: true });
+  toast(name === null ? "Not named" : `Named “${name}”`);
 });

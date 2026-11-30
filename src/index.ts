@@ -2,14 +2,16 @@
  *  applies the theme the person chose. The look itself is in tofu.css, which the page links on its own. */
 
 import { copyButtons } from "./copy.ts";
+import { watchKeyboard } from "./keyboard.ts";
 import { TofuIcon } from "./icon.ts";
 import { placeMenus } from "./menu.ts";
 import { TofuShell } from "./shell.ts";
 import { watchTheme } from "./theme.ts";
 
-export { ask, type AskOptions } from "./ask.ts";
+export { ask, askText, type AskOptions, type AskTextOptions } from "./ask.ts";
 export { copy } from "./copy.ts";
 export { icon, icons, type IconName, TofuIcon } from "./icon.ts";
+export { iconSvg } from "./icon-svg.ts";
 export { initials } from "./initials.ts";
 export { drawPager, pageList, type PagerOptions } from "./pager.ts";
 export { type App, TofuShell } from "./shell.ts";
@@ -17,6 +19,7 @@ export { applyTheme, getTheme, setTheme, type Theme } from "./theme.ts";
 export { toast, type ToastOptions } from "./toast.ts";
 
 watchTheme();
+watchKeyboard();
 placeMenus();
 copyButtons();
 if (!customElements.get("tofu-icon")) customElements.define("tofu-icon", TofuIcon);

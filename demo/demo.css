@@ -110,3 +110,14 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* The example bar sits in its box, not at the top of the page, and without the room a real one leaves for a
+   phone's status bar. */
+.demo-bar {
+  padding: 0;
+}
+
+.demo-bar .t-bar {
+  position: static;
+  padding-top: 6px;
+}

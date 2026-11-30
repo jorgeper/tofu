@@ -10,7 +10,18 @@
  *    …the page…
  *  </tofu-shell>
  *
- *  With a list of apps, the name opens a switcher to the others. */
+ *  With a list of apps, the name opens a switcher to the others.
+ *
+ *  More, for an app that needs it:
+ *
+ *  - `compact` keeps a short row of pages beside the name on a phone, where they would otherwise go on a row
+ *    of their own.
+ *  - A child with slot="logo" (an inline <svg>, say, that the app colours or moves) stands in for the logo
+ *    picture.
+ *  - A child with slot="brand" (an <a> or a <button>) stands in for the whole name: a link somewhere other
+ *    than home, or a button that does something of the app's own. It keeps what the app put in it.
+ *  - A bar the server has already written, a <header class="t-bar"> as the shell's first child, is kept as it
+ *    is and not drawn again: it is there before any script runs. The shell then only marks the page it is on. */
 
 import { icon } from "./icon.ts";
 import { initials } from "./initials.ts";
@@ -31,6 +42,12 @@ export class TofuShell extends HTMLElement {
   }
 
   #build() {
+    // A bar that came with the page is the bar: nothing is drawn, and nothing in it moves.
+    const written = this.querySelector<HTMLElement>(":scope > .t-bar");
+    if (written) {
+      for (const link of written.querySelectorAll<HTMLAnchorElement>(".t-nav a")) markCurrent(link);
+      return;
+    }
     const kids = [...this.children];
     const nav = kids.filter((k) => k.getAttribute("slot") === "nav");
     const actions = kids.filter((k) => k.getAttribute("slot") === "actions");
@@ -38,19 +55,24 @@ export class TofuShell extends HTMLElement {
     const apps = appsScript ? readApps(appsScript.textContent ?? "") : [];
     appsScript?.remove();
 
-    const bar = el("header", "t-bar");
+    const bar = el("header", this.hasAttribute("compact") ? "t-bar compact" : "t-bar");
     const inner = el("div", "t-bar-in");
     bar.append(inner);
 
-    const brand = apps.length ? el("button", "t-brand") : el("a", "t-brand");
-    if (brand instanceof HTMLAnchorElement) brand.href = this.getAttribute("home") ?? "/";
-    brand.append(this.#logo());
-    const name = el("span", "t-brand-name");
-    name.textContent = this.getAttribute("name") ?? document.title;
-    brand.append(name);
+    // The app's own name, if it brought one, is used as it is; the switcher belongs to the name tofu draws.
+    const own = kids.find((k) => k.getAttribute("slot") === "brand") as HTMLElement | undefined;
+    const brand = own ?? (apps.length ? el("button", "t-brand") : el("a", "t-brand"));
+    if (own) own.classList.add("t-brand");
+    else {
+      if (brand instanceof HTMLAnchorElement) brand.href = this.getAttribute("home") ?? "/";
+      brand.append(this.#logo(kids.find((k) => k.getAttribute("slot") === "logo")));
+      const name = el("span", "t-brand-name");
+      name.textContent = this.getAttribute("name") ?? document.title;
+      brand.append(name);
+    }
     inner.append(brand);
 
-    if (apps.length) {
+    if (apps.length && !own) {
       const menu = this.#switcher(apps);
       brand.setAttribute("type", "button");
       brand.setAttribute("popovertarget", menu.id);
@@ -63,9 +85,7 @@ export class TofuShell extends HTMLElement {
       const strip = el("nav", "t-seg t-nav");
       strip.setAttribute("aria-label", "Pages");
       for (const link of nav) {
-        if (link instanceof HTMLAnchorElement && !link.hasAttribute("aria-current") && samePage(link.href)) {
-          link.setAttribute("aria-current", "page");
-        }
+        if (link instanceof HTMLAnchorElement) markCurrent(link);
         strip.append(link);
       }
       inner.append(strip);
@@ -80,7 +100,11 @@ export class TofuShell extends HTMLElement {
     this.prepend(bar);
   }
 
-  #logo(): Element {
+  #logo(own?: Element): Element {
+    if (own) {
+      own.classList.add("t-logo");
+      return own;
+    }
     const src = this.getAttribute("logo");
     if (src) {
       const img = el("img", "t-logo");
@@ -135,6 +159,11 @@ function readApps(json: string): App[] {
     console.warn("tofu-shell: the apps list is not JSON");
     return [];
   }
+}
+
+/** The link to the page this is says so, unless the app has already said which one is. */
+function markCurrent(link: HTMLAnchorElement) {
+  if (!link.hasAttribute("aria-current") && samePage(link.href)) link.setAttribute("aria-current", "page");
 }
 
 function samePage(href: string): boolean {

@@ -39,6 +39,8 @@
   --t-shadow: 0 2px 10px light-dark(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.45));
   --t-shadow-lg: 0 12px 40px light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.55));
   --t-scrim: rgba(0, 0, 0, 0.45);
+  /* Behind one thing shown whole, such as a picture: nearly nothing of the page shows through. */
+  --t-scrim-deep: rgba(0, 0, 0, 0.9);
 
   /* Type: Nunito, soft and round like the cube, for words; Sora Light, thin and clean, for big titles (pages,
      sections, dialogs, status pages); and JetBrains Mono for code, all shipped with tofu (fonts.css).
@@ -71,6 +73,10 @@
 
   /* The width of a page's one column. */
   --t-col: 760px;
+
+  /* How much of the bottom of the screen a phone's keyboard covers. Tofu's script keeps it true; what is
+     fixed to the bottom, such as a dialog that is a sheet, stands on it. */
+  --t-keyboard: 0px;
 
   --t-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --t-fast: 0.15s;

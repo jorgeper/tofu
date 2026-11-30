@@ -44,8 +44,8 @@ Edit anything in `src/` and the page reloads. Use `PORT=4000 bun run demo` to pi
 | `src/fonts.css` | [Nunito](https://fonts.google.com/specimen/Nunito) for words, [Sora](https://fonts.google.com/specimen/Sora) Light for big titles and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) for code, shipped in `src/fonts/` so no page asks another site for them. |
 | `src/tofu.css` | All of the above in one file. Link this one. |
 | `<tofu-shell>` | The bar on top of every app: the app's name (and a switcher to your other apps), its pages, its actions, and who's signed in. |
-| `<tofu-icon name="…">` | 62 icons from [Lucide](https://lucide.dev), the size and colour of the text around them. `icon()` gives one from script. |
-| `toast()`, `ask()` | A message that goes away on its own (optionally with Undo), and a confirm dialog that's a bottom sheet on phones. |
+| `<tofu-icon name="…">` | 65 icons from [Lucide](https://lucide.dev), the size and colour of the text around them. `icon()` gives one from script. |
+| `toast()`, `ask()`, `askText()` | A message that goes away on its own (optionally with Undo), a confirm dialog, and one that asks for a line of words. Dialogs are bottom sheets on phones, and stand on the keyboard. |
 | `drawPager()` | Fills a pager: Previous, page numbers with gaps, Next; "Page 3 of 10" on a phone. |
 | `data-copy`, `data-reveal` | Copy and show/hide buttons that need no script of your own. `copy()` works over plain http too. |
 | `setTheme()` | Light, dark or system, remembered in that browser. Tofu keeps the browser's own colour (a phone's status bar) matching the page. |
@@ -58,7 +58,7 @@ positioned under that button.
 Pin a tagged version so that changing tofu never changes an app until you choose to update it:
 
 ```sh
-bun add github:jorgeper/tofu#v0.1.0
+bun add github:jorgeper/tofu#v0.3.0
 ```
 
 ```html
@@ -83,13 +83,56 @@ import { ask, toast } from "tofu";
 if (await ask({ title: "Delete everything?", ok: "Delete", danger: true })) toast("Deleted");
 ```
 
-`tofu.css` finds its fonts at `./fonts/` beside it. A bundler (`bun build`, or Bun serving the page) copies
-them for you. If your server pastes the CSS into the page instead, also serve `src/fonts/` and make sure the
-`url("./fonts/…")` paths in it point there.
+The shell takes more when an app needs it: `compact` keeps a short row of pages beside the name on a phone, a
+child with `slot="logo"` (an inline `<svg>`, say) stands in for the logo picture, and a child with
+`slot="brand"` (an `<a>` or a `<button>`) stands in for the whole name.
 
 To keep a dark page from flashing light while it loads, put `src/theme-early.js` in the `<head>` before the
 stylesheets (as a plain `<script>`, or pasted inline). Don't add a `<meta name="theme-color">` of your own;
 tofu sets it.
+
+### Fonts
+
+`tofu.css` finds its fonts at `./fonts/` beside it. Bun serving an HTML page keeps them as files. `Bun.build`
+does not: it writes every font into the stylesheet, a third of a megabyte. Build with
+`external: ["*.woff2"]` and copy `src/fonts/` beside the sheet (`scripts/build-demo.ts` does this), or use
+`bundleCss` below.
+
+### A server that writes its own pages
+
+`tofu/server` has what such a server needs, and touches no document:
+
+```ts
+import { bundleCss, iconSvg, themeEarly } from "tofu/server";
+
+// app.css starts with `@import "tofu/tofu.css";`. The sheet is small enough to write into the page, and the
+// fonts are files to serve at the paths given (each named by what is in it, so it can be cached for good).
+const { css, fonts } = await bundleCss("src/web/app.css", { fontsAt: "/fonts/" });
+
+// The theme lines for the head, and what lets them run under a Content-Security-Policy.
+const early = await themeEarly();
+const head = `<script>${early.code}</script><style>${css}</style>`;
+const policy = `default-src 'self'; script-src 'self' ${early.csp}; style-src 'self' 'unsafe-inline'`;
+
+// An icon that is there before any script runs.
+const add = `<tofu-icon name="add">${iconSvg("add")}</tofu-icon>`;
+```
+
+The bar can be written by the server too, so that it is in the page's first answer. Put it first in the
+shell (or use it with no shell at all); the shell keeps it as it is:
+
+```html
+<tofu-shell>
+  <header class="t-bar">
+    <div class="t-bar-in">
+      <a class="t-brand" href="/"><img class="t-logo" src="/icon.svg" alt=""><span class="t-brand-name">Photos</span></a>
+      <nav class="t-seg t-nav" aria-label="Pages"><a href="/">Library</a><a href="/albums">Albums</a></nav>
+      <div class="t-bar-end"><button class="t-btn small">Upload</button></div>
+    </div>
+  </header>
+  <main class="t-page">…</main>
+</tofu-shell>
+```
 
 ### On a phone's home screen
 
