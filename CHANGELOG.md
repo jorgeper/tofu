@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.6.0 (2026-11-30)
+
 ### Changed
 
 - Big titles are Manrope Medium instead of Figtree Medium: `--t-font-title` is now Manrope, at the same
