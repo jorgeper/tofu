@@ -48,6 +48,8 @@ export class Settings {
   #wide: MediaQueryList;
   /** The page open from the rows, by name; none on a phone's first page. */
   #current: string | undefined;
+  /** The pages this draws (the first page and the rows' pages), as against those an app pushes on top. */
+  #own = new WeakSet<SheetPage>();
 
   constructor(options: SettingsOptions) {
     this.#o = options;
@@ -88,12 +90,15 @@ export class Settings {
     }
   }
 
-  /** New groups, values or you: what shows is drawn again from them, where it is. */
+  /** New groups, values or you: what shows is drawn again from them, where it is. A page the app opened on top
+   *  of one of these (with sheet.push) is the app's to draw again: it may hold what someone is in the middle
+   *  of, such as a picture being cropped. */
   update(options: SettingsOptions) {
     this.#o = options;
     if (!this.sheet.isOpen) return;
     if (this.#wide.matches) this.#drawNav();
-    this.sheet.redraw();
+    const top = this.sheet.page;
+    if (top && this.#own.has(top)) this.sheet.redraw();
   }
 
   close(): Promise<void> {
@@ -117,12 +122,14 @@ export class Settings {
   /** A page of the app's, for the sheet: drawn from the newest options each time. */
   #sheetPage(page: SettingsPage): SheetPage {
     const name = page.name;
-    return { title: name, draw: () => (this.#find(name) ?? page).draw() };
+    const shown: SheetPage = { title: name, draw: () => (this.#find(name) ?? page).draw() };
+    this.#own.add(shown);
+    return shown;
   }
 
   /** A phone's first page: you, the groups, the foot. */
   #root(): SheetPage {
-    return {
+    const root: SheetPage = {
       title: this.#o.title ?? "Settings",
       draw: () => {
         const out: Node[] = [];
@@ -134,6 +141,8 @@ export class Settings {
         return out;
       },
     };
+    this.#own.add(root);
+    return root;
   }
 
   /** A wide screen's column: the same rows, the open one lit. */
