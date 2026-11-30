@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.0 (2026-11-30)
+
 ### Added
 
 - The frame of an app that is a list beside what is open in it, as mail or messages are: `.t-app` with
