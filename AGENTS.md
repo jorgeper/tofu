@@ -48,6 +48,31 @@ bun run demo        # look at it
 
 ## Every change an app would notice goes in the changelog
 
-Add a line under `## Unreleased` in `CHANGELOG.md` saying what an app gets or what changed for it. Say clearly
-when an app must change its markup to keep working (a renamed class, say). A release is a tag (`v0.2.0`) with
-those lines moved under it.
+In the same commit as the change, add a line under `## Unreleased` in `CHANGELOG.md`, under `### Added`,
+`### Changed`, `### Fixed` or `### Breaking`. Say what an app gets or what changed for it, in words a person
+using tofu understands, not file names alone. Put anything that makes an app change its markup or code to keep
+working (a renamed class or token, a removed component) under `### Breaking`, with what to change.
+
+Before you commit or push, check that every change in it an app would notice has its changelog line. Changes
+only to the demo, the tests or the scripts need none.
+
+## After pushing to main, ask about a release
+
+Apps only get a change once it is in a release, so whenever you push changes to `main` and `## Unreleased` is
+not empty, end your reply by listing what is unreleased and asking Jorge whether to release it now, with the
+version you suggest. Don't release without his yes.
+
+Versions, while tofu is 0.x: the middle number for anything added or changed (`0.2.0` → `0.3.0`), the last
+number for fixes only (`0.2.0` → `0.2.1`). Anything under `### Breaking` also bumps the middle number, and the
+reply says so.
+
+To release, with his yes:
+
+1. Check that `bun test` and `bun run typecheck` pass and the tree is clean and in sync with `origin/main`.
+2. In `CHANGELOG.md`, put `## X.Y.Z (YYYY-MM-DD)` under `## Unreleased`, so the lines move under the new
+   version and `## Unreleased` is left empty.
+3. Commit it as `Tofu X.Y.Z`, tag it `git tag -a vX.Y.Z -m "Tofu X.Y.Z: <the headline change>"`, and push the
+   commit and the tag.
+4. Rebuild the online demo: `bun run build:demo`, copy `dist/demo/` over `tofu/` in the
+   jorgeper/jorgeper.github.io repo, commit and push.
+5. Tell him the new tag and the line each app needs: `bun add github:jorgeper/tofu#vX.Y.Z`.
