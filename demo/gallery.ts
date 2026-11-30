@@ -1,6 +1,6 @@
 /* The components page: its colour swatches, and what its example buttons do. */
 
-import { ask, askText, copy, drawPager, icons, toast } from "../src/index.ts";
+import { ask, askText, copy, drawPager, icons, Settings, settingsGroup, Sheet, toast } from "../src/index.ts";
 import { motionChoice, showMarkup } from "./common.ts";
 
 const colours = [
@@ -146,3 +146,44 @@ document.querySelector("#motion-toast")!.addEventListener("click", () => toast("
 document.querySelector("#motion-dialog")!.addEventListener("click", async () => {
   await ask({ title: "How did that feel?", body: "On a phone this comes up from the bottom as a sheet.", ok: "Nice" });
 });
+
+// ---------- The frame: a sheet with a page on top, and settings ----------
+
+{
+  const line = (words: string) => {
+    const p = document.createElement("p");
+    p.textContent = words;
+    return p;
+  };
+  const sheet = new Sheet();
+  const more = document.createElement("button");
+  more.className = "t-btn";
+  more.type = "button";
+  more.textContent = "Open a page on top";
+  more.addEventListener("click", () => sheet.push({ title: "On top", draw: () => line("Back, at the top, returns to the page before as it was.") }));
+  document.querySelector("#demo-sheet")?.addEventListener("click", () =>
+    sheet.open({ title: "A sheet", draw: () => [line("A page of its own over the app. Close it, press Escape, or press outside it."), more] }),
+  );
+
+  const page = (words: string) => () => {
+    const row = document.createElement("div");
+    row.className = "t-row";
+    const main = document.createElement("span");
+    main.className = "t-row-main";
+    main.textContent = words;
+    row.append(main);
+    return [settingsGroup(undefined, [row])];
+  };
+  const settings = new Settings({
+    me: { name: "Ada Lovelace", sub: "ada@example.net", picture: () => Object.assign(document.createElement("span"), { className: "t-avatar large", textContent: "AL" }) },
+    groups: [
+      { title: "You", pages: [
+        { name: "Appearance", icon: "palette", sub: "Theme and motion", draw: page("How the app looks.") },
+        { name: "Notifications", icon: "bell", sub: "What tells you", value: "On", draw: page("What tells you something happened.") },
+      ] },
+      { title: "This app", pages: [{ name: "Storage", icon: "server", sub: "What is kept", value: "2 GB", draw: page("What the app keeps, and where.") }] },
+    ],
+    foot: { name: "Sign out", danger: true, act: () => void settings.close().then(() => toast("Signed out (not really)")) },
+  });
+  document.querySelector("#demo-me")?.addEventListener("click", () => settings.open());
+}

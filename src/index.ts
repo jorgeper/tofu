@@ -19,6 +19,8 @@ export { initials } from "./initials.ts";
 export { drawPager, pageList, type PagerOptions } from "./pager.ts";
 export { applyMotion, getMotion, type Motion, setMotion } from "./motion.ts";
 export { type App, TofuShell } from "./shell.ts";
+export { Sheet, type SheetOptions, type SheetPage } from "./sheet.ts";
+export { pageRow, Settings, settingsGroup, type SettingsGroup, type SettingsOptions, type SettingsPage } from "./settings.ts";
 export { applyTheme, getTheme, setTheme, type Theme } from "./theme.ts";
 export { toast, type ToastOptions } from "./toast.ts";
 

@@ -42,10 +42,13 @@ Edit anything in `src/` and the page reloads. Use `PORT=4000 bun run demo` to pi
 | `src/progress.css` | Progress bars (known and unknown length), rings, steps, and skeleton placeholders while loading. |
 | `src/details.css` | Icons, label/value details, values to copy (and secrets to reveal), code with a Copy button, and whole-page error messages. |
 | `src/fonts.css` | [Nunito](https://fonts.google.com/specimen/Nunito) for words, [Manrope](https://fonts.google.com/specimen/Manrope) Medium for big titles and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) for code, shipped in `src/fonts/` so no page asks another site for them. |
+| `src/frame.css` | The frame of an app that is a list beside what is open in it: `.t-app` (side by side, framed in the middle of a wide screen, one at a time on a phone), `.t-me` (the button that is you), `.t-bar.solid`, and the look of sheets and settings. |
 | `src/tofu.css` | All of the above in one file. Link this one. |
 | `<tofu-shell>` | The bar on top of every app: the app's name (and a switcher to your other apps), its pages, its actions, and who's signed in. |
-| `<tofu-icon name="…">` | 65 icons from [Lucide](https://lucide.dev), the size and colour of the text around them. `icon()` gives one from script. |
+| `<tofu-icon name="…">` | 71 icons from [Lucide](https://lucide.dev), the size and colour of the text around them. `icon()` gives one from script. |
 | `toast()`, `ask()`, `askText()` | A message that goes away on its own (optionally with Undo), a confirm dialog, and one that asks for a line of words. Dialogs are bottom sheets on phones, and stand on the keyboard. |
+| `Sheet` | A page of its own over the app, in a `<dialog>`: it rises from the bottom on a phone and is a window in the middle on a wide screen. Its pages open into each other (`push()`), Back named for the page before; Close, Escape and a press outside close it after it has moved away. |
+| `Settings` | An app's settings on a sheet: you at the top, the app's pages in groups of rows (icon, name, a few words, a value), and a row at the foot such as Sign out. On a wide screen the pages are a column beside the one open. `pageRow()` and `settingsGroup()` make the same rows on a page of the app's own. |
 | `drawPager()` | Fills a pager: Previous, page numbers with gaps, Next; "Page 3 of 10" on a phone. |
 | `data-copy`, `data-reveal` | Copy and show/hide buttons that need no script of your own. `copy()` works over plain http too. |
 | `setTheme()` | Light, dark or system, remembered in that browser. Tofu keeps the browser's own colour (a phone's status bar) matching the page. |

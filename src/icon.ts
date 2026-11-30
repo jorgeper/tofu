@@ -4,6 +4,7 @@
  *
  *  From script, icon("delete") gives the same picture as an <svg>. The names are in icons.ts. */
 
+import { iconParts } from "./icon-parts.ts";
 import { icons, type IconName } from "./icons.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -21,7 +22,12 @@ export function icon(name: IconName, size?: number): SVGSVGElement {
     svg.setAttribute("width", String(size));
     svg.setAttribute("height", String(size));
   }
-  svg.innerHTML = icons[name] ?? "";
+  // Made from elements, not from markup, so a page that allows no markup from strings can use it.
+  for (const [tag, attrs] of iconParts(name)) {
+    const part = document.createElementNS(SVG, tag);
+    for (const [key, value] of attrs) part.setAttribute(key, value);
+    svg.append(part);
+  }
   if (!(name in icons)) console.warn(`tofu: there is no icon called "${name}"`);
   return svg;
 }

@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Added
+
+- The frame of an app that is a list beside what is open in it, as mail or messages are: `.t-app` with
+  `.t-app-list` and `.t-app-main` (side by side, framed in the middle of a wide screen on `--t-desk`, one at a
+  time on a phone by `data-show`), `.t-list.nav` for rounded rows in that list, and `.t-me`, the button with
+  your picture that opens your settings. The demo's new Inbox sample shows it all.
+- `Sheet`: a page of its own over the app. It rises from the bottom on a phone and is a window in the middle
+  on a wide screen; its pages open into each other with `push()`, with Back named for the page before, and it
+  moves away when closed (Close, Escape, or a press outside).
+- `Settings`: an app's settings laid out on a sheet, with you at the top, the app's pages in groups of rows
+  (an icon, a name, a few words under it, a value), and a row at the foot such as Sign out. On a wide screen
+  the pages are a column beside the one open. `pageRow()` and `settingsGroup()` make the same rows elsewhere.
+- `.t-bar.solid`, a bar with no blur, for one with nothing scrolling under it; `.t-row-glyph`, a plain icon at
+  the start of a row.
+- Six icons: `camera`, `chat`, `palette`, `shield`, `activity` and `flask`.
+
+### Changed
+
+- `icon()` makes its picture from elements rather than from markup, so it works on a page that allows no
+  markup from strings.
+
 ## 0.6.0 (2026-11-30)
 
 ### Changed

@@ -41,6 +41,9 @@
   --t-scrim: rgba(0, 0, 0, 0.45);
   /* Behind one thing shown whole, such as a picture: nearly nothing of the page shows through. */
   --t-scrim-deep: rgba(0, 0, 0, 0.9);
+  /* Around an app framed in the middle of a wide screen: the page's own colour, a little deeper, so it
+     follows a theme that changes --t-bg. */
+  --t-desk: light-dark(color-mix(in srgb, var(--t-bg) 93%, #000), color-mix(in srgb, var(--t-bg) 62%, #000));
 
   /* Type: Nunito, soft and round like the cube, for words; Manrope Medium, clean and firm, for big titles (pages,
      sections, dialogs, status pages); and JetBrains Mono for code, all shipped with tofu (fonts.css).
@@ -73,6 +76,10 @@
 
   /* The width of a page's one column. */
   --t-col: 760px;
+  /* The widest an app framed in the middle of a wide screen gets (.t-app), and a sheet on one. */
+  --t-app-w: 1120px;
+  --t-sheet-w: 560px;
+  --t-sheet-wide-w: 880px;
 
   /* How much of the bottom of the screen a phone's keyboard covers. Tofu's script keeps it true; what is
      fixed to the bottom, such as a dialog that is a sheet, stands on it. */

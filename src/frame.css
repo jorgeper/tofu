@@ -1,0 +1,455 @@
+/* The frame an app is laid out in, above the single pieces: a list beside what is open in it, the button that
+   is you, sheets with pages that open into each other, and settings in them. sheet.ts and settings.ts draw the
+   sheets; the rest is classes. */
+
+/* ---------- A bar with nothing under it ---------- */
+
+/* The bar blurs what scrolls under it. Where nothing does, .solid paints it plainly: a blur with nothing to
+   soften only smears the bar. */
+.t-bar.solid {
+  background: var(--t-bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ---------- You: the button that opens your own things ---------- */
+
+/* Your picture, a word (the app's name, or the list's), how you are connected, and a caret: it opens your
+   settings. <button class="t-me"><span class="t-avatar">AL</span><span>Inbox</span><span class="t-dot ok">
+   </span><svg class="t-me-caret">…</svg></button> */
+.t-me {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--t-2);
+  min-width: 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 4px var(--t-3) 4px 4px;
+  border: 0;
+  border-radius: var(--t-r-pill);
+  background: var(--t-surface);
+  color: var(--t-text);
+  font: 700 var(--t-text-base) / 1.2 var(--t-font);
+  cursor: pointer;
+  transition: background-color var(--t-dur-1) var(--t-ease);
+}
+
+.t-me:hover {
+  background: var(--t-raised);
+}
+
+.t-me > .t-avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.t-me-caret {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--t-muted);
+}
+
+/* ---------- An app: a list, and what is open in it ---------- */
+
+/* <div class="t-app" data-show="list | main"><aside class="t-app-list">…</aside><section class="t-app-main">…
+   </section></div>. Side by side where there is room; on a phone one at a time, as data-show says. On a wide
+   screen the whole app is framed in the middle, rather than spread to its edges. */
+.t-app {
+  display: flex;
+  height: 100dvh;
+  background: var(--t-bg);
+  color: var(--t-text);
+}
+
+.t-app-list {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  min-height: 0;
+  border-right: 0.5px solid var(--t-hair);
+}
+
+.t-app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The rows of the list scroll on their own, under the list's bar. */
+.t-app-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+/* Rows in the list are rounded and lit when open, with no lines between them. */
+.t-list.nav {
+  padding: var(--t-1) var(--t-2);
+  border-radius: 0;
+  background: none;
+}
+
+.t-list.nav > * + *::before {
+  display: none;
+}
+
+.t-list.nav .t-item {
+  border-radius: var(--t-r-md);
+}
+
+.t-item[aria-current]:not([aria-current="false"]) {
+  background: var(--t-raised);
+}
+
+@media (max-width: 759.98px) {
+  .t-app-list {
+    width: 100%;
+    border-right: 0;
+  }
+
+  .t-app[data-show="main"] > .t-app-list,
+  .t-app:not([data-show="main"]) > .t-app-main {
+    display: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  body:has(> .t-app) {
+    background: var(--t-desk);
+  }
+
+  .t-app {
+    max-width: var(--t-app-w);
+    height: calc(100dvh - 2 * var(--t-5));
+    margin: var(--t-5) auto;
+    overflow: hidden;
+    border-radius: var(--t-r-lg);
+    box-shadow: var(--t-shadow-lg);
+  }
+}
+
+/* ---------- Sheet: a page of its own over the app ---------- */
+
+/* Drawn by sheet.ts in a <dialog>. On a phone it rises from the bottom and leaves the top of the app showing;
+   on a wide screen it is a window in the middle. Its pages open into each other: the head says where Back
+   goes. */
+.t-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - env(safe-area-inset-top) - 40px);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--t-r-lg) var(--t-r-lg) 0 0;
+  background: var(--t-surface-2);
+  color: var(--t-text);
+  box-shadow: var(--t-shadow-lg);
+}
+
+.t-sheet[open] {
+  display: flex;
+  animation: t-sheet var(--t-dur-3) var(--t-ease);
+}
+
+/* As tall as it may be, whatever is on it: for a sheet whose pages differ in length, such as settings. */
+.t-sheet.tall {
+  height: calc(100dvh - env(safe-area-inset-top) - 40px);
+}
+
+.t-sheet::backdrop {
+  background: var(--t-scrim);
+  animation: t-fade-a var(--t-dur-2) var(--t-ease);
+}
+
+.t-sheet[data-closing] {
+  animation: t-sheet-out var(--t-dur-2) var(--t-ease) forwards;
+}
+
+.t-sheet[data-closing]::backdrop {
+  animation: t-fade-out var(--t-dur-2) var(--t-ease) forwards;
+}
+
+.t-sheet-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Back on the left, the page's title, Close on the right. The first page's title stands on the left, larger. */
+.t-sheet-head {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--t-2);
+  min-height: 40px;
+  padding: var(--t-3) var(--t-4) var(--t-2);
+}
+
+.t-sheet-title {
+  grid-row: 1;
+  grid-column: 1 / 3;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font: var(--t-title-weight) var(--t-text-lg) / 1.2 var(--t-font-title);
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.t-sheet-head.deep .t-sheet-title {
+  grid-column: 2;
+  font: 700 var(--t-text-base) / 1.2 var(--t-font);
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.t-sheet-back {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  min-height: 34px;
+  margin: 0 0 0 -6px;
+  padding: 0 6px 0 0;
+  border: 0;
+  background: none;
+  color: var(--t-link);
+  font: var(--t-text-base) / 1.2 var(--t-font);
+  cursor: pointer;
+}
+
+.t-sheet-back > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.t-sheet-back > svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.t-sheet-close {
+  grid-row: 1;
+  grid-column: 3;
+  justify-self: end;
+}
+
+.t-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: var(--t-2) var(--t-4) calc(env(safe-area-inset-bottom) + var(--t-5));
+}
+
+/* On a sheet the rows' boxes stand out from it, and a field in them is cut out in the sheet's colour. */
+.t-sheet .t-group-body {
+  background: var(--t-elevated);
+}
+
+.t-sheet :is(.t-group-body, .t-card) :is(.t-input, .t-select, .t-textarea, .t-seg) {
+  background-color: var(--t-surface-2);
+}
+
+/* A page that opens slides in from the right; going back, the one before slides in from the left. */
+.t-sheet-page[data-slide="on"] {
+  animation: t-page-on var(--t-dur-3) var(--t-ease);
+}
+
+.t-sheet-page[data-slide="back"] {
+  animation: t-page-back var(--t-dur-3) var(--t-ease);
+}
+
+/* A page chosen from the column beside, or the sheet started again: it fades in where it is. */
+.t-sheet-page[data-slide="fade"] {
+  animation: t-fade-a var(--t-dur-2) var(--t-ease);
+}
+
+.t-sheet-body:focus {
+  outline: 0;
+}
+
+/* A column of the pages, beside the open one: only on a wide screen, for settings. */
+.t-sheet-nav {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .t-sheet {
+    inset: 0;
+    width: min(var(--t-sheet-w), 100% - 2 * var(--t-5));
+    max-height: min(720px, 100dvh - 2 * var(--t-5));
+    margin: auto;
+    border-radius: var(--t-r-lg);
+  }
+
+  .t-sheet[open] {
+    animation-name: t-pop;
+  }
+
+  .t-sheet[data-closing] {
+    animation-name: t-pop-out;
+  }
+
+  .t-sheet.tall {
+    height: min(720px, 100dvh - 2 * var(--t-5));
+  }
+
+  .t-sheet.wide {
+    width: min(var(--t-sheet-wide-w), 100% - 2 * var(--t-5));
+  }
+
+  .t-sheet.wide > .t-sheet-nav:not([hidden]) {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 250px;
+    overflow-y: auto;
+    padding: var(--t-3) var(--t-2) var(--t-4);
+    border-right: 0.5px solid var(--t-hair);
+  }
+
+  /* In the column each page is its icon and its name, lit when open. */
+  .t-sheet-nav .t-row {
+    min-height: 40px;
+    padding: 6px 10px;
+    border-radius: var(--t-r-md);
+  }
+
+  .t-sheet-nav .t-row::before,
+  .t-sheet-nav :is(.t-row-sub, .t-row-value, .t-chev) {
+    display: none;
+  }
+
+  .t-sheet-nav .t-row[aria-current="page"] {
+    background: var(--t-raised);
+  }
+
+  .t-sheet-nav-group + .t-sheet-nav-group {
+    margin-top: var(--t-3);
+  }
+
+  .t-sheet-nav .t-row.me {
+    min-height: 56px;
+  }
+
+  .t-sheet-nav .t-row.me .t-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: var(--t-text-base);
+  }
+
+  .t-sheet-nav .t-row.me .t-row-main > :first-child {
+    font-size: var(--t-text-base);
+  }
+
+  .t-sheet-nav .t-row.center {
+    justify-content: flex-start;
+  }
+
+  .t-sheet-nav .t-sheet-nav-top {
+    margin-bottom: var(--t-2);
+  }
+
+  .t-sheet-nav .t-sheet-nav-foot {
+    margin-top: auto;
+  }
+}
+
+/* ---------- Rows that open a page ---------- */
+
+/* An icon drawn plainly at the start of a row, in the words' colour: <span class="t-row-glyph"><svg>…</svg>
+   </span>. The line between rows then starts where the words do. */
+.t-row-glyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+}
+
+.t-row-glyph > svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.75;
+}
+
+.t-row:has(> .t-row-glyph) + .t-row::before {
+  left: calc(var(--t-4) + 26px + var(--t-3));
+}
+
+/* You, at the top of settings: a bigger picture and name. */
+.t-row.me {
+  min-height: 72px;
+}
+
+.t-row.me .t-avatar {
+  width: 52px;
+  height: 52px;
+  font-size: var(--t-text-lg);
+}
+
+.t-row.me .t-row-main > :first-child {
+  font-weight: 700;
+  font-size: var(--t-text-lg);
+}
+
+/* A row on its own that does one thing, such as Sign out: its words in the middle. */
+.t-row.center {
+  justify-content: center;
+}
+
+/* ---------- Motion ---------- */
+
+/* Each one only fades when --t-move is 0. */
+
+@keyframes t-sheet-out {
+  to {
+    opacity: var(--t-move);
+    translate: 0 calc(100% * var(--t-move));
+  }
+}
+
+@keyframes t-pop-out {
+  to {
+    opacity: 0;
+    scale: calc(1 - 0.04 * var(--t-move));
+  }
+}
+
+@keyframes t-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes t-page-on {
+  from {
+    opacity: 0;
+    translate: calc(36px * var(--t-move)) 0;
+  }
+}
+
+@keyframes t-page-back {
+  from {
+    opacity: 0;
+    translate: calc(-36px * var(--t-move)) 0;
+  }
+}

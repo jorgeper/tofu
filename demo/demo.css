@@ -121,3 +121,40 @@
   position: static;
   padding-top: 6px;
 }
+
+/* ---------- The Inbox sample ---------- */
+
+.inbox-bar {
+  display: flex;
+  justify-content: space-between;
+}
+
+.inbox-who {
+  flex: 1;
+  font-weight: 700;
+}
+
+/* Back to the list only where the list is not beside the thread. */
+@media (min-width: 760px) {
+  .inbox-back {
+    display: none;
+  }
+}
+
+.inbox-thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--t-2);
+  max-width: var(--t-col);
+  margin: 0 auto;
+  padding: var(--t-4);
+}
+
+.inbox-thread .t-card {
+  margin: 0;
+}
+
+.inbox-acts {
+  display: flex;
+  justify-content: flex-end;
+}
