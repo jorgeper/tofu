@@ -26,7 +26,7 @@
 .t-progress::-webkit-progress-value {
   border-radius: var(--t-r-pill);
   background: currentColor;
-  transition: inline-size 0.25s var(--t-ease);
+  transition: inline-size var(--t-dur-2) var(--t-ease);
 }
 
 .t-progress::-moz-progress-bar {
@@ -38,7 +38,7 @@
   background-image: linear-gradient(90deg, transparent, currentColor, transparent);
   background-repeat: no-repeat;
   background-size: 40% 100%;
-  animation: t-slide 1.3s ease-in-out infinite;
+  animation: t-slide calc(1.3s * var(--t-motion)) ease-in-out infinite;
 }
 
 .t-progress:indeterminate::-moz-progress-bar {
@@ -202,7 +202,7 @@
   background-image: linear-gradient(90deg, transparent, var(--t-hover), transparent);
   background-repeat: no-repeat;
   background-size: 50% 100%;
-  animation: t-slide 1.4s ease-in-out infinite;
+  animation: t-slide calc(1.4s * var(--t-motion)) ease-in-out infinite;
 }
 
 .t-skeleton.line {

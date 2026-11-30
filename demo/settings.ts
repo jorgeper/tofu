@@ -1,7 +1,7 @@
-/* The Settings sample page: the theme choice is real, the rest only answers. */
+/* The Settings sample page: the theme and motion choices are real, the rest only answers. */
 
 import { ask, getTheme, setTheme, toast, type Theme } from "../src/index.ts";
-import "./common.ts";
+import { motionChoice } from "./common.ts";
 
 const seg = document.querySelector("#theme-seg")!;
 const showTheme = () => {
@@ -16,6 +16,7 @@ seg.addEventListener("click", (event) => {
 });
 addEventListener("tofu-theme", showTheme);
 showTheme();
+motionChoice(document.querySelector("#motion-seg")!);
 
 const form = document.querySelector<HTMLFormElement>("#profile")!;
 const save = document.querySelector<HTMLButtonElement>("#save")!;

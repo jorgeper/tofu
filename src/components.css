@@ -283,12 +283,14 @@ tofu-shell:not(:defined) > [slot] {
   border: 2px solid var(--btn-fg);
   border-top-color: transparent;
   border-radius: 50%;
-  animation: t-spin 0.8s linear infinite;
+  animation: t-spin calc(0.8s * var(--t-motion)) linear infinite;
 }
 
 /* ---------- Segmented control: two or three choices side by side, one of them on ---------- */
 
 .t-seg {
+  position: relative;
+  isolation: isolate;
   display: flex;
   width: max-content;
   max-width: 100%;
@@ -309,6 +311,7 @@ tofu-shell:not(:defined) > [slot] {
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
+  transition: color var(--t-dur-1);
 }
 
 .t-seg > :is(button, a):hover {
@@ -323,6 +326,43 @@ tofu-shell:not(:defined) > [slot] {
 .t-seg.small > :is(button, a) {
   padding: var(--t-1) 10px;
   font-size: var(--t-text-sm);
+}
+
+/* With tofu's script, the pill under the one that is on is drawn once for the whole control, and glides to
+   the one pressed; with less motion it fades in there instead. The script keeps --x and --w, the pill's place
+   and width, true, and data-glide changes each time it moves. */
+.t-seg[data-glide] > :is(.on, [aria-pressed="true"], [aria-selected="true"], [aria-current="page"]) {
+  background: none;
+}
+
+.t-seg[data-glide]::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  z-index: -1;
+  width: var(--w, 0);
+  translate: var(--x, 0) 0;
+  border-radius: var(--t-r-pill);
+  background: var(--t-raised);
+  transition:
+    translate calc(var(--t-dur-2) * var(--t-move)) var(--t-ease-glide),
+    width calc(var(--t-dur-2) * var(--t-move)) var(--t-ease-glide);
+  animation: none calc(var(--t-dur-2) * (1 - var(--t-move))) var(--t-ease);
+}
+
+.t-seg[data-glide="a"]::before {
+  animation-name: t-fade-a;
+}
+
+.t-seg[data-glide="b"]::before {
+  animation-name: t-fade-b;
+}
+
+/* When the control itself changes size, the pill keeps up at once rather than gliding. */
+.t-seg[data-glide][data-still]::before {
+  transition: none;
 }
 
 /* ---------- Text fields ---------- */
@@ -458,7 +498,7 @@ tofu-shell:not(:defined) > [slot] {
   -webkit-appearance: none;
   appearance: none;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background var(--t-dur-2);
 }
 
 .t-switch::before {
@@ -471,7 +511,7 @@ tofu-shell:not(:defined) > [slot] {
   border-radius: 50%;
   background: #ffffff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s var(--t-ease);
+  transition: transform calc(var(--t-dur-2) * var(--t-move)) var(--t-ease);
 }
 
 .t-switch:checked {
@@ -582,7 +622,7 @@ select.t-chip {
   inset: 0;
   border-radius: 50%;
   background: inherit;
-  animation: t-ping 2s ease-out infinite;
+  animation: t-ping calc(2s * var(--t-motion)) ease-out infinite;
 }
 
 .t-avatar {
@@ -622,7 +662,7 @@ select.t-chip {
 
 /* Just arrived: it rises into place. */
 .t-card.new {
-  animation: t-rise 0.18s ease-out;
+  animation: t-rise var(--t-dur-2) var(--t-ease);
 }
 
 .t-card-head {
@@ -870,7 +910,7 @@ select.t-chip {
   border-top-color: currentColor;
   border-radius: 50%;
   color: var(--t-muted);
-  animation: t-spin 0.8s linear infinite;
+  animation: t-spin calc(0.8s * var(--t-motion)) linear infinite;
 }
 
 .t-toast {
@@ -888,7 +928,7 @@ select.t-chip {
   box-shadow: var(--t-shadow);
   font-size: var(--t-text-md);
   transform: translateX(-50%);
-  animation: t-rise 0.18s ease-out;
+  animation: t-rise var(--t-dur-2) var(--t-ease);
   transition: opacity var(--t-fast);
 }
 
@@ -931,7 +971,7 @@ select.t-chip {
 }
 
 .t-dialog[open] {
-  animation: t-pop 0.18s var(--t-ease);
+  animation: t-pop var(--t-dur-2) var(--t-ease);
 }
 
 .t-dialog-title {
@@ -972,7 +1012,7 @@ select.t-chip {
   }
 
   .t-dialog[open] {
-    animation: t-sheet 0.24s var(--t-ease);
+    animation: t-sheet var(--t-dur-3) var(--t-ease);
   }
 
   .t-dialog-acts {
@@ -1003,7 +1043,7 @@ select.t-chip {
 }
 
 .t-menu:popover-open {
-  animation: t-pop 0.14s var(--t-ease);
+  animation: t-pop var(--t-dur-1) var(--t-ease);
 }
 
 .t-menu-label {
@@ -1084,29 +1124,45 @@ select.t-chip {
   }
 }
 
+/* Each one only fades when --t-move is 0. */
+
 @keyframes t-rise {
   from {
     opacity: 0;
-    translate: 0 6px;
+    translate: 0 calc(6px * var(--t-move));
   }
 }
 
 @keyframes t-pop {
   from {
     opacity: 0;
-    scale: 0.96;
+    scale: calc(1 - 0.04 * var(--t-move));
   }
 }
 
 @keyframes t-sheet {
   from {
-    translate: 0 100%;
+    opacity: var(--t-move);
+    translate: 0 calc(100% * var(--t-move));
   }
 }
 
 @keyframes t-ping {
   to {
     opacity: 0;
-    scale: 2.6;
+    scale: calc(1 + 1.6 * var(--t-move));
+  }
+}
+
+/* Two of the same, so that switching from one to the other plays it again. */
+@keyframes t-fade-a {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes t-fade-b {
+  from {
+    opacity: 0;
   }
 }

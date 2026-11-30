@@ -49,6 +49,7 @@ Edit anything in `src/` and the page reloads. Use `PORT=4000 bun run demo` to pi
 | `drawPager()` | Fills a pager: Previous, page numbers with gaps, Next; "Page 3 of 10" on a phone. |
 | `data-copy`, `data-reveal` | Copy and show/hide buttons that need no script of your own. `copy()` works over plain http too. |
 | `setTheme()` | Light, dark or system, remembered in that browser. Tofu keeps the browser's own colour (a phone's status bar) matching the page. |
+| `setMotion()` | Full, reduced (things fade, nothing slides), off, or what the system says, remembered in that browser. Segmented controls glide on their own. |
 
 Menus need no script of their own. A `.t-menu` with `popover`, opened by a button with `popovertarget`, is
 positioned under that button.
@@ -87,9 +88,9 @@ The shell takes more when an app needs it: `compact` keeps a short row of pages 
 child with `slot="logo"` (an inline `<svg>`, say) stands in for the logo picture, and a child with
 `slot="brand"` (an `<a>` or a `<button>`) stands in for the whole name.
 
-To keep a dark page from flashing light while it loads, put `src/theme-early.js` in the `<head>` before the
-stylesheets (as a plain `<script>`, or pasted inline). Don't add a `<meta name="theme-color">` of your own;
-tofu sets it.
+To keep a dark page from flashing light while it loads (and motion that was turned off from playing), put
+`src/theme-early.js` in the `<head>` before the stylesheets (as a plain `<script>`, or pasted inline).
+Don't add a `<meta name="theme-color">` of your own; tofu sets it.
 
 ### Fonts
 

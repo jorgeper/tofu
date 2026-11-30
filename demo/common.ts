@@ -1,7 +1,7 @@
-/* What every demo page shares: tofu itself, the theme button in the bar, and the markup shown under each
-   example in the gallery. */
+/* What every demo page shares: tofu itself, the theme button in the bar, the motion choice, and the markup
+   shown under each example in the gallery. */
 
-import { getTheme, setTheme, toast, type Theme } from "../src/index.ts";
+import { getMotion, getTheme, setMotion, setTheme, toast, type Motion, type Theme } from "../src/index.ts";
 
 const order: Theme[] = ["system", "light", "dark"];
 const names: Record<Theme, string> = { system: "Theme: system", light: "Theme: light", dark: "Theme: dark" };
@@ -23,6 +23,23 @@ export function themeButton() {
     toast(names[next]);
   });
   addEventListener("tofu-theme", show);
+  show();
+}
+
+/** A segmented control of motion choices (buttons with data-motion-choice) that sets it, and shows the one
+ *  chosen. */
+export function motionChoice(seg: Element) {
+  const show = () => {
+    const motion = getMotion();
+    for (const b of seg.querySelectorAll<HTMLButtonElement>("button")) {
+      b.setAttribute("aria-pressed", String(b.dataset.motionChoice === motion));
+    }
+  };
+  seg.addEventListener("click", (event) => {
+    const pressed = (event.target as Element).closest<HTMLButtonElement>("button");
+    if (pressed) setMotion(pressed.dataset.motionChoice as Motion);
+  });
+  addEventListener("tofu-motion", show);
   show();
 }
 

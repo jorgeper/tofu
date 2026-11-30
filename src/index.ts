@@ -1,10 +1,13 @@
 /** Tofu's script. Importing it defines <tofu-shell> and <tofu-icon>, wires up menus and copy buttons, and
- *  applies the theme the person chose. The look itself is in tofu.css, which the page links on its own. */
+ *  applies the theme and motion the person chose, and makes segmented controls glide. The look itself is in
+ *  tofu.css, which the page links on its own. */
 
 import { copyButtons } from "./copy.ts";
 import { watchKeyboard } from "./keyboard.ts";
 import { TofuIcon } from "./icon.ts";
 import { placeMenus } from "./menu.ts";
+import { applyMotion } from "./motion.ts";
+import { glideSegs } from "./seg.ts";
 import { TofuShell } from "./shell.ts";
 import { watchTheme } from "./theme.ts";
 
@@ -14,11 +17,14 @@ export { icon, icons, type IconName, TofuIcon } from "./icon.ts";
 export { iconSvg } from "./icon-svg.ts";
 export { initials } from "./initials.ts";
 export { drawPager, pageList, type PagerOptions } from "./pager.ts";
+export { applyMotion, getMotion, type Motion, setMotion } from "./motion.ts";
 export { type App, TofuShell } from "./shell.ts";
 export { applyTheme, getTheme, setTheme, type Theme } from "./theme.ts";
 export { toast, type ToastOptions } from "./toast.ts";
 
 watchTheme();
+applyMotion();
+glideSegs();
 watchKeyboard();
 placeMenus();
 copyButtons();

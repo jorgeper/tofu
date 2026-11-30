@@ -78,8 +78,37 @@
      fixed to the bottom, such as a dialog that is a sheet, stands on it. */
   --t-keyboard: 0px;
 
+  /* Motion. Things move only by fading, sliding and scaling, never by changing their layout, and quickly
+     enough that the page never waits on them: a press is answered at once and the motion follows.
+     --t-motion speeds every duration up or down (0 is no motion at all); --t-move is 1 when things may slide
+     and scale, and 0 when they may only fade, as for someone whose system asks for reduced motion.
+     Set them with setMotion(), or data-motion="full | reduced | off" on <html>. */
+  --t-motion: 1;
+  --t-move: 1;
+  --t-dur-1: calc(0.15s * var(--t-motion)); /* a hover, a press, a colour */
+  --t-dur-2: calc(0.22s * var(--t-motion)); /* a switch, a pill, something small arriving */
+  --t-dur-3: calc(0.3s * var(--t-motion)); /* a sheet, something big arriving */
   --t-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --t-fast: 0.15s;
+  /* Settles with the slightest overshoot, for something that glides to a new place. */
+  --t-ease-glide: cubic-bezier(0.3, 1.2, 0.4, 1);
+  /* Kept for apps that use it: the same as --t-dur-1. */
+  --t-fast: var(--t-dur-1);
+}
+
+/* The system asks for less motion, and the person has not chosen otherwise: things fade instead of moving. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion]) {
+    --t-move: 0;
+  }
+}
+
+:root[data-motion="reduced"] {
+  --t-move: 0;
+}
+
+:root[data-motion="off"] {
+  --t-motion: 0;
+  --t-move: 0;
 }
 
 :root[data-theme="light"] {

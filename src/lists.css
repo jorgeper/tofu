@@ -150,7 +150,7 @@
   box-shadow: var(--t-shadow-lg);
   font-size: var(--t-text-md);
   font-weight: 600;
-  animation: t-rise 0.18s ease-out;
+  animation: t-rise var(--t-dur-2) var(--t-ease);
 }
 
 /* ---------- Paging ---------- */

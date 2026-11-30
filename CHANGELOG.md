@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Added
+
+- Motion that can be chosen: `setMotion("full" | "reduced" | "off" | "system")`, kept in the browser like
+  the theme, or `data-motion` on `<html>`. Reduced means things fade but nothing slides or scales; off means
+  nothing moves; system (the default) follows the device's reduce-motion setting. `theme-early.js` (and so
+  `themeEarly()`) applies it before the page is drawn, so its CSP hash changes.
+- Motion tokens: `--t-dur-1`, `--t-dur-2`, `--t-dur-3` for durations, `--t-ease-glide` for a curve that
+  settles with a slight overshoot, and `--t-motion` and `--t-move` under them. Every animation in tofu now
+  uses them.
+- A segmented control's pill glides to the button pressed. Tofu's script does it for every `.t-seg`, including
+  ones added later, with no change to an app's markup; without the script it looks as it did.
+
+### Changed
+
+- A device asking for reduced motion no longer stops every animation in the page, an app's own included:
+  tofu's own fade instead of moving, and spinners keep turning.
+
 ## 0.3.0 (2026-11-30)
 
 ### Added

@@ -1,7 +1,7 @@
 /* The components page: its colour swatches, and what its example buttons do. */
 
 import { ask, askText, copy, drawPager, icons, toast } from "../src/index.ts";
-import { showMarkup } from "./common.ts";
+import { motionChoice, showMarkup } from "./common.ts";
 
 const colours = [
   "bg", "surface", "surface-2", "raised", "elevated", "text", "muted", "link",
@@ -119,4 +119,30 @@ document.querySelector("#ask-danger")!.addEventListener("click", async () => {
 document.querySelector("#ask-text")!.addEventListener("click", async () => {
   const name = await askText({ title: "Name this album", body: "You can change it later.", value: "Summer", ok: "Save", required: true });
   toast(name === null ? "Not named" : `Named “${name}”`);
+});
+
+// Motion: the choice, what the system says, and things to try it on.
+motionChoice(document.querySelector("#motion-seg")!);
+const systemSays = document.querySelector("#motion-system")!;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const showSystem = () => {
+  systemSays.textContent = reduce.matches ? "This device asks for reduced motion." : "This device asks for full motion.";
+};
+reduce.addEventListener("change", showSystem);
+showSystem();
+
+const cards = document.querySelector("#motion-cards")!;
+let cardCount = 0;
+document.querySelector("#motion-card")!.addEventListener("click", () => {
+  cardCount += 1;
+  const card = document.createElement("article");
+  card.className = "t-card new";
+  card.innerHTML = `<header class="t-card-head"><h3 class="t-card-title"></h3><span class="t-card-meta">just now</span></header>`;
+  card.querySelector("h3")!.textContent = `Card ${cardCount}`;
+  cards.prepend(card);
+  while (cards.children.length > 3) cards.lastElementChild!.remove();
+});
+document.querySelector("#motion-toast")!.addEventListener("click", () => toast("Saved", { tone: "ok" }));
+document.querySelector("#motion-dialog")!.addEventListener("click", async () => {
+  await ask({ title: "How did that feel?", body: "On a phone this comes up from the bottom as a sheet.", ok: "Nice" });
 });
