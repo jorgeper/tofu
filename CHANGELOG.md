@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed
+
+- Big titles (`.t-page-title`, `.t-section-title`, `.t-dialog-title`, `.t-status-title`) are Figtree Medium
+  instead of Sora Light: easier to tell from the words around them, without being heavy. `--t-font-title` is
+  now Figtree and `--t-title-weight` 500, so an app's own titles that use those tokens change too. Sora is no
+  longer shipped.
+
 ## 0.4.0 (2026-11-30)
 
 ### Added
