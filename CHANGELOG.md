@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+
+- A switch or a segmented control that is saving: `aria-busy="true"` on it, or on what holds several, and it
+  takes no press and keeps its look (with `disabled` too, it is not faded). A page that holds its controls
+  while a change is saved no longer blinks.
+
 ## 0.7.0 (2026-11-30)
 
 ### Added

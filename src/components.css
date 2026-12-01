@@ -527,6 +527,20 @@ tofu-shell:not(:defined) > [slot] {
   cursor: default;
 }
 
+/* Saving: a switch, or a segmented control, whose change the app is still saving takes no press and keeps its
+   look. Fading it as a disabled one would make a page blink at each change, and every control on it when the
+   app holds them all. aria-busy="true" goes on the control, or on what holds several; an app that also sets
+   disabled, to keep the keyboard off them, gets the same look. */
+:is(.t-switch, .t-seg)[aria-busy="true"],
+[aria-busy="true"] :is(.t-switch, .t-seg) {
+  pointer-events: none;
+}
+
+.t-switch[aria-busy="true"]:disabled,
+[aria-busy="true"] .t-switch:disabled {
+  opacity: 1;
+}
+
 /* A checkbox or a radio with its words. */
 .t-check {
   display: inline-flex;
