@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.8.0 (2026-12-02)
+
 ### Added
 
 - A switch or a segmented control that is saving: `aria-busy="true"` on it, or on what holds several, and it
