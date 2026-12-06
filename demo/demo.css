@@ -158,3 +158,55 @@
   display: flex;
   justify-content: flex-end;
 }
+
+/* The Desk sample app: the bar, then the desk filling the rest of the window. */
+body.desk-demo {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+}
+
+.desk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.desk-main {
+  flex: 1;
+}
+
+.desk-gap {
+  height: var(--t-3);
+}
+
+.desk-sub {
+  margin: var(--t-4) var(--t-2) var(--t-2);
+  color: var(--t-muted);
+  font-size: var(--t-text-sm);
+}
+
+.desk-journal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--t-3);
+  max-width: var(--t-col);
+  margin: 0 auto;
+  padding: var(--t-3);
+}
+
+.desk-entries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--t-2);
+}
+
+.desk-entries > p {
+  margin: 0;
+}
+
+.desk-bar > .t-me {
+  flex: none;
+}

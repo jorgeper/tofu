@@ -1,0 +1,130 @@
+/* The Desk sample app: a garden journal whose pages (plants, jobs, settings) open in a drawer, and on a wide
+   screen pop out beside the journal into a grid that can be arranged. Kept in memory; the arrangement is kept
+   in the browser. Every page draws from the same data, so a change shows wherever the page is. */
+
+import { Desk, Drawer, type Frame, icon, type PageRef, type PageView } from "../src/index.ts";
+
+type Plant = { id: string; name: string; latin: string; water: boolean; notes: string[] };
+const plants: Plant[] = [
+  { id: "basil", name: "Basil", latin: "Ocimum basilicum", water: true, notes: ["Pinch the tops off", "Likes the sunny sill"] },
+  { id: "fig", name: "Fig tree", latin: "Ficus carica", water: false, notes: ["Repot in spring"] },
+  { id: "mint", name: "Mint", latin: "Mentha spicata", water: true, notes: ["Keep it in its own pot"] },
+  { id: "tomato", name: "Tomatoes", latin: "Solanum lycopersicum", water: true, notes: ["Tie the stems", "First flowers on Monday"] },
+];
+const jobs = [
+  { id: "j1", what: "Feed the tomatoes", done: false },
+  { id: "j2", what: "Buy compost", done: false },
+  { id: "j3", what: "Cut back the mint", done: true },
+];
+const journal = ["The basil is taller than the pot.", "Rain all afternoon: no watering.", "Two figs, still green."];
+const prefs = { latin: false };
+
+const make = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = ""): HTMLElementTagNameMap[K] => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text) node.textContent = text;
+  return node;
+};
+const plantName = (p: Plant) => (prefs.latin ? p.latin : p.name);
+
+/** A row that opens another page in the same place. */
+function go(frame: Frame, title: string, sub: string, ref: PageRef): HTMLElement {
+  const row = make("button", "t-row");
+  row.type = "button";
+  const main = make("span", "t-row-main");
+  main.append(make("span", "", title));
+  if (sub) main.append(make("small", "t-row-sub", sub));
+  row.append(main, icon("chevron-right", 18));
+  row.addEventListener("click", () => frame.push(ref));
+  return row;
+}
+function group(...rows: Node[]): HTMLElement {
+  const g = make("div", "t-group-body");
+  g.append(...rows);
+  return g;
+}
+function toggle(label: string, on: boolean, flip: () => void): HTMLElement {
+  const row = make("label", "t-row");
+  const box = make("input", "t-switch");
+  box.type = "checkbox";
+  box.checked = on;
+  box.addEventListener("change", flip);
+  row.append(make("span", "t-row-main", label), box);
+  return row;
+}
+/** Something changed: every page shown, wherever it is, is drawn again from the data. */
+function changed() {
+  desk.redraw();
+  drawer.redraw();
+}
+
+const pages = (ref: PageRef): PageView | null => {
+  switch (ref.kind) {
+    case "journal":
+      return { title: "Journal", icon: "file-text", draw: () => journalPage };
+    case "home":
+      return {
+        title: "Garden",
+        icon: "home",
+        draw: (f) => [
+          group(go(f, "Plants", `${plants.length}`, { kind: "plants" }), go(f, "Jobs", `${jobs.filter((j) => !j.done).length} to do`, { kind: "jobs" })),
+          make("div", "desk-gap"),
+          group(go(f, "Settings", "", { kind: "settings" })),
+        ],
+      };
+    case "plants":
+      return { title: "Plants", icon: "image", draw: (f) => group(...plants.map((p) => go(f, plantName(p), p.water ? "Water today" : "", { kind: "plant", about: p.id }))) };
+    case "plant": {
+      const p = plants.find((x) => x.id === ref.about);
+      if (!p) return null;
+      return {
+        title: plantName(p),
+        icon: "image",
+        draw: () => [
+          group(toggle("Water today", p.water, () => ((p.water = !p.water), changed()))),
+          make("h3", "desk-sub", "Notes"),
+          group(...p.notes.map((n) => make("div", "t-row", n))),
+        ],
+      };
+    }
+    case "jobs":
+      return { title: "Jobs", icon: "check", draw: () => group(...jobs.map((j) => toggle(j.what, j.done, () => ((j.done = !j.done), changed())))) };
+    case "settings":
+      return {
+        title: "Settings",
+        icon: "settings",
+        draw: () => {
+          const reset = make("button", "t-row", "Reset the layout");
+          reset.addEventListener("click", () => desk.reset());
+          return [group(toggle("Latin names", prefs.latin, () => ((prefs.latin = !prefs.latin), changed()))), make("div", "desk-gap"), group(reset)];
+        },
+      };
+  }
+  return null;
+};
+
+// The journal is the main page: one element, kept, with its own field.
+const journalPage = make("div", "desk-journal");
+const list = make("div", "desk-entries");
+const form = make("form", "desk-write");
+const field = make("input", "t-input");
+field.placeholder = "Write in the journal";
+field.setAttribute("aria-label", "Write in the journal");
+form.append(field);
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!field.value.trim()) return;
+  journal.push(field.value.trim());
+  field.value = "";
+  drawJournal();
+});
+function drawJournal() {
+  list.replaceChildren(...journal.map((j) => make("p", "t-card", j)));
+}
+drawJournal();
+journalPage.append(list, form);
+
+const desk = new Desk({ element: document.getElementById("desk")!, pages, fixed: { kind: "journal" }, key: "tofu-demo.desk" });
+const drawer = new Drawer({ pages, desk });
+document.getElementById("me")!.addEventListener("click", () => drawer.open([{ kind: "home" }]));
+document.getElementById("tools")!.append(desk.arrangeButton());

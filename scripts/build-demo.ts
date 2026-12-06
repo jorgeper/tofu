@@ -8,7 +8,7 @@ const root = new URL("../", import.meta.url).pathname;
 const out = `${root}dist/demo`;
 await rm(out, { recursive: true, force: true });
 
-const pages = ["index", "notes", "files", "settings", "inbox", "errors"].map((p) => `${root}demo/${p}.html`);
+const pages = ["index", "notes", "files", "settings", "inbox", "desk", "errors"].map((p) => `${root}demo/${p}.html`);
 // Fonts stay files beside the pages: inlined into the stylesheet, every alphabet would load on every page.
 const result = await Bun.build({ entrypoints: pages, outdir: out, minify: true, external: ["*.woff2"] });
 if (!result.success) {

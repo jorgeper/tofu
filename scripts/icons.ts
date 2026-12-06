@@ -24,6 +24,8 @@ const pick: Record<string, string> = {
   expand: "maximize-2",
   collapse: "minimize-2",
   pin: "pin",
+  "pop-out": "square-arrow-out-up-right",
+  arrange: "layout-panel-left",
   star: "star",
   archive: "archive",
   undo: "undo-2",

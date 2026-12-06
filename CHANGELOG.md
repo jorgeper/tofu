@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Added
+
+- Pages that pop out beside an app's main page on a wide screen. A page is named by a small ref (`{ kind,
+  about }`) that the app turns into its title, icon and what it draws; it opens others in its place, with Back.
+  `Drawer` shows pages over the app (from the left on a wide screen, from the bottom on a phone), with Pop out:
+  pressed, the page joins `Desk`, a grid beside the main page; dragged, it lands where it is dropped. The desk's
+  pages are resized by the gaps between them, moved by the dots in their heads in an arrange view that shows
+  each place a page could land and how big it would be, and closed; a page already in the grid is not popped
+  out again. The arrangement is kept in the browser under a key the app names. On a phone the desk shows the
+  main page alone. The demo's new Desk sample shows it all.
+- The icons `pop-out` and `arrange`.
+
 ## 0.8.0 (2026-12-02)
 
 ### Added

@@ -22,6 +22,8 @@ has these pages:
 - **Notes**: a small working app built only from tofu (add, search, pin, copy, delete with Undo, Load more).
 - **Files**: a file list: choose several, upload with progress, numbered pages, a file's details to copy.
 - **Settings**: a whole settings page, with a theme switch that actually works.
+- **Desk**: a sample app whose pages pop out of a drawer into a grid beside its main page, to resize and
+  arrange by dragging. Narrow the window to see the phone's layout.
 - **Error pages**: not found, something went wrong, offline, no access. Any address the demo doesn't
   have shows the Not found one.
 
@@ -48,6 +50,7 @@ Edit anything in `src/` and the page reloads. Use `PORT=4000 bun run demo` to pi
 | `<tofu-icon name="…">` | 71 icons from [Lucide](https://lucide.dev), the size and colour of the text around them. `icon()` gives one from script. |
 | `toast()`, `ask()`, `askText()` | A message that goes away on its own (optionally with Undo), a confirm dialog, and one that asks for a line of words. Dialogs are bottom sheets on phones, and stand on the keyboard. |
 | `Sheet` | A page of its own over the app, in a `<dialog>`: it rises from the bottom on a phone and is a window in the middle on a wide screen. Its pages open into each other (`push()`), Back named for the page before; Close, Escape and a press outside close it after it has moved away. |
+| `Drawer`, `Desk`, `Frame` | Pages that pop out beside an app's main page on a wide screen. The drawer shows pages over the app, with Pop out; the desk is a grid of them beside the main page, resized by its gaps and arranged by dragging a page's dots (it shows where the page would land), kept in the browser. On a phone, the main page alone and the drawer from the bottom. The Desk sample shows them. |
 | `Settings` | An app's settings on a sheet: you at the top, the app's pages in groups of rows (icon, name, a few words, a value), and a row at the foot such as Sign out. On a wide screen the pages are a column beside the one open. `pageRow()` and `settingsGroup()` make the same rows on a page of the app's own. |
 | `drawPager()` | Fills a pager: Previous, page numbers with gaps, Next; "Page 3 of 10" on a phone. |
 | `data-copy`, `data-reveal` | Copy and show/hide buttons that need no script of your own. `copy()` works over plain http too. |

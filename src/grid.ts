@@ -1,0 +1,285 @@
+/** The grid of pages on a wide screen (desk.ts), as a tree, with what arranging it needs: where a page dropped
+ *  at a point would go, and how big it would be. Pure: nothing here touches the page.
+ *
+ *  A node is a page's id (a leaf) or a split { id, dir, items }: dir "row" lays its items out left to right,
+ *  "col" top to bottom, and an item is again a leaf or a split. So one page can take a whole column while
+ *  others stack beside it. Each page is in it at most once. The tree is kept simple: no empty split, none with
+ *  one item, none inside a split of the same direction.
+ *
+ *  Taken from Black Sun's grid view (github.com/jorgeper/black-sun, mods/side-by-side/model.js), where it
+ *  arranges terminals, and arranging works the same way here. */
+
+export type Split = { id: string; dir: "row" | "col"; items: GridNode[] };
+export type GridNode = string | Split;
+export type Grid = { root: GridNode | null };
+export type Side = "left" | "right" | "top" | "bottom";
+export type Target =
+  /** Beside that page or that whole split, on that side, as tall (or wide) as it is. */
+  | { kind: "side"; at: { leaf: string } | { node: string }; side: Side }
+  /** The two change places (one not in the grid goes to its left). */
+  | { kind: "swap"; at: string }
+  /** Into an empty grid, or at its right edge. */
+  | { kind: "new" };
+export type Rect = { x: number; y: number; w: number; h: number };
+export type Box = { pad: number; gap: number; top: number };
+export type Tile = Rect & { page: string; path: string[] };
+export type Gap = Rect & { kind: "col" | "row"; a: string; b: string; px: [number, number] };
+export type Geometry = Rect & { tiles: Tile[]; splits: Record<string, Rect & { id: string; dir: Split["dir"] }>; gaps: Gap[]; gap: number };
+export type Choice = { target: Target; zone: Rect; mark: Rect; scope: Rect; count: number; whole: boolean };
+export type Zones = { tile: Tile; swap: { target: Target; zone: Rect } | null; sides: Record<Side, Choice[]> };
+export type Hit = { target: Target; mark: Rect; scope: Rect | null; side?: Side; count?: number; whole?: boolean; level: number; levels: number };
+/** How big each page and split is beside its neighbours, by its id: 1 unless dragged. */
+export type Weights = Record<string, number>;
+
+export const isSplit = (n: GridNode | null | undefined): n is Split => !!n && typeof n === "object";
+
+/** Every page under a node, in reading order. */
+export function leaves(node: GridNode | null): string[] {
+  if (!node) return [];
+  return isSplit(node) ? node.items.flatMap(leaves) : [node];
+}
+
+/** The id a node's size is kept under. */
+export const nodeKey = (n: GridNode): string => (isSplit(n) ? n.id : n);
+
+const splitIds = (node: GridNode | null): string[] => (isSplit(node) ? [node.id, ...node.items.flatMap(splitIds)] : []);
+const newId = (root: GridNode | null) =>
+  `n${splitIds(root).reduce((m, id) => Math.max(m, Number(/^n(\d+)$/.exec(id)?.[1] ?? 0)), 0) + 1}`;
+
+/** The tree kept simple: empty splits go, a split with one item becomes that item, and a split inside one of
+ *  the same direction gives its items to it. */
+export function simplify(node: GridNode | null): GridNode | null {
+  if (!isSplit(node)) return node || null;
+  const items: GridNode[] = [];
+  for (const child of node.items.map(simplify)) {
+    if (!child) continue;
+    if (isSplit(child) && child.dir === node.dir) items.push(...child.items);
+    else items.push(child);
+  }
+  if (!items.length) return null;
+  if (items.length === 1) return items[0]!;
+  return { id: node.id, dir: node.dir, items };
+}
+
+/** The tree with only the pages `keep` says yes to. */
+export function prune(node: GridNode | null, keep: (page: string) => boolean): GridNode | null {
+  if (!node) return null;
+  if (!isSplit(node)) return keep(node) ? node : null;
+  return simplify({ ...node, items: node.items.map((c) => prune(c, keep)).filter((c): c is GridNode => !!c) });
+}
+
+/** A tree read back from storage: anything that is not one is dropped, a page named twice keeps its first
+ *  place, and the tree is kept simple. */
+export function normalize(raw: unknown): GridNode | null {
+  const seen = new Set<string>();
+  const ids = new Set<string>();
+  let auto = 0;
+  const clean = (n: unknown): GridNode | null => {
+    if (typeof n === "string") return n && !seen.has(n) ? (seen.add(n), n) : null;
+    if (!n || typeof n !== "object" || !Array.isArray((n as Split).items)) return null;
+    const s = n as Split;
+    let id = typeof s.id === "string" && s.id && !ids.has(s.id) ? s.id : null;
+    while (!id || ids.has(id)) id = `x${++auto}`;
+    ids.add(id);
+    return { id, dir: s.dir === "col" ? "col" : "row", items: s.items.map(clean).filter((c): c is GridNode => !!c) };
+  };
+  return simplify(clean(raw));
+}
+
+export const has = (grid: Grid, page: string) => leaves(grid.root).includes(page);
+
+/** At the right edge: the last of a grid that is one row, else a column of its own beside the rest. */
+export function add<G extends Grid>(grid: G, page: string): G {
+  if (has(grid, page)) return grid;
+  const root = grid.root;
+  if (!root) return { ...grid, root: page };
+  if (isSplit(root) && root.dir === "row") return { ...grid, root: { ...root, items: [...root.items, page] } };
+  return { ...grid, root: { id: newId(root), dir: "row", items: [root, page] } };
+}
+
+export function remove<G extends Grid>(grid: G, page: string): G {
+  return { ...grid, root: prune(grid.root, (a) => a !== page) };
+}
+
+const matches = (n: GridNode, ref: { leaf: string } | { node: string }) =>
+  isSplit(n) ? "node" in ref && n.id === ref.node : "leaf" in ref && n === ref.leaf;
+
+/** Puts a page (in the grid already or not) where a drop says. A target that isn't there leaves the grid as
+ *  it is. */
+export function place<G extends Grid>(grid: G, page: string, target: Target | null | undefined): G {
+  if (!target) return grid;
+  if (target.kind === "new") return add(remove(grid, page), page);
+  if (target.kind === "swap") {
+    if (target.at === page || !has(grid, target.at)) return grid;
+    if (!has(grid, page)) return place(grid, page, { kind: "side", at: { leaf: target.at }, side: "left" });
+    const swap = (n: GridNode): GridNode =>
+      isSplit(n) ? { ...n, items: n.items.map(swap) } : n === page ? target.at : n === target.at ? page : n;
+    return { ...grid, root: swap(grid.root!) };
+  }
+  if (target.kind !== "side" || ("leaf" in target.at && target.at.leaf === page)) return grid;
+  const dir = target.side === "left" || target.side === "right" ? "row" : "col";
+  const before = target.side === "left" || target.side === "top";
+  // Without the page, but not tidied yet: the target split keeps its id even with one item left.
+  const strip = (n: GridNode): GridNode | null =>
+    isSplit(n) ? { ...n, items: n.items.map(strip).filter((c): c is GridNode => c !== null) } : n === page ? null : n;
+  const bare = grid.root === null ? null : strip(grid.root);
+  if (bare === null) return grid;
+  const id = newId(grid.root);
+  let found = false;
+  const put = (n: GridNode, parent: Split | null): GridNode | GridNode[] => {
+    if (matches(n, target.at)) {
+      if (isSplit(n) && !leaves(n).length) return n;
+      found = true;
+      // In a split that already runs this way it joins the line; else the two get a split of their own.
+      if (parent?.dir === dir) return before ? [page, n] : [n, page];
+      return { id, dir, items: before ? [page, n] : [n, page] };
+    }
+    if (!isSplit(n)) return n;
+    return { ...n, items: n.items.flatMap((c) => put(c, n)) };
+  };
+  const next = put(bare, null);
+  if (!found) return grid;
+  return { ...grid, root: simplify(Array.isArray(next) ? { id, dir, items: next } : next) };
+}
+
+/** The arrange view's picture of the grid in a box `width` × `height`: each page's tile (with the splits it
+ *  is in, outermost first), each split, and the gaps between neighbours. */
+export function geometry(root: GridNode | null, w: Weights, width: number, height: number, box: Box): Geometry {
+  const { pad, gap, top } = box;
+  const out: Geometry = { tiles: [], splits: {}, gaps: [], x: pad, y: top, w: Math.max(0, width - 2 * pad), h: Math.max(0, height - top - pad), gap };
+  const lay = (n: GridNode, r: Rect, path: string[]) => {
+    if (!isSplit(n)) {
+      out.tiles.push({ page: n, ...r, path });
+      return;
+    }
+    out.splits[n.id] = { id: n.id, dir: n.dir, ...r };
+    const row = n.dir === "row";
+    const sum = n.items.reduce((t, c) => t + (w[nodeKey(c)] ?? 1), 0) || 1;
+    const room = Math.max(0, (row ? r.w : r.h) - gap * (n.items.length - 1));
+    let at = row ? r.x : r.y;
+    n.items.forEach((c, i) => {
+      const size = (room * (w[nodeKey(c)] ?? 1)) / sum;
+      lay(c, row ? { x: at, y: r.y, w: size, h: r.h } : { x: r.x, y: at, w: r.w, h: size }, [...path, n.id]);
+      at += size;
+      const after = n.items[i + 1];
+      if (after !== undefined) {
+        const next = (room * (w[nodeKey(after)] ?? 1)) / sum;
+        out.gaps.push({ kind: row ? "col" : "row", a: nodeKey(c), b: nodeKey(after), px: [size, next], ...(row ? { x: at, y: r.y, w: gap, h: r.h } : { x: r.x, y: at, w: r.w, h: gap }) });
+        at += gap;
+      }
+    });
+  };
+  if (root) lay(root, { x: out.x, y: out.y, w: out.w, h: out.h }, []);
+  return out;
+}
+
+export const inside = (r: Rect, p: { x: number; y: number }) => p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h;
+const near = (a: number, b: number) => Math.abs(a - b) < 0.5;
+/** How wide the strip showing a drop is, and how deep into a tile its edges reach (a share of the tile, at most
+ *  EDGE px). */
+export const STRIP = 8;
+const EDGE = 110;
+
+/** The tile a drop at p is about: the one under it, else the nearest. */
+function tileAt(geo: Geometry, p: { x: number; y: number }): Tile {
+  const dist = (t: Tile) => Math.max(t.x - p.x, 0, p.x - (t.x + t.w)) + Math.max(t.y - p.y, 0, p.y - (t.y + t.h));
+  return geo.tiles.find((t) => inside(t, p)) ?? geo.tiles.reduce((best, t) => (dist(t) < dist(best) ? t : best));
+}
+const bands = (tile: Rect) => ({ x: Math.min(tile.w * 0.33, EDGE), y: Math.min(tile.h * 0.3, EDGE) });
+const same = (a: Grid, b: Grid) => JSON.stringify(a.root) === JSON.stringify(b.root);
+
+/** Every drop the tile under p offers `carry`, and the part of the tile that picks each: what the arrange view
+ *  outlines faintly, so the places to drop are seen before the pointer is on them. An edge's choices go from
+ *  the tile alone (first, furthest from the edge) to ever bigger groups that end at that same edge (last,
+ *  right at the edge), sharing the edge's band equally. Choices that would change nothing are left out. */
+export function zones(geo: Geometry, p: { x: number; y: number }, carry: string, grid: Grid): Zones | null {
+  if (!geo.tiles.length) return null;
+  const tile = tileAt(geo, p);
+  const band = bands(tile);
+  const g = geo.gap;
+  const sides = {} as Record<Side, Choice[]>;
+  for (const side of ["left", "right", "top", "bottom"] as const) {
+    const dir = side === "left" || side === "right" ? "row" : "col";
+    const edge = (r: Rect) => (side === "left" ? r.x : side === "right" ? r.x + r.w : side === "top" ? r.y : r.y + r.h);
+    // The tile, then each split around it that ends at this same edge and doesn't already run this way
+    // (beside such a one is the same as beside its first or last item).
+    const scopes: { at: { leaf: string } | { node: string }; r: Rect; count: number; whole: boolean }[] = [
+      { at: { leaf: tile.page }, r: tile, count: 1, whole: geo.tiles.length === 1 },
+    ];
+    for (const id of [...tile.path].reverse()) {
+      const s = geo.splits[id]!;
+      if (!near(edge(s), edge(tile))) break;
+      if (s.dir !== dir) scopes.push({ at: { node: id }, r: s, count: geo.tiles.filter((t) => t.path.includes(id)).length, whole: id === tile.path[0] });
+    }
+    const real = scopes
+      .map((s) => ({ ...s, target: { kind: "side", at: s.at, side } as Target }))
+      .filter((s) => !same(grid, place(grid, carry, s.target)));
+    sides[side] = real.map(({ r, target, count, whole }, i) => {
+      const from = 1 - (i + 1) / real.length;
+      const to = 1 - i / real.length;
+      const zone =
+        dir === "row"
+          ? { x: side === "left" ? tile.x + band.x * from : tile.x + tile.w - band.x * to, y: tile.y, w: band.x * (to - from), h: tile.h }
+          : { x: tile.x + band.x, y: side === "top" ? tile.y + band.y * from : tile.y + tile.h - band.y * to, w: Math.max(0, tile.w - 2 * band.x), h: band.y * (to - from) };
+      const mark =
+        dir === "row"
+          ? { x: (side === "left" ? r.x - g / 2 : r.x + r.w + g / 2) - STRIP / 2, y: r.y, w: STRIP, h: r.h }
+          : { x: r.x, y: (side === "top" ? r.y - g / 2 : r.y + r.h + g / 2) - STRIP / 2, w: r.w, h: STRIP };
+      return { target, zone, mark, scope: { x: r.x, y: r.y, w: r.w, h: r.h }, count, whole };
+    });
+  }
+  const target: Target = { kind: "swap", at: tile.page };
+  const swap =
+    tile.page === carry || same(grid, place(grid, carry, target))
+      ? null
+      : { target, zone: { x: tile.x + band.x, y: tile.y + band.y, w: Math.max(0, tile.w - 2 * band.x), h: Math.max(0, tile.h - 2 * band.y) } };
+  return { tile, swap, sides };
+}
+
+/** Where a drop at p would put `carry`, or null when it would change nothing. The middle of a tile swaps. Near
+ *  one of its edges, the page goes on that side: beside the tile alone, or beside a bigger group that ends at
+ *  that same edge, up to the whole grid; the closer to the edge, the bigger the group. */
+export function hit(geo: Geometry, p: { x: number; y: number }, carry: string, grid: Grid): Hit | null {
+  if (!geo.tiles.length) return { target: { kind: "new" }, mark: { x: geo.x, y: geo.y, w: geo.w, h: geo.h }, scope: null, level: 0, levels: 1 };
+  const z = zones(geo, p, carry, grid)!;
+  const { tile } = z;
+  const band = bands(tile);
+  // How far into each edge's band the pointer is: 0 at the edge (or beyond it), 1 at the band's end.
+  const depth: Record<Side, number> = {
+    left: (p.x - tile.x) / (band.x || 1),
+    right: (tile.x + tile.w - p.x) / (band.x || 1),
+    top: (p.y - tile.y) / (band.y || 1),
+    bottom: (tile.y + tile.h - p.y) / (band.y || 1),
+  };
+  const side = (Object.keys(depth) as Side[]).filter((s) => depth[s] < 1).sort((a, b) => depth[a] - depth[b])[0];
+  if (!side) return z.swap ? { target: z.swap.target, mark: { x: tile.x, y: tile.y, w: tile.w, h: tile.h }, scope: null, level: 0, levels: 1 } : null;
+  const real = z.sides[side];
+  if (!real.length) return null;
+  const d = Math.min(1, Math.max(0, depth[side]));
+  const level = Math.min(real.length - 1, Math.floor((1 - d) * real.length));
+  const { target, mark, scope, count, whole } = real[level]!;
+  return { target, mark, scope, side, count, whole, level, levels: real.length };
+}
+
+/** Where `carry` would be after a drop on `target`, in the same picture as geometry(), or null. Sizes dragged
+ *  before stay; anything new takes an equal share. */
+export function landing(grid: Grid, carry: string, target: Target, w: Weights, width: number, height: number, box: Box): Rect | null {
+  const t = geometry(place(grid, carry, target).root, w, width, height, box).tiles.find((x) => x.page === carry);
+  return t ? { x: t.x, y: t.y, w: t.w, h: t.h } : null;
+}
+
+/** The gap under point p, to resize by, or null. */
+export function gapAt(geo: Geometry, p: { x: number; y: number }): Gap | null {
+  return geo.gaps.find((g) => inside(g, p)) ?? null;
+}
+
+/** Two neighbours' weights after the gap between them moved by `delta` px: their sum stays, each keeps at
+ *  least `min` px. px: their sizes now; w: their weights now. */
+export function resize(px: [number, number], w: [number, number], delta: number, min = 60): [number, number] {
+  const total = px[0] + px[1];
+  if (total <= 2 * min) return w;
+  const a = Math.min(total - min, Math.max(min, px[0] + delta));
+  const sum = w[0] + w[1];
+  const round = (n: number) => Math.round(n * 1000) / 1000;
+  return [round((sum * a) / total), round((sum * (total - a)) / total)];
+}
