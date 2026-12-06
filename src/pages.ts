@@ -13,11 +13,13 @@
  *
  *  The drawer comes in from the left on a wide screen and rises from the bottom on a phone. On a wide screen
  *  its head has Pop out: pressed, the page (with the pages under it, so Back still works) goes into the desk as
- *  a column at the right; dragged, it lands where it is dropped. The desk is a grid of pages: rows and columns
- *  nested as deep as wanted, gaps dragged to resize, pages moved by the dots in their heads in the arrange view
- *  (grid.ts), and closed. Its fixed page, the app's main one, is always there and has no Close; on a phone it
- *  is the only page shown, without a head. A page shown in two places draws from the same data in both, so the
- *  app redraws both when that data changes (desk.redraw(), drawer.redraw()).
+ *  a column at the right; dragged, it lands where it is dropped. A page in the desk with a page opened inside it
+ *  has Pop out too: that page goes into a column beside it, and the one it came from goes back a page. The desk
+ *  is a grid of pages: rows and columns nested as deep as wanted, gaps dragged to resize, pages moved by the
+ *  dots in their heads in the arrange view (grid.ts), and closed. Its fixed page, the app's main one, is always
+ *  there and has no Close; on a phone it is the only page shown, without a head. A page shown in two places
+ *  draws from the same data in both, so the app redraws both when that data changes (desk.redraw(),
+ *  drawer.redraw()).
  *
  *  Pages are drawn from nodes, never from markup. */
 
@@ -41,6 +43,9 @@ export type PageView = {
    *  keeps its own state, or a page with a frame of its own that must not load again): when redraw() gets
    *  the nodes the page shows already, they are left where they are. */
   draw: (frame: Frame) => Node | Node[];
+  /** The page fills the room under the head, wherever it is shown, and scrolls only what it chooses: for a
+   *  chat, say, whose list scrolls above a box that stays at the bottom. Without it the whole page scrolls. */
+  fill?: boolean;
 };
 
 /** What a ref is, or null when it is no longer there (a task deleted, say). */
@@ -157,6 +162,7 @@ export class Frame {
     this.drawHead();
     const top = this.#stack.at(-1);
     const view = this.view;
+    this.element.classList.toggle("fill", Boolean(view?.fill));
     const got = view ? view.draw(this) : [text("p", "t-frame-gone", "This is no longer here.")];
     const nodes = Array.isArray(got) ? got : [got];
     // Drawn again with the very nodes it shows: nothing is moved, so what is in them (a frame, a video, the
@@ -275,36 +281,15 @@ export class Drawer {
     const out: Node[] = [];
     const top = frame.top;
     if (desk?.isWide && top) {
-      const there = desk.find(top);
-      if (there) {
-        // A page already in the grid is not popped out again: this points to it instead.
-        const show = button("t-chip t-frame-there", "Show it in the grid");
-        show.textContent = "In the grid";
-        show.addEventListener("click", () => {
-          desk.flash(there);
-          void this.close();
-        });
-        out.push(show);
-      } else {
-        const pop = button("t-btn icon small quiet t-frame-pop", "Pop out");
-        pop.title = "Pop out beside the main page; drag it to choose where";
-        pop.append(icon("pop-out", 18));
-        pop.addEventListener("pointerdown", (event) => {
-          const view = frame.view;
-          desk.press(event, { stack: frame.stack, title: view?.title ?? "", icon: view?.icon }, {
-            lift: () => this.#lift(),
-            drop: (placed) => (placed ? void this.close(true) : this.#unlift()),
-          });
-        });
-        // From the keyboard: at the right edge, as a press does.
-        pop.addEventListener("keydown", (event) => {
-          if (event.key !== "Enter" && event.key !== " ") return;
-          event.preventDefault();
-          desk.add(frame.stack);
-          void this.close(true);
-        });
-        out.push(pop);
-      }
+      out.push(
+        popOut(desk, frame, {
+          size: 18,
+          title: "Pop out beside the main page; drag it to choose where",
+          shown: () => void this.close(),
+          lift: () => this.#lift(),
+          drop: (placed) => (placed ? void this.close(true) : this.#unlift()),
+        }),
+      );
     }
     const close = button("t-btn icon small quiet", "Close");
     close.append(icon("close", 18));
@@ -340,7 +325,9 @@ export type DeskOptions = {
   min?: number;
 };
 
-type Carry = { id?: string; stack?: PageRef[]; title: string; icon?: PageIcon };
+/** What is dragged: a page in the grid by its id, or a stack that is not in it yet, which a press without a
+ *  drag puts at `target` (at the right edge without one). */
+type Carry = { id?: string; stack?: PageRef[]; target?: Target; title: string; icon?: PageIcon };
 type Hooks = { lift?: () => void; drop?: (placed: boolean) => void };
 type Arranging = { mode: "edit" | "drag"; carry: string | null; info: Carry | null; hooks: Hooks; p: { x: number; y: number } | null; drop: Hit | null };
 
@@ -409,9 +396,9 @@ export class Desk extends EventTarget {
     });
   }
 
-  /** The id of a page in the grid showing `ref` now, or null. */
-  find(ref: PageRef): string | null {
-    for (const id of leaves(this.#grid.root)) if (sameRef(this.#frames.get(id)?.top, ref)) return id;
+  /** The id of a page in the grid showing `ref` now, or null. `except`: one page not to count, the one asking. */
+  find(ref: PageRef, except?: string): string | null {
+    for (const id of leaves(this.#grid.root)) if (id !== except && sameRef(this.#frames.get(id)?.top, ref)) return id;
     return null;
   }
 
@@ -478,7 +465,7 @@ export class Desk extends EventTarget {
     this.#drawArrange();
   }
 
-  /** A press that becomes a drag once it moves: on a page's dots, or on a drawer's Pop out (with its stack). */
+  /** A press that becomes a drag once it moves: on a page's dots, or on a Pop out (with its stack). */
   press(event: PointerEvent, carry: Carry, hooks: Hooks = {}) {
     if (event.button !== 0 || !this.isWide) return;
     event.preventDefault();
@@ -511,14 +498,31 @@ export class Desk extends EventTarget {
         grip.addEventListener("pointerdown", (e) => this.press(e, { id, title: f.view?.title ?? "", icon: f.view?.icon }));
         return [grip];
       },
-      end: () => {
-        if (id === MAIN) return [];
-        const close = button("t-btn icon small quiet", "Close");
-        close.append(icon("close", 16));
-        close.addEventListener("click", () => this.close(id));
-        return [close];
+      end: (f) => {
+        const out: Node[] = [];
+        // A page opened inside this one pops out into a column of its own beside it, and this one goes back.
+        if (this.isWide && f.stack.length > 1) {
+          out.push(
+            popOut(this, f, {
+              self: id,
+              size: 16,
+              target: { kind: "side", at: { leaf: id }, side: "right" },
+              title: "Pop out beside this page; drag it to choose where",
+              drop: (placed) => placed && f.back(),
+            }),
+          );
+        }
+        if (id !== MAIN) {
+          const close = button("t-btn icon small quiet", "Close");
+          close.append(icon("close", 16));
+          close.addEventListener("click", () => this.close(id));
+          out.push(close);
+        }
+        return out;
       },
-      onMove: () => {
+      onMove: (f) => {
+        // What the other heads offer (Pop out, or "In the grid") depends on what this one shows.
+        for (const other of this.#frames.values()) if (other !== f) other.drawHead();
         this.#save();
         this.#changed();
       },
@@ -688,9 +692,9 @@ export class Desk extends EventTarget {
   #up(e: PointerEvent) {
     const pr = this.#press;
     this.#press = null;
-    // A press on Pop out that never moved: the page goes at the right edge.
+    // A press on Pop out that never moved: the page goes where its Pop out says, or at the right edge.
     if (pr && pr.carry.stack && !pr.edit) {
-      this.add(pr.carry.stack);
+      this.add(pr.carry.stack, pr.carry.target);
       pr.hooks.drop?.(true);
       return;
     }
@@ -817,6 +821,51 @@ export class Desk extends EventTarget {
     const r = this.element.getBoundingClientRect();
     return geometry(this.#grid.root, this.#w, r.width, r.height, BOX);
   }
+}
+
+type PopOptions = {
+  /** The page in the grid the frame is, when it is one: it is not counted as the page shown elsewhere. */
+  self?: string;
+  size: number;
+  /** Where a press puts the page: at the right edge without one. */
+  target?: Target;
+  title: string;
+  /** After "In the grid" pointed to the page. */
+  shown?: () => void;
+  lift?: () => void;
+  /** After a press or a drag ended: whether the page went into the grid. */
+  drop: (placed: boolean) => void;
+};
+
+/** Pop out for the page a frame shows: pressed, the page (with the pages under it, so Back still works) goes
+ *  into the desk where `target` says; dragged, it lands where it is dropped. A page the grid shows already is not
+ *  popped out twice: "In the grid" points to it instead. */
+function popOut(desk: Desk, frame: Frame, o: PopOptions): Node {
+  const there = frame.top ? desk.find(frame.top, o.self) : null;
+  if (there) {
+    const show = button("t-chip t-frame-there", "Show it in the grid");
+    show.textContent = "In the grid";
+    show.addEventListener("click", () => {
+      desk.flash(there);
+      o.shown?.();
+    });
+    return show;
+  }
+  const pop = button("t-btn icon small quiet t-frame-pop", "Pop out");
+  pop.title = o.title;
+  pop.append(icon("pop-out", o.size));
+  pop.addEventListener("pointerdown", (event) => {
+    const view = frame.view;
+    desk.press(event, { stack: frame.stack, target: o.target, title: view?.title ?? "", icon: view?.icon }, { lift: o.lift, drop: o.drop });
+  });
+  // From the keyboard: where a press puts it.
+  pop.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    desk.add(frame.stack, o.target);
+    o.drop(true);
+  });
+  return pop;
 }
 
 function box(r: Rect, cls: string): HTMLElement {

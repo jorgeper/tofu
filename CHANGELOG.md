@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Added
+
+- A page in the desk with a page opened inside it (Tasks, then a task) has Pop out in its head, as the
+  drawer's pages do: pressed, the page it shows goes into a column of its own beside it, with Back still
+  working there, and the page it came from goes back one page; dragged, it lands where it is dropped. A page
+  the grid already shows elsewhere gets "In the grid" instead.
+- A page can fill the room under its head wherever it is shown, in the drawer or in the desk (`fill: true` on
+  what the app's lookup gives for it). Only the parts it chooses scroll, so a chat's messages can scroll above a
+  box that stays at the bottom. Without it, the whole page scrolls, as before.
+
+### Fixed
+
+- On a phone, the drawer stands on the on-screen keyboard, so a box at its bottom stays in view while typing.
+
 ## 0.9.0 (2026-12-06)
 
 ### Added

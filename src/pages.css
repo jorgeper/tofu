@@ -96,6 +96,22 @@
   outline: 0;
 }
 
+/* A page that fills its frame (fill: true): no room around it, and only the parts it chooses scroll. Its
+   nodes stack as a column, so a list that grows (flex: 1, overflow-y: auto) keeps a box under it in view. */
+.t-frame.fill > .t-frame-body {
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+}
+
+.t-frame.fill > .t-frame-body > .t-frame-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
 .t-frame-gone {
   color: var(--t-muted);
 }
@@ -112,13 +128,14 @@
   animation: t-fade-a var(--t-dur-2) var(--t-ease);
 }
 
-/* The drawer: from the bottom on a phone, like a sheet; from the left, full height, on a wide screen. */
+/* The drawer: from the bottom on a phone, like a sheet; from the left, full height, on a wide screen. It
+   stands on the on-screen keyboard, so what is typed into at its bottom stays in view. */
 .t-drawer {
   position: fixed;
-  inset: auto 0 0;
+  inset: auto 0 var(--t-keyboard);
   width: 100%;
   max-width: 100%;
-  height: calc(100dvh - env(safe-area-inset-top) - 40px);
+  height: calc(100dvh - env(safe-area-inset-top) - 40px - var(--t-keyboard));
   max-height: none;
   margin: 0;
   padding: 0;
@@ -157,15 +174,19 @@
   padding-bottom: calc(env(safe-area-inset-bottom) + var(--t-5));
 }
 
+.t-drawer .t-frame.fill > .t-frame-body {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
 .t-drawer .t-group-body {
   background: var(--t-elevated);
 }
 
 @media (min-width: 820px) {
   .t-drawer {
-    inset: 0 auto 0 0;
+    inset: 0 auto var(--t-keyboard) 0;
     width: min(440px, 92vw);
-    height: 100dvh;
+    height: calc(100dvh - var(--t-keyboard));
     border-radius: 0 var(--t-r-lg) var(--t-r-lg) 0;
   }
 

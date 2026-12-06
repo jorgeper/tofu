@@ -189,12 +189,27 @@ body.desk-demo {
 }
 
 .desk-journal {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: var(--t-3);
+  width: 100%;
+  min-height: 0;
   max-width: var(--t-col);
   margin: 0 auto;
-  padding: var(--t-3);
+}
+
+/* In a page that fills its frame, the list scrolls and the box under it stays put. */
+.desk-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--t-3) var(--t-3) 0;
+}
+
+.desk-write {
+  flex: none;
+  padding: 0 var(--t-3) var(--t-3);
 }
 
 .desk-entries {

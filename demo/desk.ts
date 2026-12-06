@@ -79,7 +79,7 @@ function changed() {
 const pages = (ref: PageRef): PageView | null => {
   switch (ref.kind) {
     case "journal":
-      return { title: "Journal", icon: "file-text", draw: () => journalPage };
+      return { title: "Journal", icon: "file-text", fill: true, draw: () => journalPage };
     case "home":
       return {
         title: "Garden",
@@ -98,12 +98,18 @@ const pages = (ref: PageRef): PageView | null => {
       return {
         title: plantName(p),
         icon: leaf,
-        draw: () => [
+        draw: (f) => [
           group(toggle("Water today", p.water, () => ((p.water = !p.water), changed()))),
-          make("h3", "desk-sub", "Notes"),
-          group(...p.notes.map((n) => make("div", "t-row", n))),
+          make("div", "desk-gap"),
+          group(go(f, "Notes", `${p.notes.length}`, { kind: "notes", about: p.id })),
         ],
       };
+    }
+    case "notes": {
+      // A page that fills its frame: the notes scroll, the box to add one stays at the bottom.
+      const p = plants.find((x) => x.id === ref.about);
+      if (!p) return null;
+      return { title: `${plantName(p)} notes`, icon: "file-text", fill: true, draw: () => notesPage(p) };
     }
     case "jobs":
       return { title: "Jobs", icon: "check", draw: () => group(...jobs.map((j) => toggle(j.what, j.done, () => ((j.done = !j.done), changed())))) };
@@ -121,9 +127,27 @@ const pages = (ref: PageRef): PageView | null => {
   return null;
 };
 
+/** A plant's notes, with a box under them to add one. */
+function notesPage(p: Plant): Node[] {
+  const notes = make("div", "desk-entries desk-scroll t-keep-scroll");
+  notes.append(...p.notes.map((n) => make("p", "t-card", n)));
+  const write = make("form", "desk-write");
+  const box = make("input", "t-input");
+  box.placeholder = "Add a note";
+  box.setAttribute("aria-label", "Add a note");
+  write.append(box);
+  write.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!box.value.trim()) return;
+    p.notes.push(box.value.trim());
+    changed();
+  });
+  return [notes, write];
+}
+
 // The journal is the main page: one element, kept, with its own field.
 const journalPage = make("div", "desk-journal");
-const list = make("div", "desk-entries");
+const list = make("div", "desk-entries desk-scroll t-keep-scroll");
 const form = make("form", "desk-write");
 const field = make("input", "t-input");
 field.placeholder = "Write in the journal";
