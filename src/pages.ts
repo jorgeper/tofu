@@ -485,11 +485,13 @@ export class Desk extends EventTarget {
     this.#press = { carry, hooks, x: event.clientX, y: event.clientY, edit: false };
   }
 
-  /** Lays the grid out again from its tree: on a phone, the main page alone. */
+  /** Lays the grid out again from its tree: on a phone, the main page alone. With no other page, the main page
+   *  is shown as on a phone (class "alone"): there is nothing to move or arrange. */
   layout() {
     const keep = this.#scrolls();
     const wide = this.isWide;
     this.element.classList.toggle("narrow", !wide);
+    this.element.classList.toggle("alone", this.count < 2);
     if (!wide) this.#view.replaceChildren(this.#frames.get(MAIN)!.element);
     else this.#view.replaceChildren(this.#node(this.#grid.root ?? MAIN));
     for (const f of this.#frames.values()) f.drawHead();
@@ -532,7 +534,7 @@ export class Desk extends EventTarget {
       node.dataset.key = n;
       return node;
     }
-    const split = el("div", `t-desk-split ${n.dir}`);
+    const split = el("div", `t-desk-split t-desk-${n.dir}`);
     split.dataset.key = n.id;
     split.style.flexGrow = String(this.#w[n.id] ?? 1);
     n.items.forEach((c, i) => {

@@ -192,8 +192,8 @@
   }
 }
 
-/* The desk: the grid fills it. On a wide screen its pages are cards on the desk's colour; on a phone the main
-   page fills it alone, without a head. */
+/* The desk: the grid fills it. On a wide screen its pages are cards on the desk's colour; on a phone, and while
+   it has no other page, the main page fills it alone, without a head. */
 .t-desk {
   position: relative;
   min-width: 0;
@@ -207,19 +207,19 @@
   overflow: auto;
 }
 
-.t-desk:not(.narrow) {
+.t-desk:not(.narrow, .alone) {
   background: var(--t-desk);
 }
 
-.t-desk:not(.narrow) > .t-desk-grid {
+.t-desk:not(.narrow, .alone) > .t-desk-grid {
   padding: 0 var(--t-2) var(--t-2);
 }
 
-.t-desk.narrow .t-frame-head {
+.t-desk:is(.narrow, .alone) .t-frame-head {
   display: none;
 }
 
-.t-desk.narrow .t-frame-body {
+.t-desk:is(.narrow, .alone) .t-frame-body {
   padding: 0;
 }
 
@@ -234,20 +234,29 @@
   display: flex;
 }
 
-.t-desk-split.row {
+.t-desk-split.t-desk-row {
   flex-direction: row;
 }
 
-.t-desk-split.col {
+.t-desk-split.t-desk-col {
   flex-direction: column;
 }
 
-.t-desk:not(.narrow) .t-frame {
+.t-desk:not(.narrow, .alone) .t-frame {
   min-width: 320px;
   min-height: 160px;
   border: 0.5px solid var(--t-hair);
   border-radius: var(--t-r-md);
   overflow: hidden;
+}
+
+/* The pages beside the main page look as they do in the drawer. */
+.t-desk .t-frame:not([data-page="main"]) {
+  background: var(--t-surface-2);
+}
+
+.t-desk .t-frame:not([data-page="main"]) .t-group-body {
+  background: var(--t-elevated);
 }
 
 .t-desk .t-frame.t-flash {
@@ -270,7 +279,7 @@
   touch-action: none;
 }
 
-.t-desk-split.col > .t-desk-gap {
+.t-desk-split.t-desk-col > .t-desk-gap {
   width: auto;
   height: var(--t-2);
   cursor: row-resize;
@@ -284,7 +293,7 @@
   transition: background var(--t-dur-1);
 }
 
-.t-desk-split.col > .t-desk-gap::after {
+.t-desk-split.t-desk-col > .t-desk-gap::after {
   inset: 3px 30%;
 }
 
