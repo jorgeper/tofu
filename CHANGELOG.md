@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.10.0 (2026-12-06)
+
 ### Added
 
 - A page in the desk with a page opened inside it (Tasks, then a task) has Pop out in its head, as the
