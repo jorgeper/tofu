@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.9.0 (2026-12-06)
+
 ### Added
 
 - Pages that pop out beside an app's main page on a wide screen. A page is named by a small ref (`{ kind,
