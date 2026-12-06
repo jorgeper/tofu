@@ -20,7 +20,7 @@ export { drawPager, pageList, type PagerOptions } from "./pager.ts";
 export { applyMotion, getMotion, type Motion, setMotion } from "./motion.ts";
 export { type App, TofuShell } from "./shell.ts";
 export { Sheet, type SheetOptions, type SheetPage } from "./sheet.ts";
-export { Desk, type DeskOptions, Drawer, type DrawerOptions, Frame, type FrameOptions, type PageLookup, type PageRef, type PageView, sameRef } from "./pages.ts";
+export { Desk, type DeskOptions, Drawer, type DrawerOptions, Frame, type FrameOptions, type PageIcon, type PageLookup, type PageRef, type PageView, sameRef } from "./pages.ts";
 export * as grid from "./grid.ts";
 export { pageRow, Settings, settingsGroup, type SettingsGroup, type SettingsOptions, type SettingsPage } from "./settings.ts";
 export { applyTheme, getTheme, setTheme, type Theme } from "./theme.ts";

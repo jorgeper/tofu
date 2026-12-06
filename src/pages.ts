@@ -27,12 +27,19 @@ import { add, geometry, hit, inside, isSplit, landing, leaves, nodeKey, normaliz
 
 export type PageRef = { kind: string; about?: string };
 
+/** A page's icon: one of tofu's by name, or the app's own, drawn at the size asked each time it is shown. */
+export type PageIcon = IconName | ((size: number) => Node);
+
+/** A page's icon as a node, `size` px. */
+const pageIcon = (ic: PageIcon, size: number): Node => (typeof ic === "function" ? ic(size) : icon(ic, size));
+
 export type PageView = {
   title: string;
-  icon?: IconName;
+  icon?: PageIcon;
   /** What is on the page: called when it is shown and again by redraw(). `frame` is where it is, for
-   *  frame.push() from a row on it. A page may give the same node each time (an app's main page, which
-   *  keeps its own state): it is moved, not drawn again. */
+   *  frame.push() from a row on it. A page may give the same nodes each time (an app's main page, which
+   *  keeps its own state, or a page with a frame of its own that must not load again): when redraw() gets
+   *  the nodes the page shows already, they are left where they are. */
   draw: (frame: Frame) => Node | Node[];
 };
 
@@ -133,7 +140,7 @@ export class Frame {
       parts.push(back);
     }
     const title = el("h2", "t-frame-title");
-    if (!before && view?.icon) title.append(icon(view.icon, 18));
+    if (!before && view?.icon) title.append(pageIcon(view.icon, 18));
     title.append(text("span", "", view?.title ?? ""));
     parts.push(title);
     for (const n of this.#o.end?.(this) ?? []) if (n) parts.push(n);
@@ -150,13 +157,14 @@ export class Frame {
     this.drawHead();
     const top = this.#stack.at(-1);
     const view = this.view;
+    const got = view ? view.draw(this) : [text("p", "t-frame-gone", "This is no longer here.")];
+    const nodes = Array.isArray(got) ? got : [got];
+    // Drawn again with the very nodes it shows: nothing is moved, so what is in them (a frame, a video, the
+    // place a list is scrolled to) stays as it is.
+    const shown = this.body.firstElementChild;
+    if (how === null && shown && nodes.length === shown.childNodes.length && nodes.every((n, i) => n === shown.childNodes[i])) return;
     const page = el("div", "t-frame-page");
-    if (view) {
-      const got = view.draw(this);
-      page.append(...(Array.isArray(got) ? got : [got]));
-    } else {
-      page.append(text("p", "t-frame-gone", "This is no longer here."));
-    }
+    page.append(...nodes);
     if (how) page.dataset.slide = how;
     this.body.replaceChildren(page);
     this.body.scrollTop = top?.scroll ?? 0;
@@ -169,6 +177,8 @@ export type DrawerOptions = {
   desk?: Desk;
   /** Told after it has closed, however it closed. */
   onClose?: () => void;
+  /** Told after it moved to another page: opened on one, Back, or a row on its page. */
+  onMove?: (frame: Frame) => void;
 };
 
 /** A page over the app, from the left on a wide screen and from the bottom on a phone, with Close, and Pop out
@@ -219,11 +229,12 @@ export class Drawer {
       this.#frame.reset(stack);
       return;
     }
-    this.#frame = new Frame({ pages: this.#o.pages, stack, end: (f) => this.#tools(f) });
+    this.#frame = new Frame({ pages: this.#o.pages, stack, end: (f) => this.#tools(f), onMove: (f) => this.#o.onMove?.(f) });
     this.dialog.replaceChildren(this.#frame.element);
     this.#opener = document.activeElement;
     this.dialog.showModal();
     this.#frame.body.focus({ preventScroll: true });
+    this.#o.onMove?.(this.#frame);
   }
 
   /** Draws the page showing again: after what is on it changed. */
@@ -329,7 +340,7 @@ export type DeskOptions = {
   min?: number;
 };
 
-type Carry = { id?: string; stack?: PageRef[]; title: string; icon?: IconName };
+type Carry = { id?: string; stack?: PageRef[]; title: string; icon?: PageIcon };
 type Hooks = { lift?: () => void; drop?: (placed: boolean) => void };
 type Arranging = { mode: "edit" | "drag"; carry: string | null; info: Carry | null; hooks: Hooks; p: { x: number; y: number } | null; drop: Hit | null };
 
@@ -387,6 +398,15 @@ export class Desk extends EventTarget {
   /** How many pages are in the grid, the main one with them. */
   get count(): number {
     return leaves(this.#grid.root).length;
+  }
+
+  /** The pages it shows now, each the top of its stack: the main page alone on a phone. */
+  get shown(): PageRef[] {
+    if (!this.isWide) return [{ ...this.#o.fixed }];
+    return leaves(this.#grid.root).flatMap((id) => {
+      const top = this.#frames.get(id)?.top;
+      return top ? [{ ...top }] : [];
+    });
   }
 
   /** The id of a page in the grid showing `ref` now, or null. */
@@ -637,7 +657,7 @@ export class Desk extends EventTarget {
     return f ? (f.view?.title ?? "") : (this.#arr?.info?.title ?? "");
   }
 
-  #icon(id: string): IconName | undefined {
+  #icon(id: string): PageIcon | undefined {
     const f = this.#frames.get(id);
     return f ? f.view?.icon : this.#arr?.info?.icon;
   }
@@ -764,7 +784,7 @@ export class Desk extends EventTarget {
       if (t.page === carry) tile.classList.add("lifted");
       const head = el("div", "t-arrange-name");
       const ic = this.#icon(t.page);
-      if (ic) head.append(icon(ic, 16));
+      if (ic) head.append(pageIcon(ic, 16));
       head.append(text("span", "", this.#title(t.page)));
       tile.append(head);
       parts.push(tile);
@@ -784,7 +804,7 @@ export class Desk extends EventTarget {
       ghost.style.left = `${p.x + 12}px`;
       ghost.style.top = `${p.y + 10}px`;
       const ic = this.#icon(carry);
-      if (ic) ghost.append(icon(ic, 16));
+      if (ic) ghost.append(pageIcon(ic, 16));
       ghost.append(text("span", "", name));
       parts.push(ghost);
     }

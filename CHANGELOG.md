@@ -11,7 +11,10 @@
   pages are resized by the gaps between them, moved by the dots in their heads in an arrange view that shows
   each place a page could land and how big it would be, and closed; a page already in the grid is not popped
   out again. The arrangement is kept in the browser under a key the app names. On a phone the desk shows the
-  main page alone. The demo's new Desk sample shows it all.
+  main page alone. A page's icon is one of tofu's or the app's own drawing; a page that is drawn again with
+  the nodes it shows already is left as it is (a frame in it does not load again); `desk.shown` lists the
+  pages the desk shows, and the drawer's `onMove` says when it moved to another page. The demo's new Desk
+  sample shows it all.
 - The icons `pop-out` and `arrange`.
 
 ## 0.8.0 (2026-12-02)

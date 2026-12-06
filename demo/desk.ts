@@ -52,6 +52,24 @@ function toggle(label: string, on: boolean, flip: () => void): HTMLElement {
   row.append(make("span", "t-row-main", label), box);
   return row;
 }
+/** The app's own drawing for its plants (a page's icon need not be one of tofu's): a leaf, `size` px. */
+function leaf(size: number): Node {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", String(size));
+  svg.setAttribute("height", String(size));
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", "M5 19C5 10 10 5 19 5c0 9-5 14-14 14zM5 19l7-7");
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", "currentColor");
+  path.setAttribute("stroke-width", "2");
+  path.setAttribute("stroke-linecap", "round");
+  svg.append(path);
+  return svg;
+}
+
 /** Something changed: every page shown, wherever it is, is drawn again from the data. */
 function changed() {
   desk.redraw();
@@ -73,13 +91,13 @@ const pages = (ref: PageRef): PageView | null => {
         ],
       };
     case "plants":
-      return { title: "Plants", icon: "image", draw: (f) => group(...plants.map((p) => go(f, plantName(p), p.water ? "Water today" : "", { kind: "plant", about: p.id }))) };
+      return { title: "Plants", icon: leaf, draw: (f) => group(...plants.map((p) => go(f, plantName(p), p.water ? "Water today" : "", { kind: "plant", about: p.id }))) };
     case "plant": {
       const p = plants.find((x) => x.id === ref.about);
       if (!p) return null;
       return {
         title: plantName(p),
-        icon: "image",
+        icon: leaf,
         draw: () => [
           group(toggle("Water today", p.water, () => ((p.water = !p.water), changed()))),
           make("h3", "desk-sub", "Notes"),
