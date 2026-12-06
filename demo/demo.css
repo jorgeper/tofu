@@ -205,6 +205,7 @@ body.desk-demo {
 
 .desk-entries > p {
   margin: 0;
+  padding: var(--t-2) var(--t-3);
 }
 
 .desk-bar > .t-me {
