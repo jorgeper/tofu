@@ -31,6 +31,9 @@
   /* A red button: darker than red words, so white on it can be read. */
   --t-danger-fill: light-dark(#c8001a, #cc2f27);
   --t-on-danger: #ffffff;
+  /* Two more warm colours, for something lively such as the dictation ring. Not for words. */
+  --t-pink: light-dark(#d6195c, #ff2d55);
+  --t-purple: light-dark(#8e44c9, #bf5af2);
 
   /* Code. */
   --t-code: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.1));

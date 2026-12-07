@@ -286,12 +286,26 @@ tofu-shell:not(:defined) > [slot] {
   animation: t-spin calc(0.8s * var(--t-motion)) linear infinite;
 }
 
-/* <tofu-dictate>: a mic button, with a dot on its shoulder while speech is heard. */
+/* <tofu-dictate>: a mic button that shows you are speaking while it records. Its script sets --dictate-level,
+   how loud you are from 0 to 1, data-on while it records, data-speaking while speech is heard, and data-level
+   once the source has said how loud it is. A source that never says makes the level pulse while speech is
+   heard. effect="…" picks the look; the dot is the default. */
+@property --dictate-level {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .t-dictate {
   position: relative;
   flex: none;
   display: inline-flex;
   vertical-align: middle;
+  transition: --dictate-level calc(0.12s * var(--t-motion)) linear;
+}
+
+.t-dictate[data-speaking]:not([data-level]) {
+  animation: t-dictate-pulse calc(0.9s * var(--t-motion)) ease-in-out infinite alternate;
 }
 
 .t-dictate > .t-btn {
@@ -301,11 +315,111 @@ tofu-shell:not(:defined) > [slot] {
   -webkit-touch-callout: none;
 }
 
+.t-dictate > .t-btn > svg {
+  position: relative;
+}
+
 .t-dictate > .t-dot {
   position: absolute;
   top: -1px;
   right: -1px;
+  z-index: 1;
   pointer-events: none;
+}
+
+.t-dictate:is([effect="halo"], [effect="blob"], [effect="liquid"], [effect="ring"]) > .t-dot,
+.t-dictate-fx,
+.t-dictate-fill {
+  display: none;
+}
+
+/* Halo: a red glow around the button that swells with your voice. */
+.t-dictate[effect="halo"] > .t-btn {
+  box-shadow:
+    0 0 0 calc(var(--dictate-level) * 8px) color-mix(in srgb, var(--t-danger) 38%, transparent),
+    0 0 0 calc(var(--dictate-level) * 18px) color-mix(in srgb, var(--t-danger) 14%, transparent);
+}
+
+/* Blob and ring: drawn behind the button, while it records. */
+.t-dictate[data-on]:is([effect="blob"], [effect="ring"]) > .t-dictate-fx {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Blob: two soft shapes that turn, wobble and grow with your voice. */
+.t-dictate[effect="blob"] > .t-dictate-fx::before,
+.t-dictate[effect="blob"] > .t-dictate-fx::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 42% 58% 63% 37% / 45% 41% 59% 55%;
+  background: var(--t-danger-fill);
+  opacity: 0.35;
+  scale: calc(0.8 + var(--dictate-level) * 0.9);
+  animation:
+    t-dictate-turn calc(6s * var(--t-motion)) linear infinite,
+    t-dictate-morph calc(2.6s * var(--t-motion)) ease-in-out infinite alternate;
+}
+
+.t-dictate[effect="blob"] > .t-dictate-fx::after {
+  opacity: 0.2;
+  scale: calc(0.75 + var(--dictate-level) * 1.3);
+  animation-duration: calc(9s * var(--t-motion)), calc(3.4s * var(--t-motion));
+  animation-direction: reverse, alternate;
+}
+
+/* Ring: warm colours spinning around the button, thicker as you speak. */
+.t-dictate[data-on][effect="ring"] > .t-dictate-fx {
+  inset: calc(-2px - var(--dictate-level) * 8px);
+  background: conic-gradient(var(--t-danger), var(--t-warn), var(--t-pink), var(--t-purple), var(--t-danger));
+  animation: t-dictate-turn calc(2.2s * var(--t-motion)) linear infinite;
+}
+
+/* Liquid: the button, darker, fills up with your voice and drains in the pauses. */
+.t-dictate[effect="liquid"][data-on] > .t-btn {
+  --btn-bg: color-mix(in srgb, var(--t-danger-fill) 50%, #000);
+  overflow: hidden;
+}
+
+.t-dictate[effect="liquid"][data-on] .t-dictate-fill {
+  position: absolute;
+  top: calc((1 - var(--dictate-level)) * 85% + 6%);
+  left: 50%;
+  display: block;
+  width: 240%;
+  aspect-ratio: 1;
+  margin-left: -120%;
+  border-radius: 42%;
+  background: var(--t-danger-fill);
+  animation: t-dictate-turn calc(2.5s * var(--t-motion)) linear infinite;
+}
+
+@keyframes t-dictate-pulse {
+  from {
+    --dictate-level: 0.2;
+  }
+  to {
+    --dictate-level: 0.75;
+  }
+}
+
+/* Turns only for someone whose system lets things move. */
+@keyframes t-dictate-turn {
+  to {
+    rotate: calc(360deg * var(--t-move));
+  }
+}
+
+@keyframes t-dictate-morph {
+  50% {
+    border-radius: 61% 39% 44% 56% / 38% 62% 38% 62%;
+  }
+  to {
+    border-radius: 35% 65% 55% 45% / 60% 35% 65% 40%;
+  }
 }
 
 /* ---------- Segmented control: two or three choices side by side, one of them on ---------- */

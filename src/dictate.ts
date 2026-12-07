@@ -10,6 +10,10 @@
  *  - `mode="toggle"` (the default) records from one press to the next; `mode="hold"` records while it is held.
  *  - `language` is passed to the source as it is (`auto`, `en`, `es`, …).
  *  - `size="small"` makes it a small button; `disabled` makes it unpressable, and stops a recording.
+ *  - `effect` is how it shows you are speaking while it records: `dot` (the default) a live dot on its shoulder;
+ *    `halo` a red halo that swells; `blob` a soft shape behind it that wobbles; `liquid` the button filling up;
+ *    `ring` a many-coloured ring spinning around it. All but the dot follow how loud you are, when the source
+ *    says (`level()`); a source that does not makes them pulse gently while speech is heard.
  *  - `start()` and `stop()` do what the button does. Stopping lets the source give its last words first.
  *  - It fires `partial` and `final` (`detail.text`), `statechange` (`detail.state`: idle, starting, recording,
  *    stopping) and `error` (`detail: { code, message }`), all bubbling.
@@ -34,6 +38,9 @@ export type DictationSource = {
       final(text: string, info?: unknown): void;
       /** Speech is heard, or has stopped. */
       speech(speaking: boolean): void;
+      /** How loud it is, from 0 (silence) to 1, as often as the source likes (ten to thirty times a second is
+       *  plenty). Optional: without it, the effects that follow loudness pulse while speech is heard. */
+      level(loudness: number): void;
       error(e: { code: string; message: string }): void;
       /** The stream is over, whoever ended it. */
       end(): void;
@@ -56,12 +63,15 @@ const labels: Record<DictationState, string> = {
 const GIVE_UP_MS = 5000;
 
 export class TofuDictate extends HTMLElement {
-  static observedAttributes = ["size", "disabled", "mode"];
+  static observedAttributes = ["size", "disabled", "mode", "effect"];
 
   #source: DictationSource | undefined;
   #state: DictationState = "idle";
   #button?: HTMLButtonElement;
   #dot?: HTMLElement;
+  #fill?: HTMLElement;
+  // Whether this recording's source says how loud it is.
+  #heardLevel = false;
   #drawn = "";
   // Each recording has a number. A word from a source after its recording is over is dropped.
   #run = 0;
@@ -122,6 +132,7 @@ export class TofuDictate extends HTMLElement {
       partial: (text: string) => live() && this.#write(text, false),
       final: (text: string) => live() && this.#write(text, true),
       speech: (speaking: boolean) => live() && this.#speaking(speaking),
+      level: (loudness: number) => live() && this.#loudness(loudness),
       error: (e: { code: string; message: string }) => live() && this.#fail(e),
       end: () => live() && this.#finish(false),
     };
@@ -162,9 +173,17 @@ export class TofuDictate extends HTMLElement {
     dot.className = "t-dot ok live";
     dot.hidden = true;
     dot.setAttribute("aria-hidden", "true");
+    // Drawn behind the button (blob, ring) and inside it (liquid); the CSS shows the one the effect needs.
+    const behind = document.createElement("span");
+    behind.className = "t-dictate-fx";
+    behind.setAttribute("aria-hidden", "true");
+    const fill = document.createElement("span");
+    fill.className = "t-dictate-fill";
+    fill.setAttribute("aria-hidden", "true");
     this.#button = button;
     this.#dot = dot;
-    this.replaceChildren(button, dot);
+    this.#fill = fill;
+    this.replaceChildren(behind, button, dot);
 
     button.addEventListener("click", () => {
       if (this.#hold()) return;
@@ -230,6 +249,21 @@ export class TofuDictate extends HTMLElement {
 
   #speaking(speaking: boolean) {
     if (this.#dot) this.#dot.hidden = !speaking;
+    this.toggleAttribute("data-speaking", speaking);
+    if (!speaking && !this.#heardLevel) this.#setLevel(0);
+  }
+
+  #loudness(loudness: number) {
+    if (!this.#heardLevel) {
+      this.#heardLevel = true;
+      this.setAttribute("data-level", "");
+    }
+    this.#setLevel(loudness);
+  }
+
+  #setLevel(loudness: number) {
+    const level = Number.isFinite(loudness) ? Math.min(1, Math.max(0, loudness)) : 0;
+    this.style.setProperty("--dictate-level", level.toFixed(3));
   }
 
   #fail(problem: { code: string; message: string }) {
@@ -249,6 +283,9 @@ export class TofuDictate extends HTMLElement {
     if (this.#field) this.#field.readOnly = this.#wasReadOnly;
     this.#field = undefined;
     this.#speaking(false);
+    this.#heardLevel = false;
+    this.removeAttribute("data-level");
+    this.#setLevel(0);
     if (this.#state !== "idle") this.#set("idle");
   }
 
@@ -270,6 +307,7 @@ export class TofuDictate extends HTMLElement {
     const on = this.#state !== "idle";
     const disabled = this.hasAttribute("disabled");
     button.className = `t-btn icon${small ? " small" : ""}${on ? " danger" : ""}`;
+    this.toggleAttribute("data-on", on);
     button.disabled = disabled;
     button.setAttribute("aria-pressed", String(on));
     button.setAttribute("aria-label", labels[this.#state]);
@@ -277,7 +315,7 @@ export class TofuDictate extends HTMLElement {
     const name = on ? "stop" : disabled ? "mic-off" : "mic";
     if (this.#drawn !== `${name} ${small}`) {
       this.#drawn = `${name} ${small}`;
-      button.replaceChildren(icon(name, small ? 16 : 18));
+      button.replaceChildren(this.#fill!, icon(name, small ? 16 : 18));
     }
   }
 }

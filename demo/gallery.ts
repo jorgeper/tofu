@@ -5,7 +5,7 @@ import { motionChoice, showMarkup } from "./common.ts";
 
 const colours = [
   "bg", "surface", "surface-2", "raised", "elevated", "text", "muted", "link",
-  "accent", "accent-soft", "ok", "warn", "danger", "hair", "scrim", "scrim-deep",
+  "accent", "accent-soft", "ok", "warn", "danger", "pink", "purple", "hair", "scrim", "scrim-deep",
 ];
 const swatches = document.querySelector("#swatches")!;
 for (const name of colours) {
@@ -34,10 +34,11 @@ for (const name of Object.keys(icons)) {
   grid.append(cell);
 }
 
-// Dictation, from pretend sources that need no microphone. The first "hears" a few sentences, a word at a time;
-// the second loses its connection a moment in.
+// Dictation, from pretend sources that need no microphone. One "hears" a few sentences, a word at a time, and
+// says how loud it is; one hears the same but says nothing of loudness, so its effect pulses; the last loses its
+// connection a moment in.
 const sentences = ["The quick brown fox jumps over the lazy dog.", "Tofu is made from soy milk.", "This is the last thing I heard."];
-const hearing: DictationSource = {
+const pretend = (loudness: boolean): DictationSource => ({
   async start(_options, on) {
     await new Promise((done) => setTimeout(done, 300));
     let sentence = 0;
@@ -56,9 +57,19 @@ const hearing: DictationSource = {
         words = [];
       }
     }, 220);
+    // A voice: syllables four times a second, louder and softer across a phrase, silent between sentences.
+    const began = performance.now();
+    const meter = loudness
+      ? setInterval(() => {
+          const t = (performance.now() - began) / 1000;
+          const syllable = Math.max(0, Math.sin(2 * Math.PI * 3.6 * t + Math.sin(t * 1.7) * 2)) ** 0.7;
+          on.level(heard ? Math.min(1, syllable * (0.6 + 0.4 * Math.sin(t * 2.5)) + Math.random() * 0.12) : 0);
+        }, 40)
+      : undefined;
     return {
       stop() {
         clearInterval(timer);
+        clearInterval(meter);
         setTimeout(() => {
           if (words.length) on.final(words.join(" "));
           on.speech(false);
@@ -67,7 +78,7 @@ const hearing: DictationSource = {
       },
     };
   },
-};
+});
 const failing: DictationSource = {
   async start(_options, on) {
     await new Promise((done) => setTimeout(done, 300));
@@ -80,8 +91,18 @@ const failing: DictationSource = {
     return { stop: () => (clearTimeout(timer), on.end()) };
   },
 };
-for (const id of ["dictate-ok", "dictate-hold"]) document.querySelector<TofuDictate>(`#${id}`)!.source = hearing;
+for (const id of ["dictate-ok", "dictate-ring", "dictate-blob", "dictate-liquid"]) document.querySelector<TofuDictate>(`#${id}`)!.source = pretend(true);
+document.querySelector<TofuDictate>("#dictate-hold")!.source = pretend(false);
 for (const id of ["dictate-fail", "dictate-off"]) document.querySelector<TofuDictate>(`#${id}`)!.source = failing;
+
+// The first mic's effect, chosen.
+const effectSeg = document.querySelector("#dictate-effect")!;
+effectSeg.addEventListener("click", (event) => {
+  const pressed = (event.target as Element).closest<HTMLButtonElement>("button");
+  if (!pressed) return;
+  for (const b of effectSeg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === pressed));
+  document.querySelector("#dictate-ok")!.setAttribute("effect", pressed.dataset.effect!);
+});
 
 // Markup is taken before any example is pressed, so it shows what was written.
 showMarkup();

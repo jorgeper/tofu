@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- `<tofu-dictate effect="…">` picks how the mic button shows you are speaking while it records: `dot` (the
+  default, as before), `halo` (a red halo that swells), `blob` (a soft shape behind it that wobbles), `liquid`
+  (the button fills up) or `ring` (a many-coloured ring spins around it). All but the dot follow how loud you
+  are: a speech source may now call `level(loudness)`, from 0 to 1, beside `speech()`. A source that does not
+  makes them pulse gently while speech is heard, so existing sources keep working.
+- The colours `--t-pink` and `--t-purple`, for lively things such as the dictation ring (not for words).
+
 ## 0.11.0 (2026-12-07)
 
 ### Added
