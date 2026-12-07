@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.12.0 (2026-12-07)
+
 ### Added
 
 - `<tofu-dictate effect="…">` picks how the mic button shows you are speaking while it records: `dot` (the
