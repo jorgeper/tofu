@@ -286,6 +286,28 @@ tofu-shell:not(:defined) > [slot] {
   animation: t-spin calc(0.8s * var(--t-motion)) linear infinite;
 }
 
+/* <tofu-dictate>: a mic button, with a dot on its shoulder while speech is heard. */
+.t-dictate {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.t-dictate > .t-btn {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.t-dictate > .t-dot {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  pointer-events: none;
+}
+
 /* ---------- Segmented control: two or three choices side by side, one of them on ---------- */
 
 .t-seg {

@@ -1,6 +1,6 @@
 /* The components page: its colour swatches, and what its example buttons do. */
 
-import { ask, askText, copy, drawPager, icons, Settings, settingsGroup, Sheet, toast } from "../src/index.ts";
+import { ask, askText, copy, type DictationSource, drawPager, icons, Settings, settingsGroup, Sheet, type TofuDictate, toast } from "../src/index.ts";
 import { motionChoice, showMarkup } from "./common.ts";
 
 const colours = [
@@ -33,6 +33,55 @@ for (const name of Object.keys(icons)) {
   });
   grid.append(cell);
 }
+
+// Dictation, from pretend sources that need no microphone. The first "hears" a few sentences, a word at a time;
+// the second loses its connection a moment in.
+const sentences = ["The quick brown fox jumps over the lazy dog.", "Tofu is made from soy milk.", "This is the last thing I heard."];
+const hearing: DictationSource = {
+  async start(_options, on) {
+    await new Promise((done) => setTimeout(done, 300));
+    let sentence = 0;
+    let words: string[] = [];
+    let heard = 0;
+    const timer = setInterval(() => {
+      const all = sentences[sentence % sentences.length]!.split(" ");
+      if (heard === 0) on.speech(true);
+      words = all.slice(0, ++heard);
+      if (heard < all.length) on.partial(words.join(" "));
+      else {
+        on.final(words.join(" "));
+        on.speech(false);
+        sentence += 1;
+        heard = 0;
+        words = [];
+      }
+    }, 220);
+    return {
+      stop() {
+        clearInterval(timer);
+        setTimeout(() => {
+          if (words.length) on.final(words.join(" "));
+          on.speech(false);
+          on.end();
+        }, 250);
+      },
+    };
+  },
+};
+const failing: DictationSource = {
+  async start(_options, on) {
+    await new Promise((done) => setTimeout(done, 300));
+    on.speech(true);
+    on.partial("Hello");
+    const timer = setTimeout(() => {
+      on.error({ code: "network", message: "Lost the connection to the speech service" });
+      on.end();
+    }, 1200);
+    return { stop: () => (clearTimeout(timer), on.end()) };
+  },
+};
+for (const id of ["dictate-ok", "dictate-hold"]) document.querySelector<TofuDictate>(`#${id}`)!.source = hearing;
+for (const id of ["dictate-fail", "dictate-off"]) document.querySelector<TofuDictate>(`#${id}`)!.source = failing;
 
 // Markup is taken before any example is pressed, so it shows what was written.
 showMarkup();

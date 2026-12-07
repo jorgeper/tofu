@@ -30,6 +30,7 @@ const pick: Record<string, string> = {
   archive: "archive",
   undo: "undo-2",
   "log-out": "log-out",
+  stop: "square",
   // Going places
   back: "arrow-left",
   forward: "arrow-right",
@@ -51,6 +52,8 @@ const pick: Record<string, string> = {
   inbox: "inbox",
   bell: "bell",
   camera: "camera",
+  mic: "mic",
+  "mic-off": "mic-off",
   chat: "message-circle",
   palette: "palette",
   shield: "shield",

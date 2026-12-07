@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Added
+
+- `<tofu-dictate for="box">`: a mic button that types what you say into a text box, at its cursor, keeping
+  what is there and never submitting it. The app gives it a `source`, an object matching `DictationSource`
+  that turns the microphone into words (a speech service's own client), so tofu knows nothing of the service.
+  `mode="hold"` records while held, `size="small"` and `disabled` do what they say, and `language` goes to the
+  source. While it records the button is red with a stop icon, a live dot shows while speech is heard, and the
+  box is read-only. It fires `partial`, `final`, `statechange` and `error`; a problem shows as a toast and the
+  control goes back to idle with what was said kept. It is hidden with no source, or on a page that is not
+  https.
+- The icons `mic`, `mic-off` and `stop`.
+
 ## 0.10.0 (2026-12-06)
 
 ### Added

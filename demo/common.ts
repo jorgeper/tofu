@@ -54,11 +54,22 @@ export function showMarkup() {
     summary.textContent = "Markup";
     const pre = document.createElement("pre");
     const code = document.createElement("code");
-    code.textContent = dedent(live.innerHTML);
+    code.textContent = dedent(asWritten(live));
     pre.append(code);
     details.append(summary, pre);
     ex.append(details);
   }
+}
+
+/** An example's markup without what tofu's own elements drew into themselves, since an app writes them empty. */
+function asWritten(live: Element): string {
+  const copy = live.cloneNode(true) as Element;
+  for (const own of copy.querySelectorAll("tofu-icon, tofu-dictate")) {
+    own.replaceChildren();
+    own.classList.remove("t-dictate");
+    if (!own.classList.length) own.removeAttribute("class");
+  }
+  return copy.innerHTML;
 }
 
 function dedent(html: string): string {

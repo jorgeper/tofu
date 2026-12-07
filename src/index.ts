@@ -1,8 +1,9 @@
-/** Tofu's script. Importing it defines <tofu-shell> and <tofu-icon>, wires up menus and copy buttons, and
+/** Tofu's script. Importing it defines <tofu-shell>, <tofu-icon> and <tofu-dictate>, wires up menus and copy buttons, and
  *  applies the theme and motion the person chose, and makes segmented controls glide. The look itself is in
  *  tofu.css, which the page links on its own. */
 
 import { copyButtons } from "./copy.ts";
+import { TofuDictate } from "./dictate.ts";
 import { watchKeyboard } from "./keyboard.ts";
 import { TofuIcon } from "./icon.ts";
 import { placeMenus } from "./menu.ts";
@@ -13,6 +14,7 @@ import { watchTheme } from "./theme.ts";
 
 export { ask, askText, type AskOptions, type AskTextOptions } from "./ask.ts";
 export { copy } from "./copy.ts";
+export { type DictationSource, type DictationState, TofuDictate } from "./dictate.ts";
 export { icon, icons, type IconName, TofuIcon } from "./icon.ts";
 export { iconSvg } from "./icon-svg.ts";
 export { initials } from "./initials.ts";
@@ -34,3 +36,4 @@ placeMenus();
 copyButtons();
 if (!customElements.get("tofu-icon")) customElements.define("tofu-icon", TofuIcon);
 if (!customElements.get("tofu-shell")) customElements.define("tofu-shell", TofuShell);
+if (!customElements.get("tofu-dictate")) customElements.define("tofu-dictate", TofuDictate);
