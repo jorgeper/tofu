@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.11.0 (2026-12-07)
+
 ### Added
 
 - `<tofu-dictate for="box">`: a mic button that types what you say into a text box, at its cursor, keeping
