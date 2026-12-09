@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.13.0 (2026-12-09)
+
 ### Added
 
 - Editing a list with one edit button: `editList({ list, button, bar })`. The button (the `edit` pencil) is
