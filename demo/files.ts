@@ -1,7 +1,8 @@
-/* The Files sample app: a selectable list with uploads in progress, numbered pages, a skeleton while a page
-   "loads", and one file's details in a dialog. Kept in memory only. */
+/* The Files sample app: a list edited with the pencil (choose several, act on them from the bar), uploads in
+   progress, numbered pages, a skeleton while a page "loads", and one file's details in a dialog, where the same
+   pencil edits that file. Kept in memory only. */
 
-import { ask, drawPager, toast, type IconName } from "../src/index.ts";
+import { ask, askText, drawPager, editList, toast, type IconName } from "../src/index.ts";
 import "./common.ts";
 
 type File = { id: number; name: string; bytes: number; at: number; kind: "image" | "doc" | "archive" | "code"; uploading?: number };
@@ -42,6 +43,16 @@ const range = document.querySelector<HTMLElement>("#range")!;
 const pager = document.querySelector<HTMLElement>("#pager")!;
 const selbar = document.querySelector<HTMLElement>("#selbar")!;
 const all = document.querySelector<HTMLInputElement>("#all")!;
+const editing = editList({
+  list,
+  button: document.querySelector<HTMLElement>("#edit")!,
+  bar: selbar,
+  count: () => chosen.size,
+  onToggle: (on) => {
+    document.querySelector<HTMLElement>("#all-wrap")!.hidden = !on;
+    if (!on) chosen.clear();
+  },
+});
 
 function shown(): File[] {
   const words = query.trim().toLowerCase();
@@ -76,12 +87,12 @@ function draw() {
 function row(f: File): HTMLElement {
   const li = document.createElement("li");
   li.innerHTML = `
-    <label class="t-item">
-      <span class="t-item-lead"><input type="checkbox" aria-label="Choose"></span>
+    <div class="t-item">
+      <span class="t-item-pick"><input type="checkbox" aria-label="Choose"></span>
       <span class="t-tile"><tofu-icon></tofu-icon></span>
       <span class="t-item-main"><span class="t-item-title"></span><span class="t-item-sub"></span></span>
       <span class="t-item-end"></span>
-    </label>`;
+    </div>`;
   const box = li.querySelector("input")!;
   box.checked = chosen.has(f.id);
   box.disabled = f.uploading !== undefined;
@@ -137,8 +148,7 @@ function skeletonRow(): HTMLElement {
 }
 
 function drawSelection() {
-  selbar.hidden = chosen.size === 0;
-  selbar.querySelector("#chosen")!.textContent = `${chosen.size} selected`;
+  editing.refresh();
 }
 
 const dialog = document.querySelector<HTMLDialogElement>("#details")!;
@@ -162,10 +172,35 @@ function details(f: File) {
       return div;
     }),
   );
+  open = f;
   dialog.querySelector<HTMLInputElement>("#details-link")!.value = `https://files.example.net/s/${f.id.toString(36)}-${f.name}`;
   dialog.showModal();
 }
 dialog.querySelector("#details-close")!.addEventListener("click", () => dialog.close());
+let open: File | null = null;
+dialog.addEventListener("close", () => (open = null));
+dialog.querySelector("#file-rename")!.addEventListener("click", async () => {
+  if (!open) return;
+  const f = open;
+  const name = await askText({ title: "Rename file", value: f.name, ok: "Rename", required: true });
+  if (name === null) return;
+  f.name = name;
+  dialog.querySelector("#details-title")!.textContent = name;
+  draw();
+});
+dialog.querySelector("#file-download")!.addEventListener("click", () => {
+  if (open) toast(`Downloading ${open.name} (not really)`);
+});
+dialog.querySelector("#file-delete")!.addEventListener("click", async () => {
+  if (!open) return;
+  const f = open;
+  if (!(await ask({ title: `Delete ${f.name}?`, body: "It goes to the bin for 30 days first.", ok: "Delete", danger: true }))) return;
+  files = files.filter((x) => x !== f);
+  chosen.delete(f.id);
+  dialog.close();
+  draw();
+  toast(`Deleted ${f.name}`);
+});
 
 all.addEventListener("change", () => {
   const first = (page - 1) * per;
@@ -174,6 +209,15 @@ all.addEventListener("change", () => {
     if (all.checked) chosen.add(f.id);
     else chosen.delete(f.id);
   }
+  draw();
+});
+
+document.querySelector("#rename")!.addEventListener("click", async () => {
+  const f = files.find((x) => chosen.has(x.id));
+  if (!f) return;
+  const name = await askText({ title: "Rename file", value: f.name, ok: "Rename", required: true });
+  if (name === null) return;
+  f.name = name;
   draw();
 });
 

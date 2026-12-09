@@ -260,6 +260,12 @@ tofu-shell:not(:defined) > [slot] {
   width: 28px;
 }
 
+/* A button that stays down while what it turns on is on, such as a list's edit button. */
+.t-btn.icon[aria-pressed="true"] {
+  --btn-bg: var(--t-raised);
+  --btn-fg: var(--t-text);
+}
+
 .t-btn:disabled,
 .t-btn[aria-disabled="true"] {
   opacity: 0.5;

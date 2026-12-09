@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added
+
+- Editing a list with one edit button: `editList({ list, button, bar })`. The button (the `edit` pencil) is
+  pressed while editing; each row then shows a round circle (`.t-item-pick`), a tap on a row chooses it instead
+  of opening it, and the selection bar shows how many are chosen, a `data-one` button only when one is and
+  `data-some` buttons only when any is. Pressing it again or Escape stops and clears the choice; a row whose
+  circle is disabled cannot be chosen. `onChange` and `onToggle` tell the app. An item's own page uses the same
+  pencil for a `.t-menu` of what can be done to it alone.
+- A pressed look for an icon button (`.t-btn.icon[aria-pressed="true"]`).
+
 ## 0.12.0 (2026-12-07)
 
 ### Added

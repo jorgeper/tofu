@@ -134,6 +134,68 @@
   font-size: var(--t-text-md);
 }
 
+/* ---------- Editing a list: choosing rows with a round circle (editList) ---------- */
+
+/* The round circle a row is chosen with. It shows only while its list is editing; the row itself takes the
+   tap, so the circle is only what it looks like. */
+.t-item-pick {
+  flex: none;
+  display: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+}
+
+.t-list.editing .t-item-pick {
+  display: grid;
+}
+
+.t-item-pick input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 1.5px solid var(--t-muted);
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: none;
+}
+
+.t-item-pick input:checked {
+  border-color: var(--t-accent);
+  background: var(--t-accent);
+}
+
+/* The tick, drawn as two edges of a turned box. */
+.t-item-pick input:checked::after {
+  content: "";
+  width: 5px;
+  height: 10px;
+  border: solid var(--t-on-accent);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+/* A row that cannot be chosen: its circle dashed, the row faded. */
+.t-item-pick input:disabled {
+  border-style: dashed;
+}
+
+.t-list.editing .t-item:has(.t-item-pick input:disabled) {
+  opacity: 0.55;
+}
+
+.t-list.editing .t-item:has(.t-item-pick input:checked) {
+  background: var(--t-accent-soft);
+}
+
+/* The line between rows starts where the words do, past the circle. */
+.t-list.editing > :has(.t-item-pick) + *::before {
+  left: 62px;
+}
+
 /* ---------- Selection bar: what can be done to the rows chosen ---------- */
 
 .t-selbar {

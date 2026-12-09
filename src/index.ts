@@ -14,6 +14,7 @@ import { watchTheme } from "./theme.ts";
 
 export { ask, askText, type AskOptions, type AskTextOptions } from "./ask.ts";
 export { copy } from "./copy.ts";
+export { barFor, chosenWords, type EditList, editList, type EditListOptions } from "./edit.ts";
 export { type DictationSource, type DictationState, TofuDictate } from "./dictate.ts";
 export { icon, icons, type IconName, TofuIcon } from "./icon.ts";
 export { iconSvg } from "./icon-svg.ts";
