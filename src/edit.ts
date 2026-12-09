@@ -123,9 +123,15 @@ export function editList(options: EditListOptions): EditList {
     true,
   );
 
-  document.addEventListener("keydown", (event) => {
+  // Escape stops editing. An app that draws its list again calls editList again: the old list's listener goes.
+  const onKey = (event: KeyboardEvent) => {
+    if (!list.isConnected) {
+      document.removeEventListener("keydown", onKey);
+      return;
+    }
     if (on && event.key === "Escape" && !event.defaultPrevented && !document.querySelector("dialog[open]")) set(false);
-  });
+  };
+  document.addEventListener("keydown", onKey);
 
   draw();
   return {
