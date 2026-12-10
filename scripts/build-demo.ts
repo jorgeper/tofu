@@ -3,8 +3,12 @@
    for /notes (GitHub Pages does) keep the same addresses as `bun run demo`. */
 
 import { cp, rm } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("../", import.meta.url).pathname;
+/** A file beside this one, as a path with forward slashes: a URL's own path starts "/C:/" on Windows. */
+const here = (to: string) => fileURLToPath(new URL(to, import.meta.url)).replaceAll("\\", "/");
+
+const root = here("../");
 const out = `${root}dist/demo`;
 await rm(out, { recursive: true, force: true });
 

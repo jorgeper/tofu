@@ -14,9 +14,13 @@ import pixelmatch from "pixelmatch";
 import { chromium, type Browser } from "playwright-core";
 import { PNG } from "pngjs";
 import { pages, startDemo } from "./server.ts";
+import { fileURLToPath } from "node:url";
+
+/** A file beside this one, as a path with forward slashes: a URL's own path starts "/C:/" on Windows. */
+const here = (to: string) => fileURLToPath(new URL(to, import.meta.url)).replaceAll("\\", "/");
 
 const update = process.argv.includes("--update");
-const root = new URL("../.shots/", import.meta.url).pathname;
+const root = here("../.shots/");
 const dirs = { baseline: `${root}baseline/`, current: `${root}current/`, diff: `${root}diff/` };
 await rm(dirs.current, { recursive: true, force: true });
 await rm(dirs.diff, { recursive: true, force: true });

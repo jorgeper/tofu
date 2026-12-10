@@ -1,8 +1,12 @@
 import { expect, test } from "bun:test";
 import { Glob } from "bun";
 import { initials } from "../src/initials.ts";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("..", import.meta.url).pathname;
+/** A file beside this one, as a path with forward slashes: a URL's own path starts "/C:/" on Windows. */
+const here = (to: string) => fileURLToPath(new URL(to, import.meta.url)).replaceAll("\\", "/");
+
+const root = here("..");
 const tokens = await Bun.file(`${root}src/tokens.css`).text();
 const defined = new Set([...tokens.matchAll(/(--t-[\w-]+)\s*:/g)].map((m) => m[1]));
 

@@ -3,12 +3,16 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { bundleCss, iconSvg, themeEarly } from "../src/server.ts";
+import { fileURLToPath } from "node:url";
+
+/** A file beside this one, as a path with forward slashes: a URL's own path starts "/C:/" on Windows. */
+const here = (to: string) => fileURLToPath(new URL(to, import.meta.url)).replaceAll("\\", "/");
 
 test("bundleCss keeps the fonts as files and points the sheet at them", async () => {
   const dir = mkdtempSync(join(tmpdir(), "tofu-test-"));
   try {
     const entry = join(dir, "app.css");
-    const tofu = new URL("../src/tofu.css", import.meta.url).pathname;
+    const tofu = here("../src/tofu.css");
     writeFileSync(entry, `@import "${tofu}";\n.mine { color: var(--t-text); }\n`);
     const { css, fonts } = await bundleCss(entry, { fontsAt: "/static/fonts" });
     expect(css).toContain("--t-bg:");
