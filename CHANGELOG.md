@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.14.0 (2026-12-10)
+
 ### Added
 
 - `<tofu-tree>`: rows that hold rows, for a file explorer, a folder picker or anything nested. A folder opens in
