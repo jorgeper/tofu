@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.14.1 (2026-12-10)
+
 ### Fixed
 
 - `<tofu-tree>` showing one folder at a time: two or more folders deep, Back and the names in the path did
