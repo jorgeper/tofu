@@ -20,7 +20,7 @@ has these pages:
 
 - **Components**: every component in every state, with its markup to copy.
 - **Notes**: a small working app built only from tofu (add, search, pin, copy, delete with Undo, Load more).
-- **Files**: a file list: choose several, upload with progress, numbered pages, a file's details to copy.
+- **Files**: a file list: choose several, move them to a folder picked from a tree, upload with progress, numbered pages, a file's details to copy.
 - **Settings**: a whole settings page, with a theme switch that actually works.
 - **Desk**: a sample app whose pages pop out of a drawer into a grid beside its main page, to resize and
   arrange by dragging. Narrow the window to see the phone's layout.
@@ -41,6 +41,7 @@ Edit anything in `src/` and the page reloads. Use `PORT=4000 bun run demo` to pi
 | `src/base.css` | The page itself: reset, body text, links, code, focus rings. |
 | `src/components.css` | Components, each a `t-` class: buttons, segmented control, fields, switch, chips, dots, avatars, cards, settings groups and rows, banners, empty state, toast, dialog, menu. |
 | `src/lists.css` | Lists of rows (with tiles, avatars or checkboxes), a list being edited (a round circle to choose each row), the selection bar, a pager, Load more. |
+| `src/tree.css` | A tree: rows that hold rows, set in by how deep they are, and the path on top where one folder shows at a time. |
 | `src/progress.css` | Progress bars (known and unknown length), rings, steps, and skeleton placeholders while loading. |
 | `src/details.css` | Icons, label/value details, values to copy (and secrets to reveal), code with a Copy button, and whole-page error messages. |
 | `src/fonts.css` | [Nunito](https://fonts.google.com/specimen/Nunito) for words, [Manrope](https://fonts.google.com/specimen/Manrope) Medium for big titles and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) for code, shipped in `src/fonts/` so no page asks another site for them. |
@@ -49,6 +50,7 @@ Edit anything in `src/` and the page reloads. Use `PORT=4000 bun run demo` to pi
 | `<tofu-shell>` | The bar on top of every app: the app's name (and a switcher to your other apps), its pages, its actions, and who's signed in. |
 | `<tofu-icon name="…">` | 76 icons from [Lucide](https://lucide.dev), the size and colour of the text around them. `icon()` gives one from script. |
 | `<tofu-dictate for="…">` | A mic button beside a text box: what you say is typed in at the cursor, pressed to start and stop or held while speaking. The app hands it a `source` (a speech service's client, matching `DictationSource`); tofu has no speech code of its own. `effect` picks how it shows you are speaking: a live dot, or a halo, blob, liquid fill or spinning ring that follow how loud you are. The box is read-only while it records, problems show as a toast, and it is hidden with no source or on a page that is not https. |
+| `<tofu-tree>` | Rows that hold rows: a file explorer, a folder picker, an outline. A folder opens in place and asks the app for what is in it (`tree.load = (path, from) => rows`), so tofu has no file code of its own; a long folder comes in parts with Load more, and one that cannot be read offers Try again. `choose="one"` or `"many"` makes rows choosable (`tree.chosen`, the `tree-choose` event); without it a press on a file fires `tree-open`. Where it is narrow it shows one folder at a time with the way back on top (`view` picks one). Arrow keys, Home, End and typing move in it. `reveal(path)` opens the way to a row, `refresh(path)` reads a folder again, and `folder` is the folder in front. |
 | `toast()`, `ask()`, `askText()` | A message that goes away on its own (optionally with Undo), a confirm dialog, and one that asks for a line of words. Dialogs are bottom sheets on phones, and stand on the keyboard. |
 | `Sheet` | A page of its own over the app, in a `<dialog>`: it rises from the bottom on a phone and is a window in the middle on a wide screen. Its pages open into each other (`push()`), Back named for the page before; Close, Escape and a press outside close it after it has moved away. |
 | `Drawer`, `Desk`, `Frame` | Pages that pop out beside an app's main page on a wide screen. The drawer shows pages over the app, with Pop out; the desk is a grid of them beside the main page, resized by its gaps and arranged by dragging a page's dots (it shows where the page would land), kept in the browser. On a phone, the main page alone and the drawer from the bottom, standing on the keyboard. A page with `fill: true` fills the room under its head and scrolls only what it chooses, as a chat does. The Desk sample shows them. |

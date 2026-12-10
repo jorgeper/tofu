@@ -1,0 +1,152 @@
+/* A tree: rows that hold rows (<tofu-tree>, tree.ts). Its rows are a list's rows, set in by how deep they are. */
+
+.t-tree {
+  display: block;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--t-surface);
+}
+
+/* Put .plain on it for rows straight on the page, or in a dialog. */
+.t-tree.plain {
+  border-radius: 0;
+  background: none;
+}
+
+/* One row. Each step deeper sets it in by 20px. */
+.t-tree-row {
+  gap: var(--t-2);
+  min-height: 44px;
+  padding: 0 var(--t-3) 0 calc(var(--t-1) + var(--depth, 0) * 20px);
+  cursor: pointer;
+  user-select: none;
+}
+
+.t-tree[data-column] .t-tree-row {
+  padding-left: var(--t-4);
+}
+
+.t-tree-row:hover {
+  background: var(--t-hover);
+}
+
+.t-tree-row[aria-selected="true"]:hover {
+  background: var(--t-accent-soft);
+}
+
+/* The ring of the row the keys go to stays inside the tree's rounded box. */
+.t-tree-row:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--t-r-sm);
+}
+
+.t-tree-row[aria-disabled="true"] > :is(.t-tree-icon, .t-item-main, .t-item-end) {
+  opacity: 0.55;
+}
+
+/* The chevron a folder opens with: 34px to press, and turned down while it is open. A row with nothing
+   inside has an empty one, so names line up. */
+.t-tree-twist {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--t-r-pill);
+  background: none;
+  color: var(--t-muted);
+  cursor: pointer;
+}
+
+button.t-tree-twist:hover {
+  background: var(--t-hover);
+  color: var(--t-text);
+}
+
+.t-tree-twist > svg {
+  transition: transform var(--t-dur-1) var(--t-ease);
+}
+
+.t-tree-row[aria-expanded="true"] > .t-tree-twist > svg {
+  transform: rotate(90deg);
+}
+
+/* At the end of a row, where one folder shows at a time: it goes in. */
+.t-item-end > .t-tree-twist {
+  margin-right: calc(var(--t-2) * -1);
+}
+
+.t-tree-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  color: var(--t-muted);
+}
+
+.t-tree-icon.folder {
+  color: var(--t-link);
+}
+
+/* The round circle of a tree where several are chosen shows always. */
+.t-tree .t-item-pick {
+  display: grid;
+}
+
+.t-tree-row .t-spinner {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+}
+
+/* Under a folder's rows: it is being read, could not be, is empty, or has more. In line with its rows' names. */
+.t-tree-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--t-2);
+  min-height: 40px;
+  padding: var(--t-1) var(--t-4) var(--t-1) calc(var(--t-1) + var(--depth, 0) * 20px + 34px + var(--t-2));
+  color: var(--t-muted);
+  font-size: var(--t-text-md);
+}
+
+.t-tree[data-column] .t-tree-note {
+  padding-left: var(--t-4);
+}
+
+.t-tree-note .t-btn {
+  min-height: 34px;
+}
+
+/* One folder at a time: the way back, then where this folder is. A long path scrolls sideways. */
+.t-tree-path {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--t-1) var(--t-2);
+  border-bottom: 0.5px solid var(--t-hair);
+  overflow-x: auto;
+  color: var(--t-muted);
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.t-tree-path > * {
+  flex: none;
+}
+
+.t-tree-path .t-btn.small {
+  min-height: 34px;
+  font-size: var(--t-text-md);
+}
+
+.t-tree-here {
+  padding: 0 9px;
+  color: var(--t-text);
+  font-size: var(--t-text-md);
+  font-weight: 600;
+}

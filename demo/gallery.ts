@@ -1,6 +1,7 @@
 /* The components page: its colour swatches, and what its example buttons do. */
 
-import { ask, askText, copy, type DictationSource, drawPager, icons, Settings, settingsGroup, Sheet, type TofuDictate, toast } from "../src/index.ts";
+import { ask, askText, copy, type DictationSource, drawPager, icons, Settings, settingsGroup, Sheet, type TofuDictate, type TofuTree, toast } from "../src/index.ts";
+import { addFolder, loadAll, loadFolders } from "./folders.ts";
 import { motionChoice, showMarkup } from "./common.ts";
 
 const colours = [
@@ -256,4 +257,50 @@ document.querySelector("#motion-dialog")!.addEventListener("click", async () => 
     foot: { name: "Sign out", danger: true, act: () => void settings.close().then(() => toast("Signed out (not really)")) },
   });
   document.querySelector("#demo-me")?.addEventListener("click", () => settings.open());
+}
+
+// Trees over made-up folders (folders.ts): an explorer, a folder picker, one to choose several in, and one that
+// shows a folder at a time.
+{
+  const tree = (id: string) => document.querySelector<TofuTree>(id)!;
+  const words = (path: string[]) => path.join(" / ");
+
+  const files = tree("#tree-files");
+  files.load = loadAll;
+  files.addEventListener("tree-open", (event) => {
+    const { path } = (event as CustomEvent<{ path: string[] }>).detail;
+    document.querySelector("#tree-opened")!.textContent = `Opened ${words(path)}`;
+  });
+
+  const pick = tree("#tree-pick");
+  pick.load = loadFolders;
+  const picked = document.querySelector("#tree-picked")!;
+  pick.addEventListener("tree-choose", () => {
+    picked.textContent = pick.chosen[0] ? `Chosen: ${words(pick.chosen[0])}` : "No folder chosen.";
+  });
+  document.querySelector("#tree-new")!.addEventListener("click", async () => {
+    // In the folder chosen, or with none chosen in the folder in front.
+    const into = pick.chosen[0] ?? pick.folder;
+    const name = (await askText({ title: "New folder", body: into.length ? `In ${words(into)}.` : "At the top.", label: "Name", ok: "Make it" }))?.trim();
+    if (!name) return;
+    if (!addFolder(into, name)) return void toast(`There is a ${name} there already`);
+    await pick.refresh(into);
+    await pick.reveal([...into, name]);
+    pick.chosen = [[...into, name]];
+    picked.textContent = `Chosen: ${words([...into, name])}`;
+  });
+
+  const many = tree("#tree-many");
+  // The same rows, with the text files marked as ones that cannot be chosen.
+  many.load = async (path, from) => {
+    const got = await loadAll(path, from);
+    const rows = Array.isArray(got) ? got : got.rows;
+    return { rows: rows.map((row) => ({ ...row, disabled: row.name.endsWith(".txt") })), more: !Array.isArray(got) && got.more };
+  };
+  many.addEventListener("tree-choose", () => {
+    const n = many.chosen.length;
+    document.querySelector("#tree-many-count")!.textContent = n ? `${n} chosen: ${many.chosen.map((p) => p.at(-1)).join(", ")}` : "None chosen.";
+  });
+
+  tree("#tree-column").load = loadAll;
 }

@@ -2,7 +2,8 @@
    progress, numbered pages, a skeleton while a page "loads", and one file's details in a dialog, where the same
    pencil edits that file. Kept in memory only. */
 
-import { ask, askText, drawPager, editList, toast, type IconName } from "../src/index.ts";
+import { ask, askText, drawPager, editList, toast, type IconName, type TofuTree } from "../src/index.ts";
+import { loadFolders } from "./folders.ts";
 import "./common.ts";
 
 type File = { id: number; name: string; bytes: number; at: number; kind: "image" | "doc" | "archive" | "code"; uploading?: number };
@@ -219,6 +220,35 @@ document.querySelector("#rename")!.addEventListener("click", async () => {
   if (name === null) return;
   f.name = name;
   draw();
+});
+
+// Move: the folder is picked from a tree in a dialog, which is narrow enough to show one folder at a time.
+const moveTo = document.querySelector<HTMLDialogElement>("#move-to")!;
+const moveTree = document.querySelector<TofuTree>("#move-tree")!;
+const moveOk = document.querySelector<HTMLButtonElement>("#move-ok")!;
+const moveWhere = document.querySelector<HTMLElement>("#move-where")!;
+moveTree.addEventListener("tree-choose", () => {
+  const to = moveTree.chosen[0];
+  moveOk.disabled = !to;
+  moveWhere.textContent = to ? to.join(" / ") : "Choose a folder.";
+});
+document.querySelector("#move")!.addEventListener("click", () => {
+  moveTree.load = loadFolders;
+  moveOk.disabled = true;
+  moveWhere.textContent = "Choose a folder.";
+  moveTo.showModal();
+});
+document.querySelector("#move-cancel")!.addEventListener("click", () => moveTo.close());
+moveOk.addEventListener("click", () => {
+  const to = moveTree.chosen[0];
+  if (!to) return;
+  const n = chosen.size;
+  files = files.filter((f) => !chosen.has(f.id));
+  chosen.clear();
+  moveTo.close();
+  editing.stop();
+  draw();
+  toast(`Moved ${n} ${n === 1 ? "file" : "files"} to ${to.join(" / ")}`);
 });
 
 document.querySelector("#download")!.addEventListener("click", () => {

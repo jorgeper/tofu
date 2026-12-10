@@ -1,4 +1,4 @@
-/** Tofu's script. Importing it defines <tofu-shell>, <tofu-icon> and <tofu-dictate>, wires up menus and copy buttons, and
+/** Tofu's script. Importing it defines <tofu-shell>, <tofu-icon>, <tofu-dictate> and <tofu-tree>, wires up menus and copy buttons, and
  *  applies the theme and motion the person chose, and makes segmented controls glide. The look itself is in
  *  tofu.css, which the page links on its own. */
 
@@ -11,6 +11,7 @@ import { applyMotion } from "./motion.ts";
 import { glideSegs } from "./seg.ts";
 import { TofuShell } from "./shell.ts";
 import { watchTheme } from "./theme.ts";
+import { TofuTree } from "./tree.ts";
 
 export { ask, askText, type AskOptions, type AskTextOptions } from "./ask.ts";
 export { copy } from "./copy.ts";
@@ -28,6 +29,7 @@ export * as grid from "./grid.ts";
 export { pageRow, Settings, settingsGroup, type SettingsGroup, type SettingsOptions, type SettingsPage } from "./settings.ts";
 export { applyTheme, getTheme, setTheme, type Theme } from "./theme.ts";
 export { toast, type ToastOptions } from "./toast.ts";
+export { TofuTree, type TreeChoose, type TreeLoad, type TreeRow, type TreeRows } from "./tree.ts";
 
 watchTheme();
 applyMotion();
@@ -38,3 +40,4 @@ copyButtons();
 if (!customElements.get("tofu-icon")) customElements.define("tofu-icon", TofuIcon);
 if (!customElements.get("tofu-shell")) customElements.define("tofu-shell", TofuShell);
 if (!customElements.get("tofu-dictate")) customElements.define("tofu-dictate", TofuDictate);
+if (!customElements.get("tofu-tree")) customElements.define("tofu-tree", TofuTree);

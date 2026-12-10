@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Added
+
+- `<tofu-tree>`: rows that hold rows, for a file explorer, a folder picker or anything nested. A folder opens in
+  place and asks the app for what is in it: `tree.load = (path, from) => rows`, where a row is `{ id, name,
+  folder?, icon?, end?, disabled? }` and a long folder answers `{ rows, more: true }` for a Load more row. A
+  folder being read shows a spinner, one that could not be read offers Try again, and an empty one says so.
+  `choose="one"` makes it a picker (a press chooses, the chevron or a double press opens) and `choose="many"`
+  gives each row the round circle; `tree.chosen` holds the paths and `tree-choose` says when they change. With
+  no `choose`, a press on a row that is not a folder fires `tree-open`. Where it is narrower than 420px it shows
+  one folder at a time, with the way back and the path on top; `view="tree"` or `view="column"` picks one
+  whatever the width. Up, down, left, right, Home, End, Enter and typing a name work in both. `reveal(path)`
+  opens every folder on the way to a row, `refresh(path)` reads a folder again and keeps what is open in it,
+  and `folder` is the folder in front, where a new one would go. Its look is `src/tree.css`, part of `tofu.css`.
+
 ## 0.13.0 (2026-12-09)
 
 ### Added

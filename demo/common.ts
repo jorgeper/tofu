@@ -64,10 +64,11 @@ export function showMarkup() {
 /** An example's markup without what tofu's own elements drew into themselves, since an app writes them empty. */
 function asWritten(live: Element): string {
   const copy = live.cloneNode(true) as Element;
-  for (const own of copy.querySelectorAll("tofu-icon, tofu-dictate")) {
+  for (const own of copy.querySelectorAll("tofu-icon, tofu-dictate, tofu-tree")) {
     own.replaceChildren();
-    own.classList.remove("t-dictate");
+    own.classList.remove("t-dictate", "t-tree");
     if (!own.classList.length) own.removeAttribute("class");
+    if (own.localName === "tofu-tree") for (const drawn of ["role", "aria-label", "aria-multiselectable", "data-column"]) own.removeAttribute(drawn);
   }
   return copy.innerHTML;
 }
