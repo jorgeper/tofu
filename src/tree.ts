@@ -23,7 +23,7 @@
  *  and letters to go to the next row that starts with them. */
 
 import { icon } from "./icon.ts";
-import { chooseRow, findNode, pathKey, setRows, shownNodes, treeMove, treeTop, typeAhead, type TreeChoose, type TreeNode, type TreeRow } from "./tree-model.ts";
+import { chooseRow, findNode, pathKey, setRows, shownNodes, treeChain, treeMove, treeTop, typeAhead, type TreeChoose, type TreeNode, type TreeRow } from "./tree-model.ts";
 
 export type { TreeChoose, TreeRow };
 
@@ -369,7 +369,9 @@ export class TofuTree extends HTMLElement {
     if (this.#focus === null || !shown.some((n) => pathKey(n.path) === this.#focus)) {
       this.#focus = shown[0] ? pathKey(shown[0].path) : null;
     }
-    this.#nodes = new Map([[pathKey(this.#top.path), this.#top]]);
+    // What a press can name: the rows drawn below, and with one folder at a time every folder on the way to
+    // the one in front, which the path above it names.
+    this.#nodes = new Map((column ? treeChain(this.#at) : [this.#top]).map((node) => [pathKey(node.path), node]));
     this.#rows = new Map();
     const out: HTMLElement[] = [];
     if (column) out.push(this.#pathBar());
@@ -488,8 +490,7 @@ export class TofuTree extends HTMLElement {
     const bar = document.createElement("nav");
     bar.className = "t-tree-path";
     bar.setAttribute("aria-label", "Folder");
-    const chain: TreeNode[] = [];
-    for (let node: TreeNode | null = this.#at; node; node = node.parent) chain.unshift(node);
+    const chain = treeChain(this.#at);
     const name = (node: TreeNode) => (node === this.#top ? (this.getAttribute("label") ?? "All") : node.row.name);
     const back = document.createElement("button");
     back.type = "button";

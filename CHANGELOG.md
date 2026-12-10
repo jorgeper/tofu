@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- `<tofu-tree>` showing one folder at a time: two or more folders deep, Back and the names in the path did
+  nothing unless they led to the top. They now go to the folder they name.
+
 ## 0.14.0 (2026-12-10)
 
 ### Added

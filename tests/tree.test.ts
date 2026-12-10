@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { chooseRow, findNode, pathKey, setRows, shownNodes, treeMove, treeTop, typeAhead, type TreeNode } from "../src/tree-model.ts";
+import { chooseRow, findNode, pathKey, setRows, shownNodes, treeChain, treeMove, treeTop, typeAhead, type TreeNode } from "../src/tree-model.ts";
 
 // The tree (issue #6): which rows show, where a key goes, what typing finds, and what a press chooses.
 
@@ -103,4 +103,11 @@ test("a folder read again keeps the folders open in it, and more rows are added 
   setRows(photos, [file("c"), file("b")], false, true);
   expect(photos.children.map((n) => n.row.id)).toEqual(["a", "b", "c"]);
   expect(photos.more).toBe(false);
+});
+
+test("the way to a folder is every folder from the top down to it, so a path above it can name each", () => {
+  const { top } = sample();
+  const deep = findNode(top, ["Photos", "2026"])!;
+  expect(treeChain(deep).map((n) => pathKey(n.path))).toEqual(["[]", '["Photos"]', '["Photos","2026"]']);
+  expect(treeChain(top)).toEqual([top]);
 });

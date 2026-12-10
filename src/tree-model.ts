@@ -80,6 +80,13 @@ export function findNode(top: TreeNode, path: readonly string[]): TreeNode | nul
   return node;
 }
 
+/** The folders from the top down to `node`, itself last: what a path shown above it names. */
+export function treeChain(node: TreeNode): TreeNode[] {
+  const chain: TreeNode[] = [];
+  for (let at: TreeNode | null = node; at; at = at.parent) chain.unshift(at);
+  return chain;
+}
+
 /** The rows that show under `from`, in order from top to bottom: each row, and under an open one its rows. */
 export function shownNodes(from: TreeNode): TreeNode[] {
   const out: TreeNode[] = [];
