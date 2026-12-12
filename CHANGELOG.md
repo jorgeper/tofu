@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.21.0 (2026-12-12)
+
 ### Added
 
 - The desk's pages line up when resized: a gap dragged to within 8px of the line of another gap that runs
