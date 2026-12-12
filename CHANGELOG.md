@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+
+- The desk's pages line up when resized: a gap dragged to within 8px of the line of another gap that runs
+  the same way takes that line, exactly, and the gaps now in line light up. Dragging on leaves the line, and
+  with Alt held the gap goes just where the pointer is. Nothing to change in an app.
+
 ## 0.20.0 (2026-12-12)
 
 ### Added

@@ -288,6 +288,27 @@ export function resize(px: [number, number], w: [number, number], delta: number,
   if (total <= 2 * min) return w;
   const a = Math.min(total - min, Math.max(min, px[0] + delta));
   const sum = w[0] + w[1];
-  const round = (n: number) => Math.round(n * 1000) / 1000;
+  // Kept fine enough that a gap brought into line with another (snap) is in line to the eye, on any screen.
+  const round = (n: number) => Math.round(n * 100000) / 100000;
   return [round((sum * a) / total), round((sum * (total - a)) / total)];
+}
+
+/** How near (px) a dragged gap comes to another gap's line before it takes that line. */
+export const SNAP = 8;
+
+/** How far a dragged gap moves when the pointer has moved `delta` px: onto the nearest of `lines` (where the
+ *  other gaps that run the same way are) when it would be within `reach` px of it, so neighbours' edges end
+ *  up in line; else `delta` as it is. Dragging on past the reach leaves the line. at: where the gap was when
+ *  the drag began, measured as the lines are. */
+export function snap(delta: number, at: number, lines: number[], reach = SNAP): number {
+  let best = delta;
+  let off = reach;
+  for (const line of lines) {
+    const d = Math.abs(at + delta - line);
+    if (d <= off) {
+      off = d;
+      best = line - at;
+    }
+  }
+  return best;
 }

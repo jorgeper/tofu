@@ -39,7 +39,7 @@
 import { icon } from "./icon.ts";
 import type { IconName } from "./icons.ts";
 import { classOf, classTail, firstClass, stackClass } from "./page-class.ts";
-import { add, geometry, hit, inside, isSplit, landing, leaves, nodeKey, normalize, place, remove, resize, share, zones, type Box, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
+import { add, geometry, hit, inside, isSplit, landing, leaves, nodeKey, normalize, place, remove, resize, share, snap, zones, type Box, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
 
 export type PageRef = { kind: string; about?: string };
 
@@ -817,17 +817,46 @@ export class Desk extends EventTarget {
       const w0: [number, number] = [this.#w[a.dataset.key!] ?? 1, this.#w[b.dataset.key!] ?? 1];
       const start = row ? event.clientX : event.clientY;
       const min = Math.min(row ? (this.#o.min ?? 320) : 140, (px[0] + px[1]) / 2 - 1);
+      // The other gaps that run the same way and stay where they are while this one moves (those inside the
+      // two neighbours move with it): the lines this one snaps to, so pages' edges end up in line.
+      const where = (g: Element) => (row ? g.getBoundingClientRect().left : g.getBoundingClientRect().top);
+      const at = where(gap);
+      const others = [...this.element.querySelectorAll<HTMLElement>(".t-desk-gap")]
+        .filter((g) => g !== gap && g.getAttribute("aria-orientation") === gap.getAttribute("aria-orientation") && !a.contains(g) && !b.contains(g))
+        .map((g) => ({ gap: g, at: where(g) }));
+      const lines = others.map((o) => o.at);
       gap.setPointerCapture(event.pointerId);
       gap.classList.add("on");
       const move = (e: PointerEvent) => {
-        const [x, y] = resize(px, w0, (row ? e.clientX : e.clientY) - start, min);
-        this.#w[a.dataset.key!] = x;
-        this.#w[b.dataset.key!] = y;
-        a.style.flexGrow = String(x);
-        b.style.flexGrow = String(y);
+        const raw = (row ? e.clientX : e.clientY) - start;
+        // Alt held: the gap goes exactly where the pointer is.
+        const delta = e.altKey ? raw : snap(raw, at, lines);
+        const put = (by: number) => {
+          const [x, y] = resize(px, w0, by, min);
+          this.#w[a.dataset.key!] = x;
+          this.#w[b.dataset.key!] = y;
+          a.style.flexGrow = String(x);
+          b.style.flexGrow = String(y);
+        };
+        put(delta);
+        // Whether it got there, or the least size of a neighbour kept it short.
+        const reached = px[0] + delta >= min && px[1] - delta >= min;
+        // On a line, it is put exactly on it: a neighbour's share is not all of its size (its border is not
+        // shared out), so the gap can be a little off where the sums say, and in line means to the pixel.
+        if (delta !== raw && reached) {
+          let by = delta;
+          for (let i = 0; i < 3; i++) {
+            const off = at + delta - where(gap);
+            if (Math.abs(off) < 0.05) break;
+            put((by += off));
+          }
+        }
+        // The gaps it is now in line with light up as it does.
+        for (const o of others) o.gap.classList.toggle("on", reached && Math.abs(at + delta - o.at) < 0.5);
       };
       const up = () => {
         gap.classList.remove("on");
+        for (const o of others) o.gap.classList.remove("on");
         gap.removeEventListener("pointermove", move);
         gap.removeEventListener("pointerup", up);
         gap.removeEventListener("pointercancel", up);

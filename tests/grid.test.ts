@@ -1,7 +1,7 @@
 // The grid's model, with the cases of Black Sun's own tests (mods/side-by-side/tests/model.test.js), where it
 // was first written for terminals.
 import { expect, test } from "bun:test";
-import { add, gapAt, geometry, has, hit, landing, leaves, normalize, place, prune, remove, resize, share, simplify, STRIP, zones, type Grid, type GridNode, type Target } from "../src/grid.ts";
+import { add, gapAt, geometry, has, hit, landing, leaves, normalize, place, prune, remove, resize, share, simplify, snap, STRIP, zones, type Grid, type GridNode, type Target } from "../src/grid.ts";
 
 // A tree written short: R(...) a row, C(...) a column; ids n1, n2, ... outermost first, in reading order.
 type Short = string | { dir: "row" | "col"; items: Short[] };
@@ -204,7 +204,7 @@ test("gapAt and resize: the gap under the pointer, and two neighbours' weights a
   expect(gapAt(g, { x: 315, y: 200 })!.px).toEqual([85, 85]);
   expect(gapAt(g, { x: 100, y: 74 })).toBe(null);
   expect(resize([190, 190], [1, 1], 95)).toEqual([1.5, 0.5]);
-  expect(resize([190, 190], [1, 1], -500)).toEqual([0.316, 1.684]);
+  expect(resize([190, 190], [1, 1], -500)).toEqual([0.31579, 1.68421]);
   expect(resize([50, 50], [1, 1], 30)).toEqual([1, 1]);
 });
 
@@ -220,4 +220,23 @@ test("a page left alone fills the grid, whatever share it kept from when it had 
   expect(share(two, {}, "a")).toBe(1);
   // The outermost split is the root, and fills the grid too.
   expect(share(two, { n1: 0.5 }, "n1")).toBe(1);
+});
+
+test("snap: a dragged gap takes the line of another gap it comes near, and leaves it when dragged on", () => {
+  // The gap began at 300; other gaps that run the same way are at 420 and 150.
+  const lines = [420, 150];
+  expect(snap(50, 300, lines)).toBe(50);
+  expect(snap(113, 300, lines)).toBe(120);
+  expect(snap(120, 300, lines)).toBe(120);
+  expect(snap(128, 300, lines)).toBe(120);
+  expect(snap(129, 300, lines)).toBe(129);
+  expect(snap(-145, 300, lines)).toBe(-150);
+  // Between two lines within reach, the nearer one.
+  expect(snap(5, 0, [0, 10])).toBe(10);
+  expect(snap(4, 0, [0, 10])).toBe(0);
+  // No other gap: the pointer alone decides.
+  expect(snap(37, 300, [])).toBe(37);
+  // A gap brought into line is in line to well under a pixel, whatever the room.
+  const [x] = resize([811, 1203], [1, 1], snap(-97, 811, [707.3]));
+  expect(Math.abs((x / 2) * 2014 - 707.3)).toBeLessThan(0.05);
 });
