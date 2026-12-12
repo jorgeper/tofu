@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.18.0 (2026-12-12)
+
 ### Added
 
 - Every page's head ends with the same three buttons. In the drawer, on a wide screen: Maximize, Pop out,
