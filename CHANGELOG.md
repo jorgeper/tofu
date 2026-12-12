@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.16.0 (2026-12-12)
+
 ### Added
 
 - `.t-list.pictures`: a list whose rows start with a picture to look at (56px) in place of a mark (30px). The
