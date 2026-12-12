@@ -17,7 +17,8 @@
     "./fonts/*": "./src/fonts/*"
   },
   "files": [
-    "src"
+    "src",
+    "skills"
   ],
   "scripts": {
     "demo": "bun scripts/demo.ts",

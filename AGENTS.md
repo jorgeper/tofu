@@ -26,6 +26,9 @@ app's tag is bumped.
 - **The demo shows everything.** A new component, variant or state goes on `demo/index.html` in the same
   change, and a new pattern (a page layout, say) on a sample page. Check it with `bun run demo` in light,
   dark, and at phone width (390px).
+- **The skill names every part.** `skills/building-with-tofu/SKILL.md` ships with the package and tells an
+  app's agents which part to use for each need. A new part, variant or state gets its row there in the same
+  change, as it gets its place in the demo.
 - **Phones first.** Nothing typed into is under 16px, buttons a thumb presses are at least 34px tall, and
   bars and pages respect `env(safe-area-inset-*)`.
 - Comments say what a thing is for, in plain sentences, as the rest of the code does.

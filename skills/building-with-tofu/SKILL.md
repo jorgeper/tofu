@@ -1,0 +1,60 @@
+---
+name: building-with-tofu
+description: The parts a view is assembled from in an app that uses tofu, and what to do when none fits. Use before building or restyling any screen, list, toolbar, button, menu or settings page in such an app, or when a view looks unlike its neighbours.
+---
+
+# Building a view with tofu
+
+A view is assembled from tofu's parts, top to bottom. Each part exists once; the same need gets the same
+part in every view, so the app looks like one thing. `demo/index.html` in the tofu package shows every part
+with its markup, in light and dark: copy from it.
+
+## What a page is built from
+
+In order, each optional:
+
+1. **The head**: the frame's own (`Frame`, `Drawer`, `Sheet`): a title and Back.
+2. **One toolbar**: `.t-toolbar`.
+3. **One find row**: `.t-find`.
+4. **Groups**: a title, a card, a sentence. As many as the page needs.
+5. **One row of actions**: `.t-cluster` of `.t-btn`.
+
+## The part for each need
+
+| The view needs | The part |
+|---|---|
+| A few words about what is here (a count, a path) and the page's actions | `.t-toolbar`: `.t-toolbar-words` on the left, `.t-btn.icon` buttons on the right, three at most, the rest in a menu behind the last |
+| To find something in a long list | `.t-find`: a `.t-find-box` around an `<input>` with one icon button after it (sorting), or a `.t-seg` that filters |
+| What can be done to the thing shown | `.t-menu` (a `popover`) of `.t-menu-item`, an icon before each one's words, the dangerous one last, `.danger`, under a `.t-menu-sep`. Opened by `popovertarget`, or by `openMenu(menu, button)` from script |
+| A button | `.t-btn`: `.primary` for the page's one main action, plain for the others, `.small` inside a card or a bar, `.icon` in a toolbar, `.risk` for what stops or removes (the dialog that confirms has the `.danger` one) |
+| To ask before something dangerous, or for a line of words | `ask()`, `askText()` |
+| A list of things | `.t-list` of `.t-item`: `.t-item-lead` (a dot, a tile, an avatar), `.t-item-main` with `.t-item-title` and one `.t-item-sub` (chips at its end), `.t-item-end` (a value, a count), and a chevron when the row opens something. `.past` for what is finished, `.wrap` for a sentence, `.more` for "Show 20 more" as the last row |
+| To choose several rows and act on them | `editList()`: the pencil, a circle on each row, the selection bar |
+| The state of something that runs | `.t-dot`: `.busy`, `.warn` (waits for you), `.done`, `.danger`; `.live` while it is happening |
+| How many wait for you | `.t-count` |
+| A label on a thing | `.t-chip`: grey for a label, a colour only for a state (`.ok`, `.warn`, `.danger`) |
+| A title over a card | `.t-group-title`, with `<small>4</small>` for a count and an icon before the words for a lock |
+| A sentence that explains a card | `.t-group-foot`, under the card, one a card |
+| Settings | `.t-group-body` of `.t-row`: a name, a few words, then a switch, a value or a chevron. `Settings`, `pageRow()`, `settingsGroup()` |
+| A choice of two to four | `.t-seg`; `.fill` in a setting's own row or in the find row |
+| On or off | `.t-switch` |
+| Labels and their values | `.t-details` |
+| Nothing to show, or still loading | `.t-empty`, `.t-skeleton` |
+| Something happened | `toast()`; `.t-banner` for what stays true |
+| A colour, a size, a corner, a font | a `--t-…` token from `tokens.css`, named directly |
+| An icon | `<tofu-icon name="…">` |
+
+## The rules
+
+- **Look before building.** Find the row of the table that names the need, and the part's markup in the demo.
+- **The same pattern everywhere.** What does the same thing looks and behaves the same in every view. A
+  list's rows carry no buttons: what is done to a thing is on its own page, and the row opens it.
+- **When no part fits, add the part.** To tofu when any app could use it: named for what it is, with its
+  changelog line and its place in the demo, in the same change as the view that needs it. As one shared part
+  of the app when it is that app's alone.
+- **When a part is nearly right, change the part** for every view that uses it. A copy bent for one view is
+  the one-off this skill exists to prevent.
+- **Say it in the commit**: which parts the view is built from, and what was added to tofu for it.
+
+Done when every element of the view is a part from the table or a part added by this change, and the view
+has been looked at beside its neighbours at a phone's width, wide, in light and in dark.

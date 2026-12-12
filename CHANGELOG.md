@@ -17,6 +17,8 @@
   to show can end in a row that shows it: `.t-item.more`.
 - `.t-item.past`, a grey title for a row whose thing is finished or old, and `.t-item.wrap`, for a row whose
   words are a sentence and are read whole.
+- A skill for agents that build with tofu comes with the package, `skills/building-with-tofu/SKILL.md`: the
+  part to use for each thing a view needs, and what to do when none fits.
 - `.t-seg.fill`: a segmented control as wide as what it is in, its choices sharing the width.
 - `openMenu(menu, button)` opens a `.t-menu` from the app's own script (after a hold on a button, say), placed
   as one opened by a `popovertarget` is.

@@ -65,6 +65,13 @@ Menus need no script of their own. A `.t-menu` with `popover`, opened by a butto
 positioned under that button, or over it when the button is at the bottom of the screen. A menu the app opens
 itself (after a hold on a button, say) is opened with `openMenu(menu, button)` and placed the same way.
 
+## Instructions for an agent building with it
+
+`skills/building-with-tofu/SKILL.md` comes with the package: the part to use for each thing a view needs, and
+what to do when none fits. An app points its agents at it from its own instructions, at
+`node_modules/tofu/skills/building-with-tofu/SKILL.md`, so the instructions are always those of the version
+the app uses. Change it in the same change as the part it names.
+
 ## Using it in an app
 
 Pin a tagged version so that changing tofu never changes an app until you choose to update it:
