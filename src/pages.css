@@ -243,7 +243,8 @@
 }
 
 .t-desk:not(.narrow, .alone) > .t-desk-grid {
-  padding: 0 var(--t-2) var(--t-2);
+  /* The same room on every edge, the top too: a desk may start at the top of the window, with no bar over it. */
+  padding: var(--t-2);
 }
 
 .t-desk:is(.narrow, .alone) .t-frame-head {
