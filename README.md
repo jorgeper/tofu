@@ -62,7 +62,8 @@ Edit anything in `src/` and the page reloads. Use `PORT=4000 bun run demo` to pi
 | `setMotion()` | Full, reduced (things fade, nothing slides), off, or what the system says, remembered in that browser. Segmented controls glide on their own. |
 
 Menus need no script of their own. A `.t-menu` with `popover`, opened by a button with `popovertarget`, is
-positioned under that button.
+positioned under that button, or over it when the button is at the bottom of the screen. A menu the app opens
+itself (after a hold on a button, say) is opened with `openMenu(menu, button)` and placed the same way.
 
 ## Using it in an app
 

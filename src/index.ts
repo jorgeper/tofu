@@ -20,6 +20,7 @@ export { type DictationSource, type DictationState, TofuDictate } from "./dictat
 export { icon, icons, type IconName, TofuIcon } from "./icon.ts";
 export { iconSvg } from "./icon-svg.ts";
 export { initials } from "./initials.ts";
+export { openMenu } from "./menu.ts";
 export { drawPager, pageList, type PagerOptions } from "./pager.ts";
 export { applyMotion, getMotion, type Motion, setMotion } from "./motion.ts";
 export { type App, TofuShell } from "./shell.ts";
