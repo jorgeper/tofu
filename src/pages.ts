@@ -22,8 +22,10 @@
  *  its head has Pop out: pressed, the page (with the pages under it, so Back still works) goes into the desk as
  *  a column at the right; dragged, it lands where it is dropped. A page in the desk with a page of no class
  *  opened inside it has Pop out too: that page goes into a column beside it, and the one it came from goes back a
- *  page. Each page in the desk has Maximize: it is shown alone over the whole window until Escape, the button
- *  again or a press beside it; nothing of the arrangement changes. The desk
+ *  page. Every page's head ends with the same three: Maximize, Pop out (in the drawer) or Pop back in (in the
+ *  desk: the page leaves the grid and opens in the drawer, with its pages), and Close. Maximized, a page is
+ *  shown alone over the whole window until Escape, the button again or a press beside it; nothing of the
+ *  arrangement changes. The main page has Maximize alone. The desk
  *  is a grid of pages: rows and columns nested as deep as wanted, gaps dragged to resize, pages moved by the
  *  dots in their heads in the arrange view (grid.ts), and closed. Its fixed page, the app's main one, is always
  *  there and has no Close; on a phone it is the only page shown, without a head. A page shown in two places
@@ -235,7 +237,9 @@ export class Drawer {
     this.dialog.setAttribute("aria-label", "Pages");
     this.dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
-      void this.close();
+      // Escape puts a maximized drawer back to its size first, as it does a maximized page of the grid.
+      if (this.maximized) this.maximize(false);
+      else void this.close();
     });
     // A press on the dimmed app around it: the dialog itself is under the pointer only outside its box.
     this.dialog.addEventListener("click", (event) => {
@@ -244,14 +248,34 @@ export class Drawer {
       const { clientX: x, clientY: y } = event;
       if (x < box.left || x > box.right || y < box.top || y > box.bottom) void this.close();
     });
-    options.desk?.addEventListener("change", () => this.#frame?.drawHead());
+    options.desk?.addEventListener("change", () => {
+      // No longer a wide screen: the drawer rises from the bottom, at its own size.
+      if (!options.desk?.isWide) this.dialog.classList.remove("max");
+      this.#frame?.drawHead();
+    });
     // A page opened in the grid whose class has no page there, and is not that of the page it was opened from.
     if (options.desk) options.desk.elsewhere = (ref) => this.open([ref]);
+    // Pop back in, on a page of the grid: its pages open here.
+    if (options.desk) options.desk.dock = (stack) => this.open(stack);
     document.body.append(this.dialog);
   }
 
   get isOpen(): boolean {
     return (this.dialog.open || this.#lifted) && !this.#closing;
+  }
+
+  /** Whether its page is shown over the whole window. */
+  get maximized(): boolean {
+    return this.dialog.classList.contains("max");
+  }
+
+  /** Shows its page over the whole window, or (`on` false) at the drawer's own size again. On a wide screen
+   *  only; closing it ends it. */
+  maximize(on = true) {
+    if (on && !(this.#o.desk?.isWide && this.isOpen)) return;
+    this.dialog.classList.toggle("max", on);
+    this.#frame?.drawHead();
+    this.#frame?.head.querySelector<HTMLElement>(".t-frame-max")?.focus({ preventScroll: true });
   }
 
   /** The frame showing its pages, while it is open. */
@@ -318,6 +342,7 @@ export class Drawer {
   }
 
   #done() {
+    this.dialog.classList.remove("max");
     this.#frame = null;
     this.dialog.replaceChildren();
     if (this.#opener instanceof HTMLElement && this.#opener.isConnected) this.#opener.focus({ preventScroll: true });
@@ -325,13 +350,14 @@ export class Drawer {
     this.#o.onClose?.();
   }
 
-  /** What its head has after the title: on a wide screen, Pop out, or "In the grid" for a page already
-   *  there; then Close. */
+  /** What its head has after the title: on a wide screen, Maximize, then Pop out, or "In the grid" for a page
+   *  already there; then Close. */
   #tools(frame: Frame): Node[] {
     const desk = this.#o.desk;
     const out: Node[] = [];
     const top = frame.top;
     if (desk?.isWide && top) {
+      out.push(maxButton(this.maximized, 18, () => this.maximize(!this.maximized)));
       out.push(
         popOut(desk, frame, {
           size: 18,
@@ -407,6 +433,9 @@ export class Desk extends EventTarget {
   /** Where a page goes that was opened in the grid, is of another class than the page it was opened from, and
    *  has no page of its class in the grid: the drawer sets it, to open the page itself. */
   elsewhere: ((ref: PageRef) => void) | null = null;
+  /** Where a page goes that pops back in from the grid, with the pages under it: the drawer sets it, to open
+   *  them itself; an app may set its own (to put its menu under them, say). Without one, no page has Pop back in. */
+  dock: ((stack: PageRef[]) => void) | null = null;
 
   constructor(options: DeskOptions) {
     super();
@@ -507,6 +536,15 @@ export class Desk extends EventTarget {
     this.#settle();
     this.flash(id);
     return id;
+  }
+
+  /** Pop back in: takes a page out of the grid and opens it where pages are opened from (the drawer), with the
+   *  pages under it, so Back still works there. */
+  popIn(id: string) {
+    const stack = this.#frames.get(id)?.stack;
+    if (id === MAIN || !stack || !this.dock) return;
+    this.close(id);
+    this.dock(stack);
   }
 
   /** Takes a page out of the grid. The main page stays. */
@@ -671,12 +709,14 @@ export class Desk extends EventTarget {
         }
         if (this.isWide && this.count > 1) {
           const on = this.#max === id;
-          const max = button("t-btn icon small quiet t-frame-max", on ? "Restore" : "Maximize");
-          max.title = on ? "Back to its place" : "Show it alone, over everything";
-          max.setAttribute("aria-pressed", String(on));
-          max.append(icon(on ? "collapse" : "expand", 16));
-          max.addEventListener("click", () => (on ? this.restore() : this.maximize(id)));
-          out.push(max);
+          out.push(maxButton(on, 16, () => (on ? this.restore() : this.maximize(id))));
+        }
+        if (id !== MAIN && this.isWide && this.dock) {
+          const back = button("t-btn icon small quiet t-frame-pop-in", "Pop back in");
+          back.title = "Back where it was opened from";
+          back.append(icon("pop-in", 16));
+          back.addEventListener("click", () => this.popIn(id));
+          out.push(back);
         }
         if (id !== MAIN) {
           const close = button("t-btn icon small quiet", "Close");
@@ -1073,6 +1113,16 @@ function topLayer(node: HTMLElement, on: boolean) {
     if (node.isConnected && node.matches(":popover-open")) node.hidePopover();
     node.removeAttribute("popover");
   }
+}
+
+/** Maximize in a page's head, or Restore while it is (`on`). */
+function maxButton(on: boolean, size: number, press: () => void): HTMLButtonElement {
+  const max = button("t-btn icon small quiet t-frame-max", on ? "Restore" : "Maximize");
+  max.title = on ? "Back to its place" : "Show it alone, over everything";
+  max.setAttribute("aria-pressed", String(on));
+  max.append(icon(on ? "collapse" : "expand", size));
+  max.addEventListener("click", press);
+  return max;
 }
 
 function box(r: Rect, cls: string): HTMLElement {

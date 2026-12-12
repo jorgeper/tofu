@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Added
+
+- Every page's head ends with the same three buttons. In the drawer, on a wide screen: Maximize, Pop out,
+  Close. In the grid: Maximize, Pop back in, Close. The main page has Maximize alone.
+- Pop back in, on a page of the grid: the page leaves the grid and opens in the drawer, with the pages under
+  it, so Back still works. `desk.popIn(id)` does it from script. `desk.dock` is where the page goes: the drawer
+  sets it, and an app may set its own (to put its menu under the pages, say).
+- Maximize in the drawer: its page is shown over the whole window until Escape or the button again; closing the
+  drawer ends it. `drawer.maximize()`, `drawer.maximize(false)` and `drawer.maximized` go with it.
+- An icon, `pop-in`, beside `pop-out`.
+
 ## 0.17.0 (2026-12-12)
 
 ### Added

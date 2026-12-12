@@ -199,6 +199,16 @@
   }
 }
 
+/* The drawer's page shown over the whole window (Maximize), as a maximized page of the desk is. */
+@media (min-width: 820px) {
+  .t-drawer.max {
+    inset: var(--t-4);
+    width: auto;
+    height: auto;
+    border-radius: var(--t-r-md);
+  }
+}
+
 @keyframes t-drawer-in {
   from {
     transform: translateX(calc(-24px * var(--t-move)));
