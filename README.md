@@ -57,7 +57,7 @@ Edit anything in `src/` and the page reloads. Use `PORT=4000 bun run demo` to pi
 | `Settings` | An app's settings on a sheet: you at the top, the app's pages in groups of rows (icon, name, a few words, a value), and a row at the foot such as Sign out. On a wide screen the pages are a column beside the one open. `pageRow()` and `settingsGroup()` make the same rows on a page of the app's own. |
 | `editList()` | Editing a list with one edit button (the `edit` pencil): pressed, each row shows a round circle and a tap chooses the row instead of opening it, and the selection bar shows how many are chosen and what can be done to them (a button marked `data-one` only with one chosen, `data-some` only with any). Pressed again, or Escape, it stops and clears the choice. An item's own page uses the same pencil to open a `.t-menu` of what can be done to it alone, the dangerous last. The Files sample shows both. |
 | `pick()` | A picker: many small things to choose one from (emoji, symbols), on a sheet, in titled groups, with a search box. The app says what there is for what is typed. |
-| `viewImage()` | A picture over the whole screen, under a toolbar with its name, Download and Close. |
+| `viewImage()` | A picture over the whole screen, under a toolbar with its name, Download, Share (when the app gives `share`) and Close. |
 | `drawPager()` | Fills a pager: Previous, page numbers with gaps, Next; "Page 3 of 10" on a phone. |
 | `data-copy`, `data-reveal` | Copy and show/hide buttons that need no script of your own. `copy()` works over plain http too. |
 | `setTheme()` | Light, dark or system, remembered in that browser. Tofu keeps the browser's own colour (a phone's status bar) matching the page. |

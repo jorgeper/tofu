@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+
+- The viewer can offer Share, after Download: give `viewImage()` a `share` function, called when the icon is
+  pressed. The picture stays open. Pass it only where the app can share (a phone's share sheet, mostly);
+  without it the viewer is as it was.
+
 ## 0.21.0 (2026-12-12)
 
 ### Added

@@ -199,7 +199,7 @@ document.querySelector("#demo-pick")!.addEventListener("click", async () => {
 // The viewer: a picture drawn here, so the demo asks no other site for one.
 document.querySelector("#demo-view")!.addEventListener("click", () => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(215 70% 62%)"/><stop offset="1" stop-color="hsl(160 50% 50%)"/></linearGradient></defs><rect width="400" height="260" fill="url(#g)"/><circle cx="300" cy="80" r="34" fill="hsl(48 95% 70%)"/><path d="M0 260L120 120l80 90 60-50 140 100z" fill="hsl(215 40% 30%)"/></svg>`;
-  viewImage({ src: `data:image/svg+xml,${encodeURIComponent(svg)}`, name: "hills.svg", about: "a drawing", download: true });
+  viewImage({ src: `data:image/svg+xml,${encodeURIComponent(svg)}`, name: "hills.svg", about: "a drawing", download: true, share: () => toast("Sharing hills.svg (not really)") });
 });
 
 document.querySelector("#ask")!.addEventListener("click", async () => {

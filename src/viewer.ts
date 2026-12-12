@@ -1,4 +1,4 @@
-/** A picture over the whole screen, with a toolbar on top: what it is called, Download, Close.
+/** A picture over the whole screen, with a toolbar on top: what it is called, Download, Share, Close.
  *
  *    viewImage({ src: "/files/42", name: "route.png", about: "84 KB", download: true });
  *
@@ -15,15 +15,19 @@ export type ViewOptions = {
   about?: string;
   /** Offers Download: true for the picture's own address, or another address to download from. */
   download?: boolean | string;
+  /** Offers Share, after Download: called when it is pressed, and the picture stays open. The app passes it
+   *  only where it can share (a phone's share sheet, mostly); tofu shares nothing itself. */
+  share?: () => void;
   /** Told after it has closed. */
   onClose?: () => void;
 };
 
-type Parts = { dialog: HTMLDialogElement; img: HTMLImageElement; words: HTMLElement; get: HTMLAnchorElement; close: HTMLButtonElement };
+type Parts = { dialog: HTMLDialogElement; img: HTMLImageElement; words: HTMLElement; get: HTMLAnchorElement; send: HTMLButtonElement; close: HTMLButtonElement };
 
 let parts: Parts | null = null;
 let opener: Element | null = null;
 let closed: (() => void) | undefined;
+let shared: (() => void) | undefined;
 
 function make(): Parts {
   const dialog = document.createElement("dialog");
@@ -37,19 +41,27 @@ function make(): Parts {
   get.setAttribute("aria-label", "Download");
   get.title = "Download";
   get.append(icon("download", 20));
+  const send = document.createElement("button");
+  send.type = "button";
+  send.className = "t-btn icon";
+  send.setAttribute("aria-label", "Share");
+  send.title = "Share";
+  send.append(icon("share", 20));
+  send.addEventListener("click", () => shared?.());
   const close = document.createElement("button");
   close.type = "button";
   close.className = "t-btn icon";
   close.setAttribute("aria-label", "Close");
   close.title = "Close";
   close.append(icon("close", 20));
-  bar.append(words, get, close);
+  bar.append(words, get, send, close);
   const img = document.createElement("img");
   img.className = "t-viewer-img";
   dialog.append(bar, img);
-  // A press anywhere closes it, the picture included; not one on Download, which only downloads.
+  // A press anywhere closes it, the picture included; not one on Download or Share, which only do that.
   dialog.addEventListener("click", (event) => {
-    if ((event.target as Element | null)?.closest?.("a")) return;
+    const on = event.target as Element | null;
+    if (on?.closest?.("a") || send.contains(on)) return;
     closeViewer();
   });
   dialog.addEventListener("cancel", (event) => {
@@ -57,7 +69,7 @@ function make(): Parts {
     closeViewer();
   });
   document.body.append(dialog);
-  return { dialog, img, words, get, close };
+  return { dialog, img, words, get, send, close };
 }
 
 /** Shows the picture at `src` over the whole screen. Already showing one, it shows this one instead. */
@@ -75,6 +87,8 @@ export function viewImage(options: ViewOptions) {
   } else {
     p.get.removeAttribute("href");
   }
+  p.send.hidden = !options.share;
+  shared = options.share;
   closed = options.onClose;
   if (!p.dialog.open) {
     opener = document.activeElement;
@@ -97,5 +111,6 @@ export function closeViewer() {
   opener = null;
   const told = closed;
   closed = undefined;
+  shared = undefined;
   told?.();
 }

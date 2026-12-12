@@ -27,7 +27,7 @@ In order, each optional:
 | To find something in a long list | `.t-find`: a `.t-find-box` around an `<input>` with one icon button after it (sorting), or a `.t-seg` that filters |
 | What can be done to the thing shown | `.t-menu` (a `popover`) of `.t-menu-item`, an icon before each one's words, the dangerous one last, `.danger`, under a `.t-menu-sep`. Opened by `popovertarget`, or by `openMenu(menu, button)` from script. A few quick choices go in a `.t-menu-strip` on top; a grey last line is `.t-menu-note` |
 | To choose one of many small things (an emoji, a symbol) | `pick()`: a sheet with a search box and titled groups |
-| A picture shown whole | `viewImage()`: over the whole screen, under a toolbar with its name, Download and Close |
+| A picture shown whole | `viewImage()`: over the whole screen, under a toolbar with its name, Download, Share and Close. Pass `share` only where the app can share (`navigator.canShare`), with nothing in its place elsewhere |
 | A page of its own over the app | `Sheet` |
 | Pages that open beside the app's main page on a wide screen | `Drawer` and `Desk`, each page named by a ref and drawn by the app's lookup; a row opens another with `frame.push(ref)` |
 | Pages of one sort that share one place (a list and each thing in it) | the same `class` in what the lookup gives for them: popped out, they are in the grid only, and whatever opens one shows it there. From the app's own code, `desk.show(ref)` first, and open the page yourself only when it says false. A list and its things can be two classes, with `desk.elsewhere = null`: a thing opens in the list's page, and Pop out in the head gives it a page of its own, where the next thing opens |
