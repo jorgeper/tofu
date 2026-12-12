@@ -291,6 +291,58 @@
   }
 }
 
+/* A page shown alone (Maximize): over the whole window, lifted off the rest, which is dimmed under it. It stays
+   where it is in the document, so the styles of a page in the desk still reach it; the hole keeps its room. */
+.t-desk .t-frame.max {
+  position: fixed;
+  inset: var(--t-4);
+  z-index: 60;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  box-shadow: var(--t-shadow-lg);
+  animation: t-max-in var(--t-dur-2) var(--t-ease);
+}
+
+.t-desk .t-frame.max .t-frame-head {
+  display: flex;
+}
+
+.t-desk-scrim {
+  display: none;
+}
+
+.t-desk-scrim:popover-open {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--t-scrim);
+}
+
+.t-desk-hole {
+  flex: 1 1 0;
+  min-width: 320px;
+  min-height: 160px;
+}
+
+@keyframes t-max-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
 /* Between two neighbours: dragged to resize. */
 .t-desk-gap {
   flex: none;

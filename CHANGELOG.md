@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Added
+
+- Classes of page: a page may say its `class` in what the app's lookup gives for it (a list of tasks and one
+  task are both `"tasks"`). A class has one place. Once popped out, its pages are in the grid and nowhere else:
+  a row for one of them, in the drawer or on another page, shows it in that page of the grid, which is pointed
+  to with a ring, and the drawer closes. A page of another class than the one it is opened from goes to its
+  class's page in the grid, or into the drawer when it has none. Only the pages of the class leave the drawer
+  on Pop out, not the menu under them. `desk.show(ref)` does the same from the app's own code (true when the
+  page was shown in the grid), and `desk.holder(class)` says which page of the grid holds a class.
+- Maximize, in the head of every page in the grid: the page is shown alone over the whole window, with the rest
+  dimmed under it, until Escape, the button again or a press beside it. The arrangement does not change, and
+  what is in the page (a frame, a video, where it was scrolled to) stays as it was. `desk.maximize(id)`,
+  `desk.restore()` and `desk.maximized` go with it.
+
+### Changed
+
+- A page with a class that is opened inside a page of the grid has no Pop out of its own: it stays with its
+  class. Pages with no class are as before.
+- An arrangement kept in the browser from before, with two pages of what is now one class, comes back with the
+  first of them.
+
 ## 0.16.0 (2026-12-12)
 
 ### Added

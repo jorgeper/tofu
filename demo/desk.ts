@@ -1,6 +1,10 @@
 /* The Desk sample app: a garden journal whose pages (plants, jobs, settings) open in a drawer, and on a wide
    screen pop out beside the journal into a grid that can be arranged. Kept in memory; the arrangement is kept
-   in the browser. Every page draws from the same data, so a change shows wherever the page is. */
+   in the browser. Every page draws from the same data, so a change shows wherever the page is.
+
+   Each page says its class: the plants, one plant and its notes are all "plants", so they share one place.
+   Popped out, Plants is in the grid alone: its row in the drawer points to it there, and another plant opens in
+   that same page. A plant's row for Jobs is of another class: it goes to Jobs in the grid, or to the drawer. */
 
 import { Desk, Drawer, type Frame, icon, type PageRef, type PageView } from "../src/index.ts";
 
@@ -79,7 +83,7 @@ function changed() {
 const pages = (ref: PageRef): PageView | null => {
   switch (ref.kind) {
     case "journal":
-      return { title: "Journal", icon: "file-text", fill: true, draw: () => journalPage };
+      return { title: "Journal", icon: "file-text", class: "journal", fill: true, draw: () => journalPage };
     case "home":
       return {
         title: "Garden",
@@ -91,17 +95,21 @@ const pages = (ref: PageRef): PageView | null => {
         ],
       };
     case "plants":
-      return { title: "Plants", icon: leaf, draw: (f) => group(...plants.map((p) => go(f, plantName(p), p.water ? "Water today" : "", { kind: "plant", about: p.id }))) };
+      return { title: "Plants", icon: leaf, class: "plants", draw: (f) => group(...plants.map((p) => go(f, plantName(p), p.water ? "Water today" : "", { kind: "plant", about: p.id }))) };
     case "plant": {
       const p = plants.find((x) => x.id === ref.about);
       if (!p) return null;
       return {
         title: plantName(p),
         icon: leaf,
+        class: "plants",
         draw: (f) => [
           group(toggle("Water today", p.water, () => ((p.water = !p.water), changed()))),
           make("div", "desk-gap"),
           group(go(f, "Notes", `${p.notes.length}`, { kind: "notes", about: p.id })),
+          make("div", "desk-gap"),
+          // A page of another class: it opens in Jobs' own place, not here.
+          group(go(f, "Jobs", `${jobs.filter((j) => !j.done).length} to do`, { kind: "jobs" })),
         ],
       };
     }
@@ -109,14 +117,15 @@ const pages = (ref: PageRef): PageView | null => {
       // A page that fills its frame: the notes scroll, the box to add one stays at the bottom.
       const p = plants.find((x) => x.id === ref.about);
       if (!p) return null;
-      return { title: `${plantName(p)} notes`, icon: "file-text", fill: true, draw: () => notesPage(p) };
+      return { title: `${plantName(p)} notes`, icon: "file-text", class: "plants", fill: true, draw: () => notesPage(p) };
     }
     case "jobs":
-      return { title: "Jobs", icon: "check", draw: () => group(...jobs.map((j) => toggle(j.what, j.done, () => ((j.done = !j.done), changed())))) };
+      return { title: "Jobs", icon: "check", class: "jobs", draw: () => group(...jobs.map((j) => toggle(j.what, j.done, () => ((j.done = !j.done), changed())))) };
     case "settings":
       return {
         title: "Settings",
         icon: "settings",
+        class: "settings",
         draw: () => {
           const reset = make("button", "t-row", "Reset the layout");
           reset.addEventListener("click", () => desk.reset());

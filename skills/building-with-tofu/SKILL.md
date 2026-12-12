@@ -29,6 +29,9 @@ In order, each optional:
 | To choose one of many small things (an emoji, a symbol) | `pick()`: a sheet with a search box and titled groups |
 | A picture shown whole | `viewImage()`: over the whole screen, under a toolbar with its name, Download and Close |
 | A page of its own over the app | `Sheet` |
+| Pages that open beside the app's main page on a wide screen | `Drawer` and `Desk`, each page named by a ref and drawn by the app's lookup; a row opens another with `frame.push(ref)` |
+| Pages of one sort that share one place (a list and each thing in it) | the same `class` in what the lookup gives for them: popped out, they are in the grid only, and whatever opens one shows it there. From the app's own code, `desk.show(ref)` first, and open the page yourself only when it says false |
+| To see one page of the grid alone | Maximize, which every page in the grid has in its head: nothing to add (`desk.maximize(id)`, `desk.restore()` from script) |
 | A button | `.t-btn`: `.primary` for the page's one main action, plain for the others, `.small` inside a card or a bar, `.icon` in a toolbar, `.risk` for what stops or removes (the dialog that confirms has the `.danger` one) |
 | To ask before something dangerous, or for a line of words | `ask()`, `askText()` |
 | A list of things | `.t-list` of `.t-item`: `.t-item-lead` (a dot, a tile, an avatar), `.t-item-main` with `.t-item-title` and one `.t-item-sub` (chips at its end), `.t-item-end` (a value, a count), and a chevron when the row opens something. `.t-list.pictures` when rows start with a picture to look at, not a mark. `.past` for what is finished, `.wrap` for a sentence, `.more` for "Show 20 more" as the last row |

@@ -11,10 +11,19 @@
  *  after a reload. Two refs with the same kind and about are the same page. A page opens another in the same
  *  place (frame.push()), and Back, named for the one before, returns to it as it was left.
  *
+ *  A page may say its class (PageView.class): the sort of thing it is, as a list of tasks and one task are both
+ *  Tasks. A class has one place. Popped out, its pages are in the grid and nowhere else: whatever opens one of
+ *  them (a row in the drawer, a row on another page, desk.show()) shows it in that page of the grid, which is
+ *  pointed to with a ring, and never a second time. A page of another class than the one it is opened from goes
+ *  to its own class's page in the grid, or into the drawer when it has none. Pages with no class are as before:
+ *  each opens where it is asked to, and the same page can be in the drawer and the grid.
+ *
  *  The drawer comes in from the left on a wide screen and rises from the bottom on a phone. On a wide screen
  *  its head has Pop out: pressed, the page (with the pages under it, so Back still works) goes into the desk as
- *  a column at the right; dragged, it lands where it is dropped. A page in the desk with a page opened inside it
- *  has Pop out too: that page goes into a column beside it, and the one it came from goes back a page. The desk
+ *  a column at the right; dragged, it lands where it is dropped. A page in the desk with a page of no class
+ *  opened inside it has Pop out too: that page goes into a column beside it, and the one it came from goes back a
+ *  page. Each page in the desk has Maximize: it is shown alone over the whole window until Escape, the button
+ *  again or a press beside it; nothing of the arrangement changes. The desk
  *  is a grid of pages: rows and columns nested as deep as wanted, gaps dragged to resize, pages moved by the
  *  dots in their heads in the arrange view (grid.ts), and closed. Its fixed page, the app's main one, is always
  *  there and has no Close; on a phone it is the only page shown, without a head. A page shown in two places
@@ -25,6 +34,7 @@
 
 import { icon } from "./icon.ts";
 import type { IconName } from "./icons.ts";
+import { classOf, classTail, stackClass } from "./page-class.ts";
 import { add, geometry, hit, inside, isSplit, landing, leaves, nodeKey, normalize, place, remove, resize, share, zones, type Box, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
 
 export type PageRef = { kind: string; about?: string };
@@ -46,6 +56,9 @@ export type PageView = {
   /** The page fills the room under the head, wherever it is shown, and scrolls only what it chooses: for a
    *  chat, say, whose list scrolls above a box that stays at the bottom. Without it the whole page scrolls. */
   fill?: boolean;
+  /** The sort of thing the page is (a list of tasks and one task: "tasks"). A class is shown in one place: see
+   *  the top of this file. Without one, the page is of no class. */
+  class?: string;
 };
 
 /** What a ref is, or null when it is no longer there (a task deleted, say). */
@@ -64,6 +77,8 @@ export type FrameOptions = {
   end?: Tools;
   /** Told after it moved to another page. */
   onMove?: (frame: Frame) => void;
+  /** Asked before push() opens a page here: true when it showed the page somewhere else, so it is not opened here. */
+  route?: (ref: PageRef, frame: Frame) => boolean;
 };
 
 /** A stack of pages shown in one box: a head with Back (named for the page before), the title and the
@@ -91,6 +106,11 @@ export class Frame {
     return this.#stack.map((e) => ({ ...e.ref }));
   }
 
+  /** The pages that leave with the one showing when it pops out: those of its class (see classTail()). */
+  get tail(): PageRef[] {
+    return classTail(this.#o.pages, this.stack);
+  }
+
   /** The page showing. */
   get top(): PageRef | undefined {
     return this.#stack.at(-1)?.ref;
@@ -102,8 +122,20 @@ export class Frame {
     return top ? this.#o.pages(top) : null;
   }
 
-  /** Opens `ref` on top of the page showing; Back returns to that one as it was. */
+  /** The class its pages belong to: that of the last one that has a class, or null. */
+  get class(): string | null {
+    return stackClass(this.#o.pages, this.stack);
+  }
+
+  /** Opens `ref` on top of the page showing; Back returns to that one as it was. A page whose class has its
+   *  place somewhere else is shown there instead. */
   push(ref: PageRef) {
+    if (this.#o.route?.(ref, this)) return;
+    this.show(ref);
+  }
+
+  /** Opens `ref` on top of the page showing, here, whatever its class. */
+  show(ref: PageRef) {
     this.#keepScroll();
     this.#stack.push({ ref: { ...ref }, scroll: 0 });
     this.#show("on");
@@ -213,6 +245,8 @@ export class Drawer {
       if (x < box.left || x > box.right || y < box.top || y > box.bottom) void this.close();
     });
     options.desk?.addEventListener("change", () => this.#frame?.drawHead());
+    // A page opened in the grid whose class has no page there, and is not that of the page it was opened from.
+    if (options.desk) options.desk.elsewhere = (ref) => this.open([ref]);
     document.body.append(this.dialog);
   }
 
@@ -225,8 +259,14 @@ export class Drawer {
     return this.#frame;
   }
 
-  /** Opens it on `stack` (the last is the page shown), or, already open, starts it again from there. */
+  /** Opens it on `stack` (the last is the page shown), or, already open, starts it again from there. A page
+   *  whose class is popped out is shown there instead, and the drawer is closed. */
   open(stack: PageRef[]) {
+    const top = stack.at(-1);
+    if (top && this.#o.desk?.show(top)) {
+      void this.close();
+      return;
+    }
     if (this.#closing) {
       this.#closing = false;
       delete this.dialog.dataset.closing;
@@ -235,7 +275,18 @@ export class Drawer {
       this.#frame.reset(stack);
       return;
     }
-    this.#frame = new Frame({ pages: this.#o.pages, stack, end: (f) => this.#tools(f), onMove: (f) => this.#o.onMove?.(f) });
+    this.#frame = new Frame({
+      pages: this.#o.pages,
+      stack,
+      end: (f) => this.#tools(f),
+      onMove: (f) => this.#o.onMove?.(f),
+      // A row for a page whose class is popped out: that page of the grid is pointed to, and the drawer closes.
+      route: (ref) => {
+        if (!this.#o.desk?.show(ref)) return false;
+        void this.close();
+        return true;
+      },
+    });
     this.dialog.replaceChildren(this.#frame.element);
     this.#opener = document.activeElement;
     this.dialog.showModal();
@@ -350,6 +401,12 @@ export class Desk extends EventTarget {
   #arr: Arranging | null = null;
   #press: { carry: Carry; hooks: Hooks; x: number; y: number; edit: boolean } | null = null;
   #arrangeButtons = new Set<HTMLButtonElement>();
+  #max: string | null = null;
+  #scrim: HTMLElement;
+  #hole: HTMLElement;
+  /** Where a page goes that was opened in the grid, is of another class than the page it was opened from, and
+   *  has no page of its class in the grid: the drawer sets it, to open the page itself. */
+  elsewhere: ((ref: PageRef) => void) | null = null;
 
   constructor(options: DeskOptions) {
     super();
@@ -357,7 +414,11 @@ export class Desk extends EventTarget {
     this.element = options.element;
     this.element.classList.add("t-desk");
     this.#view = el("div", "t-desk-grid");
-    this.element.replaceChildren(this.#view);
+    // Under a maximized page: the rest of the window, dimmed; and in the grid, the room the page left.
+    this.#scrim = el("div", "t-desk-scrim");
+    this.#scrim.addEventListener("click", () => this.restore());
+    this.#hole = el("div", "t-desk-hole");
+    this.element.replaceChildren(this.#view, this.#scrim);
     this.#wide = matchMedia(options.wide ?? "(min-width: 820px)");
     this.#grid = { root: MAIN };
     this.#frames.set(MAIN, this.#frame(MAIN, [options.fixed]));
@@ -370,9 +431,15 @@ export class Desk extends EventTarget {
     window.addEventListener("pointermove", (e) => this.#move(e));
     window.addEventListener("pointerup", (e) => this.#up(e));
     window.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape" || !this.#arr) return;
-      e.preventDefault();
-      this.#letGo();
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (this.#arr) {
+        e.preventDefault();
+        this.#letGo();
+      } else if (this.#max && !document.querySelector("dialog[open], .t-menu:popover-open")) {
+        // Escape closes what is open over the maximized page first.
+        e.preventDefault();
+        this.restore();
+      }
     });
     this.layout();
   }
@@ -402,8 +469,38 @@ export class Desk extends EventTarget {
     return null;
   }
 
-  /** Puts a page (with the pages under it) in the grid: where `target` says, or at the right edge. */
+  /** The id of the page in the grid that holds the pages of class `cls`, or null. */
+  holder(cls: string): string | null {
+    for (const id of leaves(this.#grid.root)) if (this.#frames.get(id)?.class === cls) return id;
+    return null;
+  }
+
+  /** Shows `ref` in the page of the grid that holds its class, and points to it: true when there is one (on a
+   *  wide screen), and the page is then to be opened nowhere else. A page it shows already, or started from, is
+   *  left as it is. */
+  show(ref: PageRef): boolean {
+    if (!this.isWide) return false;
+    const cls = classOf(this.#o.pages, ref);
+    const id = cls === null ? null : this.holder(cls);
+    const frame = id === null ? null : this.#frames.get(id);
+    if (!id || !frame) return false;
+    if (this.#max !== id) this.restore();
+    if (!sameRef(frame.top, ref) && !sameRef(frame.stack[0], ref)) frame.show(ref);
+    this.flash(id);
+    return true;
+  }
+
+  /** Puts a page (with the pages under it) in the grid: where `target` says, or at the right edge. A page whose
+   *  class is in the grid already is shown there instead. */
   add(stack: PageRef[], target?: Target): string {
+    const cls = stackClass(this.#o.pages, stack);
+    const held = cls === null ? null : this.holder(cls);
+    const top = stack.at(-1);
+    if (held && top) {
+      if (this.isWide) this.show(top);
+      return held;
+    }
+    this.restore();
     const id = `p${this.#next++}`;
     this.#frames.set(id, this.#frame(id, stack));
     this.#grid = target ? place(this.#grid, id, target) : add(this.#grid, id);
@@ -415,6 +512,7 @@ export class Desk extends EventTarget {
   /** Takes a page out of the grid. The main page stays. */
   close(id: string) {
     if (id === MAIN) return;
+    if (this.#max === id) this.restore();
     this.#grid = remove(this.#grid, id);
     this.#frames.delete(id);
     delete this.#w[id];
@@ -423,6 +521,7 @@ export class Desk extends EventTarget {
 
   /** Back to the main page alone. */
   reset() {
+    this.restore();
     for (const id of [...this.#frames.keys()]) if (id !== MAIN) this.#frames.delete(id);
     this.#grid = { root: MAIN };
     this.#w = {};
@@ -436,6 +535,55 @@ export class Desk extends EventTarget {
     node.classList.remove("t-flash");
     void node.offsetWidth;
     node.classList.add("t-flash");
+  }
+
+  /** The id of the page shown alone over the window, or null. */
+  get maximized(): string | null {
+    return this.#max;
+  }
+
+  /** Shows a page of the grid alone, over the whole window, until restore(). The grid stays as it is under it. */
+  maximize(id: string) {
+    if (!this.isWide || this.count < 2 || !this.#frames.has(id) || this.#arr) return;
+    this.restore();
+    this.#max = id;
+    this.#lift();
+    this.#heads();
+    this.#frames.get(id)!.head.querySelector<HTMLElement>(".t-frame-max")?.focus({ preventScroll: true });
+  }
+
+  /** Puts the maximized page back in its place in the grid. */
+  restore() {
+    const id = this.#max;
+    if (id === null) return;
+    this.#max = null;
+    const node = this.#frames.get(id)?.element;
+    if (node) {
+      // Shown again in its place, it would play its ring again.
+      node.classList.remove("max", "t-flash");
+      topLayer(node, false);
+    }
+    topLayer(this.#scrim, false);
+    this.#hole.remove();
+    this.#heads();
+    this.#frames.get(id)?.head.querySelector<HTMLElement>(".t-frame-max")?.focus({ preventScroll: true });
+  }
+
+  /** Draws the maximized page over everything, where it is in the document: so what is in it (a frame, a video,
+   *  the place a list is scrolled to) stays as it is. Its room in the grid is held by an empty box. */
+  #lift() {
+    const node = this.#max === null ? null : this.#frames.get(this.#max)?.element;
+    if (!node?.isConnected) return;
+    this.#hole.style.flexGrow = node.style.flexGrow;
+    node.before(this.#hole);
+    topLayer(this.#scrim, true);
+    node.classList.remove("t-flash");
+    node.classList.add("max");
+    topLayer(node, true);
+  }
+
+  #heads() {
+    for (const f of this.#frames.values()) f.drawHead();
   }
 
   /** Draws every page in the grid again, each where it was scrolled to. With `match`, only the pages it says
@@ -460,6 +608,7 @@ export class Desk extends EventTarget {
   /** Opens the arrange view: the pages as tiles, to drag about; Done closes it. */
   arrange() {
     if (!this.isWide) return;
+    this.restore();
     this.#arr = { mode: "edit", carry: null, info: null, hooks: {}, p: null, drop: null };
     this.element.classList.add("arranging");
     this.#drawArrange();
@@ -477,6 +626,7 @@ export class Desk extends EventTarget {
   layout() {
     const keep = this.#scrolls();
     const wide = this.isWide;
+    if (!wide || this.count < 2) this.restore();
     this.element.classList.toggle("narrow", !wide);
     this.element.classList.toggle("alone", this.count < 2);
     if (!wide) {
@@ -485,7 +635,9 @@ export class Desk extends EventTarget {
       main.style.flexGrow = "1";
       this.#view.replaceChildren(main);
     } else this.#view.replaceChildren(this.#node(this.#grid.root ?? MAIN));
-    for (const f of this.#frames.values()) f.drawHead();
+    // Laid out again under a maximized page (a page beside it changed): it is put over everything again.
+    if (this.#max !== null) this.#lift();
+    this.#heads();
     keep();
     for (const b of this.#arrangeButtons) b.hidden = !wide || this.count < 2;
   }
@@ -500,12 +652,13 @@ export class Desk extends EventTarget {
         grip.title = "Drag to move";
         grip.append(icon("grip", 16));
         grip.addEventListener("pointerdown", (e) => this.press(e, { id, title: f.view?.title ?? "", icon: f.view?.icon }));
-        return [grip];
+        return this.#max === id ? [] : [grip];
       },
       end: (f) => {
         const out: Node[] = [];
-        // A page opened inside this one pops out into a column of its own beside it, and this one goes back.
-        if (this.isWide && f.stack.length > 1) {
+        // A page of no class opened inside this one pops out into a column of its own beside it, and this one
+        // goes back. A page with a class stays with its class.
+        if (this.isWide && f.stack.length > 1 && this.#max !== id && classOf(this.#o.pages, f.top) === null) {
           out.push(
             popOut(this, f, {
               self: id,
@@ -516,6 +669,15 @@ export class Desk extends EventTarget {
             }),
           );
         }
+        if (this.isWide && this.count > 1) {
+          const on = this.#max === id;
+          const max = button("t-btn icon small quiet t-frame-max", on ? "Restore" : "Maximize");
+          max.title = on ? "Back to its place" : "Show it alone, over everything";
+          max.setAttribute("aria-pressed", String(on));
+          max.append(icon(on ? "collapse" : "expand", 16));
+          max.addEventListener("click", () => (on ? this.restore() : this.maximize(id)));
+          out.push(max);
+        }
         if (id !== MAIN) {
           const close = button("t-btn icon small quiet", "Close");
           close.append(icon("close", 16));
@@ -523,6 +685,19 @@ export class Desk extends EventTarget {
           out.push(close);
         }
         return out;
+      },
+      // A page of a class that has its page in the grid is shown there. One of another class than this page's
+      // goes to the drawer. Anything else opens here.
+      route: (ref, f) => {
+        const cls = classOf(this.#o.pages, ref);
+        if (cls === null) return false;
+        const held = this.holder(cls);
+        if (held !== null && held !== id) return this.show(ref);
+        const mine = f.class;
+        if (held === id || mine === null || mine === cls || !this.elsewhere) return false;
+        this.restore();
+        this.elsewhere(ref);
+        return true;
       },
       onMove: (f) => {
         // What the other heads offer (Pop out, or "In the grid") depends on what this one shows.
@@ -652,7 +827,20 @@ export class Desk extends EventTarget {
     })(grid.root) };
     grid = { root: normalize(grid.root) };
     if (!leaves(grid.root).includes(MAIN)) grid = add(grid, MAIN);
-    for (const id of leaves(grid.root)) if (id !== MAIN) this.#frames.set(id, this.#frame(id, stacks[id] as PageRef[]));
+    // A class has one page in the grid: of two kept from before classes, the first stays.
+    const classes = new Set<string>();
+    const fixed = classOf(this.#o.pages, this.#o.fixed);
+    if (fixed !== null) classes.add(fixed);
+    for (const id of leaves(grid.root)) {
+      if (id === MAIN) continue;
+      const cls = stackClass(this.#o.pages, stacks[id] as PageRef[]);
+      if (cls !== null && classes.has(cls)) {
+        grid = remove(grid, id);
+        continue;
+      }
+      if (cls !== null) classes.add(cls);
+      this.#frames.set(id, this.#frame(id, stacks[id] as PageRef[]));
+    }
     this.#grid = grid;
     if (kept.w && typeof kept.w === "object") for (const [k, v] of Object.entries(kept.w)) if (typeof v === "number" && v > 0) this.#w[k] = v;
     const next = Number(kept.next);
@@ -845,7 +1033,9 @@ type PopOptions = {
  *  into the desk where `target` says; dragged, it lands where it is dropped. A page the grid shows already is not
  *  popped out twice: "In the grid" points to it instead. */
 function popOut(desk: Desk, frame: Frame, o: PopOptions): Node {
-  const there = frame.top ? desk.find(frame.top, o.self) : null;
+  const cls = frame.class;
+  const held = cls === null ? null : desk.holder(cls);
+  const there = (frame.top ? desk.find(frame.top, o.self) : null) ?? (held !== o.self ? held : null);
   if (there) {
     const show = button("t-chip t-frame-there", "Show it in the grid");
     show.textContent = "In the grid";
@@ -860,16 +1050,29 @@ function popOut(desk: Desk, frame: Frame, o: PopOptions): Node {
   pop.append(icon("pop-out", o.size));
   pop.addEventListener("pointerdown", (event) => {
     const view = frame.view;
-    desk.press(event, { stack: frame.stack, target: o.target, title: view?.title ?? "", icon: view?.icon }, { lift: o.lift, drop: o.drop });
+    desk.press(event, { stack: frame.tail, target: o.target, title: view?.title ?? "", icon: view?.icon }, { lift: o.lift, drop: o.drop });
   });
   // From the keyboard: where a press puts it.
   pop.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
-    desk.add(frame.stack, o.target);
+    desk.add(frame.tail, o.target);
     o.drop(true);
   });
   return pop;
+}
+
+/** Puts `node` over everything on the page (the browser's top layer) where it is in the document, or takes it
+ *  down again. A browser without popovers leaves it to the styles. */
+function topLayer(node: HTMLElement, on: boolean) {
+  if (typeof node.showPopover !== "function") return;
+  if (on) {
+    node.setAttribute("popover", "manual");
+    if (node.isConnected && !node.matches(":popover-open")) node.showPopover();
+  } else {
+    if (node.isConnected && node.matches(":popover-open")) node.hidePopover();
+    node.removeAttribute("popover");
+  }
 }
 
 function box(r: Rect, cls: string): HTMLElement {
