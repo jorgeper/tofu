@@ -124,6 +124,23 @@
   white-space: nowrap;
 }
 
+/* Labels at the end of a row's second line. */
+.t-item-sub > .t-chip {
+  margin-left: 6px;
+  padding: 1px var(--t-2);
+  font-size: 11px;
+  vertical-align: 1px;
+}
+
+/* The last row of a list that has more to show: "Show 20 more". */
+.t-item.more {
+  justify-content: center;
+  min-height: 44px;
+  color: var(--t-link);
+  font-size: var(--t-text-md);
+  font-weight: 600;
+}
+
 /* What is at the end: a value, a chip, a time, a chevron, a small button. */
 .t-item-end {
   flex: none;

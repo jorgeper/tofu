@@ -244,6 +244,12 @@ tofu-shell:not(:defined) > [slot] {
   --btn-fg: var(--t-danger);
 }
 
+/* Dangerous, and not yet asked about: red words on the plain button. The filled red one is for the dialog that
+   confirms. */
+.t-btn.risk {
+  --btn-fg: var(--t-danger);
+}
+
 .t-btn.small {
   min-height: 28px;
   padding: var(--t-1) 11px;
@@ -767,6 +773,32 @@ select.t-chip {
   background: var(--t-danger);
 }
 
+/* The four states of something that runs: being worked on (busy), waiting for you (warn), finished (done, a
+   ring with nothing in it) and failed (danger). */
+.t-dot.busy {
+  background: var(--t-busy);
+}
+
+.t-dot.done {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--t-muted);
+}
+
+/* How many, on the accent: what waits for you, at the end of a row or beside a name. */
+.t-count {
+  flex: none;
+  display: inline-block;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--t-r-pill);
+  background: var(--t-accent);
+  color: var(--t-on-accent);
+  font: 700 var(--t-text-xs) / 20px var(--t-font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
 /* Live: a ring keeps leaving it. */
 .t-dot.live {
   position: relative;
@@ -888,6 +920,24 @@ select.t-chip {
   font: 600 var(--t-text-sm) / 1.3 var(--t-font);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+/* How many are under it: <small>4</small> after the words. */
+.t-group-title > small {
+  font: inherit;
+  opacity: 0.75;
+}
+
+.t-group-title > small::before {
+  content: "· ";
+}
+
+/* An icon before the words, such as a lock over what cannot be changed here. */
+.t-group-title > :is(svg, tofu-icon) {
+  width: 13px;
+  height: 13px;
+  margin-right: var(--t-1);
+  vertical-align: -2px;
 }
 
 .t-group-body {

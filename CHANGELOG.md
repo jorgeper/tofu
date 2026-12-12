@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Added
+
+- A toolbar for a page, `.t-toolbar`: the one row under a page's head, with a few words on the left
+  (`.t-toolbar-words`: a count or a path) and icon buttons on the right, which have no fill until pressed.
+- A find row, `.t-find`, under the toolbar of a page with a long list: a search box (`.t-find-box` around an
+  `<input>`) with one icon button after it, or a `.t-seg` that fills the row.
+- `.t-btn.risk`: red words on the plain button, for something dangerous that will still be asked about. The
+  filled `danger` button is for the dialog that confirms.
+- Two more states for `.t-dot`: `busy` (being worked on now, in the new `--t-busy`) and `done` (a ring with
+  nothing in it). With `warn` and `danger` they are the four states of something that runs.
+- `.t-count`: a number on the accent, for what waits for you, at the end of a row or beside a name.
+- A list's row can carry chips at the end of its second line (`.t-chip` in `.t-item-sub`), and a list with more
+  to show can end in a row that shows it: `.t-item.more`.
+- A `.t-group-title` can carry a count (`<small>4</small>` after the words) and an icon before them, such as a
+  lock over what cannot be changed here.
+
+### Changed
+
+- A `.t-menu` whose button is at the bottom of the screen opens over the button instead of running off the
+  screen.
+
 ## 0.14.1 (2026-12-10)
 
 ### Fixed

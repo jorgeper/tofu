@@ -28,6 +28,8 @@
   --t-on-ok: light-dark(#ffffff, #06270f);
   --t-warn: light-dark(#a85500, #ff9f0a);
   --t-danger: light-dark(#c8001a, #ff6961);
+  /* Something is being worked on right now: a dot's colour, brighter than the accent. Not for words. */
+  --t-busy: light-dark(#007aff, #0a84ff);
   /* A red button: darker than red words, so white on it can be read. */
   --t-danger-fill: light-dark(#c8001a, #cc2f27);
   --t-on-danger: #ffffff;
