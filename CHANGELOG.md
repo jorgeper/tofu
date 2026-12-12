@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- The pages of the desk keep the same room from its top edge as from the other three. There was none at the
+  top, which showed when the desk starts at the top of the window, with no bar over it.
+
 ### Fixed
 
 - A page opened again while its class's page in the grid shows another one on top of it is gone back to. It
