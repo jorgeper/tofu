@@ -124,6 +124,17 @@
   white-space: nowrap;
 }
 
+/* Something finished or old: its title is grey. */
+.t-item.past .t-item-title {
+  color: var(--t-muted);
+}
+
+/* A row whose words are read whole, a sentence say: they wrap. */
+.t-item.wrap :is(.t-item-title, .t-item-sub) {
+  overflow: visible;
+  white-space: normal;
+}
+
 /* Labels at the end of a row's second line. */
 .t-item-sub > .t-chip {
   margin-left: 6px;

@@ -15,6 +15,8 @@
 - `.t-count`: a number on the accent, for what waits for you, at the end of a row or beside a name.
 - A list's row can carry chips at the end of its second line (`.t-chip` in `.t-item-sub`), and a list with more
   to show can end in a row that shows it: `.t-item.more`.
+- `.t-item.past`, a grey title for a row whose thing is finished or old, and `.t-item.wrap`, for a row whose
+  words are a sentence and are read whole.
 - A `.t-group-title` can carry a count (`<small>4</small>` after the words) and an icon before them, such as a
   lock over what cannot be changed here.
 
