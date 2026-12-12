@@ -455,6 +455,30 @@
   border-bottom: 0.5px solid var(--t-hair);
 }
 
+/* On a page of a frame, whose body has room around it, both reach the frame's edges, and a toolbar that is the
+   first thing on the page stays under the head while the page scrolls. A page that fills its frame has no room
+   around it. */
+.t-frame-page > :is(.t-toolbar, .t-find) {
+  margin: 0 calc(-1 * var(--t-4)) var(--t-3);
+  background: var(--t-bg);
+}
+
+.t-frame-page > .t-toolbar:first-child {
+  position: sticky;
+  top: calc(-1 * var(--t-3));
+  z-index: 2;
+  margin-top: calc(-1 * var(--t-3));
+}
+
+.t-frame-page > .t-toolbar:has(+ .t-find) {
+  margin-bottom: 0;
+}
+
+.t-frame.fill .t-frame-page > :is(.t-toolbar, .t-find) {
+  position: static;
+  margin: 0;
+}
+
 .t-toolbar-words {
   flex: 1;
   min-width: 0;
