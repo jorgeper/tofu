@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed
+
+- A page opened again while its class's page in the grid shows another one on top of it is gone back to. It
+  was only pointed to when it was the page the grid's page started from, and opened a second time on top
+  otherwise. `frame.backTo(ref)` does it for a frame.
+
 ## 0.18.0 (2026-12-12)
 
 ### Added

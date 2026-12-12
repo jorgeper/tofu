@@ -152,6 +152,16 @@ export class Frame {
     this.#o.onMove?.(this);
   }
 
+  /** Back to `ref`, a page under the one showing, as it was left: true when it is one. */
+  backTo(ref: PageRef): boolean {
+    const at = this.#stack.findLastIndex((e, i) => i < this.#stack.length - 1 && sameRef(e.ref, ref));
+    if (at < 0) return false;
+    this.#stack.length = at + 1;
+    this.#show("back");
+    this.#o.onMove?.(this);
+    return true;
+  }
+
   /** Starts it again from `stack`. */
   reset(stack: PageRef[]) {
     this.#stack = stack.map((ref) => ({ ref: { ...ref }, scroll: 0 }));
@@ -505,8 +515,8 @@ export class Desk extends EventTarget {
   }
 
   /** Shows `ref` in the page of the grid that holds its class, and points to it: true when there is one (on a
-   *  wide screen), and the page is then to be opened nowhere else. A page it shows already, or started from, is
-   *  left as it is. */
+   *  wide screen), and the page is then to be opened nowhere else. A page it shows already is left as it is; one
+   *  under what it shows is gone back to; any other opens on top, with Back. */
   show(ref: PageRef): boolean {
     if (!this.isWide) return false;
     const cls = classOf(this.#o.pages, ref);
@@ -514,7 +524,7 @@ export class Desk extends EventTarget {
     const frame = id === null ? null : this.#frames.get(id);
     if (!id || !frame) return false;
     if (this.#max !== id) this.restore();
-    if (!sameRef(frame.top, ref) && !sameRef(frame.stack[0], ref)) frame.show(ref);
+    if (!sameRef(frame.top, ref) && !frame.backTo(ref)) frame.show(ref);
     this.flash(id);
     return true;
   }
