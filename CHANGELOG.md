@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.15.0 (2026-12-12)
+
 ### Added
 
 - A toolbar for a page, `.t-toolbar`: the one row under a page's head, with a few words on the left
