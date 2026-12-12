@@ -30,6 +30,12 @@
 - A `.t-menu` whose button is at the bottom of the screen opens over the button instead of running off the
   screen.
 
+### Fixed
+
+- On the desk, a page left alone after a neighbour is closed fills the whole width again. A page that had been
+  dragged narrower than its neighbour kept that share, and stopped short of the edge with nothing beside it.
+
+
 ## 0.14.1 (2026-12-10)
 
 ### Fixed

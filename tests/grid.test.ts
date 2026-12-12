@@ -1,7 +1,7 @@
 // The grid's model, with the cases of Black Sun's own tests (mods/side-by-side/tests/model.test.js), where it
 // was first written for terminals.
 import { expect, test } from "bun:test";
-import { add, gapAt, geometry, has, hit, landing, leaves, normalize, place, prune, remove, resize, simplify, STRIP, zones, type Grid, type GridNode, type Target } from "../src/grid.ts";
+import { add, gapAt, geometry, has, hit, landing, leaves, normalize, place, prune, remove, resize, share, simplify, STRIP, zones, type Grid, type GridNode, type Target } from "../src/grid.ts";
 
 // A tree written short: R(...) a row, C(...) a column; ids n1, n2, ... outermost first, in reading order.
 type Short = string | { dir: "row" | "col"; items: Short[] };
@@ -206,4 +206,18 @@ test("gapAt and resize: the gap under the pointer, and two neighbours' weights a
   expect(resize([190, 190], [1, 1], 95)).toEqual([1.5, 0.5]);
   expect(resize([190, 190], [1, 1], -500)).toEqual([0.316, 1.684]);
   expect(resize([50, 50], [1, 1], 30)).toEqual([1, 1]);
+});
+
+test("a page left alone fills the grid, whatever share it kept from when it had a neighbour", () => {
+  // The main page was dragged narrower than its neighbour, and the neighbour was closed.
+  const w = { main: 0.92 };
+  expect(share("main", w, "main")).toBe(1);
+  expect(share(null, w, "main")).toBe(1);
+  // Beside a neighbour, each has the share it was given; one never resized has 1.
+  const two = st(() => R("main", "a")).root;
+  expect(share(two, { main: 0.92, a: 1.08 }, "main")).toBe(0.92);
+  expect(share(two, { main: 0.92, a: 1.08 }, "a")).toBe(1.08);
+  expect(share(two, {}, "a")).toBe(1);
+  // The outermost split is the root, and fills the grid too.
+  expect(share(two, { n1: 0.5 }, "n1")).toBe(1);
 });

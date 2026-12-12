@@ -142,6 +142,14 @@ export function place<G extends Grid>(grid: G, page: string, target: Target | nu
   return { ...grid, root: simplify(Array.isArray(next) ? { id, dir, items: next } : next) };
 }
 
+/** How much of its split's room a page or a split takes, beside its neighbours: the share it was given by
+ *  dragging a gap, or 1. The root has no neighbour to share with, so it takes it all, whatever share it kept
+ *  from when it had one (a page resized, then left alone, would otherwise stop short of the grid's edge). */
+export function share(root: GridNode | null, w: Weights, key: string): number {
+  if (root === null || nodeKey(root) === key) return 1;
+  return w[key] ?? 1;
+}
+
 /** The arrange view's picture of the grid in a box `width` × `height`: each page's tile (with the splits it
  *  is in, outermost first), each split, and the gaps between neighbours. */
 export function geometry(root: GridNode | null, w: Weights, width: number, height: number, box: Box): Geometry {

@@ -25,7 +25,7 @@
 
 import { icon } from "./icon.ts";
 import type { IconName } from "./icons.ts";
-import { add, geometry, hit, inside, isSplit, landing, leaves, nodeKey, normalize, place, remove, resize, zones, type Box, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
+import { add, geometry, hit, inside, isSplit, landing, leaves, nodeKey, normalize, place, remove, resize, share, zones, type Box, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
 
 export type PageRef = { kind: string; about?: string };
 
@@ -479,8 +479,12 @@ export class Desk extends EventTarget {
     const wide = this.isWide;
     this.element.classList.toggle("narrow", !wide);
     this.element.classList.toggle("alone", this.count < 2);
-    if (!wide) this.#view.replaceChildren(this.#frames.get(MAIN)!.element);
-    else this.#view.replaceChildren(this.#node(this.#grid.root ?? MAIN));
+    if (!wide) {
+      // Alone on a phone, the main page fills the grid, whatever share it has beside the others on a wide screen.
+      const main = this.#frames.get(MAIN)!.element;
+      main.style.flexGrow = "1";
+      this.#view.replaceChildren(main);
+    } else this.#view.replaceChildren(this.#node(this.#grid.root ?? MAIN));
     for (const f of this.#frames.values()) f.drawHead();
     keep();
     for (const b of this.#arrangeButtons) b.hidden = !wide || this.count < 2;
@@ -534,13 +538,13 @@ export class Desk extends EventTarget {
   #node(n: GridNode): HTMLElement {
     if (!isSplit(n)) {
       const node = this.#frames.get(n)!.element;
-      node.style.flexGrow = String(this.#w[n] ?? 1);
+      node.style.flexGrow = String(share(this.#grid.root, this.#w, n));
       node.dataset.key = n;
       return node;
     }
     const split = el("div", `t-desk-split t-desk-${n.dir}`);
     split.dataset.key = n.id;
-    split.style.flexGrow = String(this.#w[n.id] ?? 1);
+    split.style.flexGrow = String(share(this.#grid.root, this.#w, n.id));
     n.items.forEach((c, i) => {
       if (i) split.append(this.#gap(n.dir));
       split.append(this.#node(c));
