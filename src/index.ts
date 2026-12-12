@@ -21,6 +21,8 @@ export { icon, icons, type IconName, TofuIcon } from "./icon.ts";
 export { iconSvg } from "./icon-svg.ts";
 export { initials } from "./initials.ts";
 export { openMenu } from "./menu.ts";
+export { closePick, pick, type PickGroup, type PickItem, type PickOptions } from "./pick.ts";
+export { closeViewer, viewerOpen, viewImage, type ViewOptions } from "./viewer.ts";
 export { drawPager, pageList, type PagerOptions } from "./pager.ts";
 export { applyMotion, getMotion, type Motion, setMotion } from "./motion.ts";
 export { type App, TofuShell } from "./shell.ts";

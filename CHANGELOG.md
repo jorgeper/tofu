@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Added
+
+- A strip in a menu, `.t-menu-strip`: a row of things to press at the top of any menu (reactions, a few quick
+  choices), the one chosen marked with `aria-pressed="true"`. Pressing one closes the menu, as an item does. And
+  `.t-menu-note`, a grey last line in a menu.
+- A picker, `pick()`: many small things to choose one from (emoji, symbols), on a sheet, in titled groups, with
+  a search box. The app says what there is for what is typed; tofu has no list of its own. `closePick()` closes
+  it with nothing chosen.
+- A viewer, `viewImage()`: a picture over the whole screen under a toolbar with its name, Download and Close.
+  `closeViewer()` and `viewerOpen()` go with it.
+- Tokens for a conversation: `--t-mine` and `--t-on-mine` (what the person said themselves), `--t-choice` (an
+  option offered or chosen), `--t-quote` (the rule beside quoted words), `--t-off` (a round control with nothing
+  to act on yet). And `--t-orange`, `--t-warn-fill` (the warning colour where nothing is written in it),
+  `--t-paper` and `--t-ink` (something shown as it was made, whatever the theme).
+
 ## 0.15.0 (2026-12-12)
 
 ### Added

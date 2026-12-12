@@ -39,7 +39,7 @@
       <a href="#seg">Segmented</a> <a href="#fields">Fields</a> <a href="#dictation">Dictation</a> <a href="#switches">Switches</a> <a href="#chips">Chips</a>
       <a href="#cards">Cards</a> <a href="#lists">Lists</a> <a href="#tree">Tree</a> <a href="#paging">Paging</a> <a href="#progress">Progress</a>
       <a href="#details">Details</a> <a href="#rows">Rows</a> <a href="#banners">Banners</a> <a href="#empty">Empty</a>
-      <a href="#errors">Errors</a> <a href="#feedback">Feedback</a> <a href="#menu">Menu</a> <a href="#bar">The bar</a> <a href="#frame">The frame</a>
+      <a href="#errors">Errors</a> <a href="#feedback">Feedback</a> <a href="#menu">Menu</a> <a href="#pickers">Picker and viewer</a> <a href="#bar">The bar</a> <a href="#frame">The frame</a>
     </nav>
 
     <section class="demo-section" id="colors">
@@ -593,6 +593,36 @@
           <div class="t-menu-sep"></div>
           <button class="t-menu-item danger" type="button" role="menuitem"><tofu-icon name="delete"></tofu-icon>Delete</button>
         </div>
+      </div></div>
+      <p>A menu can start with a strip of things to press, <code>.t-menu-strip</code> (the one chosen has <code>aria-pressed="true"</code>), and end on a grey line, <code>.t-menu-note</code>.</p>
+      <div class="ex"><div class="ex-live t-cluster">
+        <button class="t-btn" type="button" popovertarget="demo-menu-strip">With a strip</button>
+        <div class="t-menu" id="demo-menu-strip" popover role="menu">
+          <div class="t-menu-strip" role="group" aria-label="Mark it">
+            <button type="button" aria-pressed="false" aria-label="Heart">❤️</button>
+            <button type="button" aria-pressed="true" aria-label="Thumbs up">👍</button>
+            <button type="button" aria-pressed="false" aria-label="Laugh">😂</button>
+            <button type="button" aria-pressed="false" aria-label="Done">✅</button>
+            <button type="button" aria-label="Another"><tofu-icon name="add" size="20"></tofu-icon></button>
+          </div>
+          <div class="t-menu-sep"></div>
+          <button class="t-menu-item" type="button" role="menuitem"><tofu-icon name="copy"></tofu-icon>Copy</button>
+          <button class="t-menu-item" type="button" role="menuitem"><tofu-icon name="edit"></tofu-icon>Rename</button>
+          <div class="t-menu-sep"></div>
+          <div class="t-menu-note">Changed today at 10:42</div>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="demo-section" id="pickers">
+      <h2 class="t-section-title">A picker and a viewer</h2>
+      <p><code>pick()</code> shows many small things to choose one from, on a sheet, in titled groups, with a search box. The app says what there is for what is typed; the promise is the one pressed, or null.</p>
+      <div class="ex"><div class="ex-live t-cluster">
+        <button class="t-btn" type="button" id="demo-pick">Choose a symbol</button>
+      </div></div>
+      <p><code>viewImage()</code> shows a picture over the whole screen under a toolbar: its name, Download, Close. A press anywhere, or Escape, closes it.</p>
+      <div class="ex"><div class="ex-live t-cluster">
+        <button class="t-btn" type="button" id="demo-view">Show a picture</button>
       </div></div>
     </section>
 

@@ -25,7 +25,10 @@ In order, each optional:
 |---|---|
 | A few words about what is here (a count, a path) and the page's actions | `.t-toolbar`: `.t-toolbar-words` on the left, `.t-btn.icon` buttons on the right, three at most, the rest in a menu behind the last |
 | To find something in a long list | `.t-find`: a `.t-find-box` around an `<input>` with one icon button after it (sorting), or a `.t-seg` that filters |
-| What can be done to the thing shown | `.t-menu` (a `popover`) of `.t-menu-item`, an icon before each one's words, the dangerous one last, `.danger`, under a `.t-menu-sep`. Opened by `popovertarget`, or by `openMenu(menu, button)` from script |
+| What can be done to the thing shown | `.t-menu` (a `popover`) of `.t-menu-item`, an icon before each one's words, the dangerous one last, `.danger`, under a `.t-menu-sep`. Opened by `popovertarget`, or by `openMenu(menu, button)` from script. A few quick choices go in a `.t-menu-strip` on top; a grey last line is `.t-menu-note` |
+| To choose one of many small things (an emoji, a symbol) | `pick()`: a sheet with a search box and titled groups |
+| A picture shown whole | `viewImage()`: over the whole screen, under a toolbar with its name, Download and Close |
+| A page of its own over the app | `Sheet` |
 | A button | `.t-btn`: `.primary` for the page's one main action, plain for the others, `.small` inside a card or a bar, `.icon` in a toolbar, `.risk` for what stops or removes (the dialog that confirms has the `.danger` one) |
 | To ask before something dangerous, or for a line of words | `ask()`, `askText()` |
 | A list of things | `.t-list` of `.t-item`: `.t-item-lead` (a dot, a tile, an avatar), `.t-item-main` with `.t-item-title` and one `.t-item-sub` (chips at its end), `.t-item-end` (a value, a count), and a chevron when the row opens something. `.past` for what is finished, `.wrap` for a sentence, `.more` for "Show 20 more" as the last row |
@@ -47,6 +50,10 @@ In order, each optional:
 ## The rules
 
 - **Look before building.** Find the row of the table that names the need, and the part's markup in the demo.
+- **Everything belongs to a page.** A thing with something to do to it has a page of its own, opened from its
+  row; nothing opens in place under a row, and nothing floats that is not a menu, a sheet, a dialog or the viewer.
+- **No colour written out.** Every colour is a token of `tokens.css`; one that is missing is added there, under
+  a name that says what it is for.
 - **The same pattern everywhere.** What does the same thing looks and behaves the same in every view. A
   list's rows carry no buttons: what is done to a thing is on its own page, and the row opens it.
 - **When no part fits, add the part.** To tofu when any app could use it: named for what it is, with its

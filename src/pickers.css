@@ -1,0 +1,134 @@
+/* A row of things to press at the top of a menu (.t-menu-strip: reactions, colours, a few quick choices), a
+   grey last line in one (.t-menu-note), the picker (pick(): a grid of small things on a sheet), and the
+   viewer (viewImage(): a picture over the whole screen under a toolbar). */
+
+.t-menu-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 2px 2px var(--t-1);
+}
+
+.t-menu-strip > button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--t-muted);
+  font: 22px / 1 var(--t-font);
+  cursor: pointer;
+}
+
+.t-menu-strip > button:hover,
+.t-menu-strip > button:focus-visible {
+  background: var(--t-hover);
+  outline: 0;
+}
+
+.t-menu-strip > button[aria-pressed="true"] {
+  background: var(--t-accent-soft);
+}
+
+.t-menu-note {
+  padding: var(--t-1) 10px 6px;
+  color: var(--t-muted);
+  font: var(--t-text-xs) / 1.3 var(--t-font);
+}
+
+/* The picker's search stays on top while what was found scrolls under it. */
+.t-pick-find {
+  position: sticky;
+  top: calc(-1 * var(--t-2));
+  z-index: 1;
+  margin: calc(-1 * var(--t-2)) calc(-1 * var(--t-4)) var(--t-2);
+  padding: var(--t-2) var(--t-4);
+  background: var(--t-elevated);
+}
+
+.t-pick-find .t-find-box {
+  background: var(--t-surface-2);
+}
+
+.t-pick-found > .t-group-title {
+  margin: var(--t-4) 0 var(--t-2);
+}
+
+.t-pick-found > .t-group-title:first-child {
+  margin-top: var(--t-2);
+}
+
+.t-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: var(--t-1);
+}
+
+.t-pick {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--t-r-md);
+  background: none;
+  color: inherit;
+  font: 26px / 1 var(--t-font);
+  cursor: pointer;
+}
+
+.t-pick:hover,
+.t-pick:focus-visible {
+  background: var(--t-hover);
+  outline: 0;
+}
+
+.t-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--t-scrim-deep);
+  color: var(--t-on-accent);
+  flex-direction: column;
+}
+
+.t-viewer[open] {
+  display: flex;
+  animation: t-fade-a var(--t-dur-2) var(--t-ease);
+}
+
+.t-viewer::backdrop {
+  background: none;
+}
+
+.t-viewer-bar {
+  padding-top: max(var(--t-1), env(safe-area-inset-top));
+  border-bottom: 0;
+  color: inherit;
+}
+
+.t-viewer-bar .t-toolbar-words,
+.t-viewer-bar .t-toolbar-words b,
+.t-viewer-bar .t-btn.icon {
+  color: inherit;
+}
+
+.t-viewer-img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+  padding: 0 0 max(var(--t-3), env(safe-area-inset-bottom));
+  cursor: zoom-out;
+}

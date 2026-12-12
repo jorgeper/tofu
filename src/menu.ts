@@ -20,9 +20,9 @@ export function openMenu(menu: HTMLElement, opener: Element) {
 export function placeMenus() {
   // Toggle events do not bubble, so this listens on the way down.
   document.addEventListener("beforetoggle", place, true);
-  // Choosing an item closes its menu.
+  // Choosing an item, or one of a strip's, closes its menu.
   document.addEventListener("click", (event) => {
-    const item = (event.target as Element | null)?.closest?.(".t-menu-item");
+    const item = (event.target as Element | null)?.closest?.(".t-menu-item, .t-menu-strip > button");
     const menu = item?.closest(".t-menu");
     if (menu instanceof HTMLElement && menu.matches(":popover-open")) menu.hidePopover();
   });

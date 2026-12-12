@@ -37,6 +37,24 @@
   --t-pink: light-dark(#d6195c, #ff2d55);
   --t-purple: light-dark(#8e44c9, #bf5af2);
 
+  /* A third, for something that is named by its colour (a line of its own beside the main one, say). */
+  --t-orange: light-dark(#b0541c, #e0975f);
+  /* The warning colour where nothing is written in it: a ring, a dot. Stronger than --t-warn, which is for words. */
+  --t-warn-fill: light-dark(#e07800, #ff9f0a);
+
+  /* A conversation. What the person said themselves, and the words on it; an option offered or chosen, as a
+     tint that stands on any surface; the rule beside words that are quoted; a round control with nothing to
+     act on yet. */
+  --t-mine: #6a8cba;
+  --t-on-mine: #ffffff;
+  --t-choice: light-dark(#e8edf7, #232733);
+  --t-quote: light-dark(rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.32));
+  --t-off: light-dark(#d1d1d6, #3a3a3c);
+
+  /* Something shown as it was made, whatever the theme: a document on its paper, a code to scan. */
+  --t-paper: #ffffff;
+  --t-ink: #000000;
+
   /* Code. */
   --t-code: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.1));
   --t-pre: light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.28));
