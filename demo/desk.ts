@@ -2,9 +2,11 @@
    screen pop out beside the journal into a grid that can be arranged. Kept in memory; the arrangement is kept
    in the browser. Every page draws from the same data, so a change shows wherever the page is.
 
-   Each page says its class: the plants, one plant and its notes are all "plants", so they share one place.
-   Popped out, Plants is in the grid alone: its row in the drawer points to it there, and another plant opens in
-   that same page. A plant's row for Jobs is of another class: it goes to Jobs in the grid, or to the drawer. */
+   Each page says its class: the list of plants is "plants", and one plant with its notes is "plant". Popped out,
+   Plants is in the grid alone: its row in the drawer points to it there. A plant chosen in it opens in place
+   (the desk's `elsewhere` is null), and Pop out in the head then gives the plant a page of its own beside the
+   list; from then on another plant opens in that page. A plant's row for Jobs is of a third class: it goes to
+   Jobs in the grid when it is there, and opens in place when it is not. */
 
 import { Desk, Drawer, type Frame, icon, type PageRef, type PageView } from "../src/index.ts";
 
@@ -102,7 +104,7 @@ const pages = (ref: PageRef): PageView | null => {
       return {
         title: plantName(p),
         icon: leaf,
-        class: "plants",
+        class: "plant",
         draw: (f) => [
           group(toggle("Water today", p.water, () => ((p.water = !p.water), changed()))),
           make("div", "desk-gap"),
@@ -117,7 +119,7 @@ const pages = (ref: PageRef): PageView | null => {
       // A page that fills its frame: the notes scroll, the box to add one stays at the bottom.
       const p = plants.find((x) => x.id === ref.about);
       if (!p) return null;
-      return { title: `${plantName(p)} notes`, icon: "file-text", class: "plants", fill: true, draw: () => notesPage(p) };
+      return { title: `${plantName(p)} notes`, icon: "file-text", class: "plant", fill: true, draw: () => notesPage(p) };
     }
     case "jobs":
       return { title: "Jobs", icon: "check", class: "jobs", draw: () => group(...jobs.map((j) => toggle(j.what, j.done, () => ((j.done = !j.done), changed())))) };
@@ -177,5 +179,7 @@ journalPage.append(list, form);
 
 const desk = new Desk({ element: document.getElementById("desk")!, pages, fixed: { kind: "journal" }, key: "tofu-demo.desk" });
 const drawer = new Drawer({ pages, desk });
+// A page of another class opened in the grid opens in place, and pops out from there (not into the drawer).
+desk.elsewhere = null;
 document.getElementById("me")!.addEventListener("click", () => drawer.open([{ kind: "home" }]));
 document.getElementById("tools")!.append(desk.arrangeButton());

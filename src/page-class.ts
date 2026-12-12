@@ -17,6 +17,16 @@ export function stackClass<R extends Ref>(pages: Lookup<R>, stack: R[]): string 
   return null;
 }
 
+/** The class a stack of pages started with: that of the first page in it that has one. A page of the grid
+ *  holds this class, whatever is opened in it after. */
+export function firstClass<R extends Ref>(pages: Lookup<R>, stack: R[]): string | null {
+  for (const ref of stack) {
+    const c = classOf(pages, ref);
+    if (c !== null) return c;
+  }
+  return null;
+}
+
 /** The end of `stack` that goes with its last page when that page leaves for a place of its own: the pages of
  *  its class, and those of no class opened among them. A stack of no class goes whole. */
 export function classTail<R extends Ref>(pages: Lookup<R>, stack: R[]): R[] {

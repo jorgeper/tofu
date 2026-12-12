@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Added
+
+- A page of another class can open in place in a page of the grid: set `desk.elsewhere` to `null`. It was
+  always sent to the drawer when its class had no page in the grid. The head then has Pop out, which gives
+  the pages of that class a page of their own beside this one, and this one goes back to where it was. From
+  then on pages of that class open there. For an app whose list and its things are two classes: a thing opens
+  in the list's page until the person pops it out.
+
+### Changed
+
+- A page of the grid holds the class it started with (`frame.held`), whatever is opened in it after. It held
+  the class of the last page opened in it.
+
 ## 0.19.0 (2026-12-12)
 
 ### Changed

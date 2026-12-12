@@ -1,6 +1,6 @@
 // What leaves with a page when it pops out: the pages of its class.
 import { expect, test } from "bun:test";
-import { classTail } from "../src/page-class.ts";
+import { classTail, firstClass } from "../src/page-class.ts";
 
 type PageRef = { kind: string };
 
@@ -26,6 +26,14 @@ test("a page of another class under them stays behind", () => {
 test("a page of no class opened among them goes with them", () => {
   expect(kinds(classTail(pages, stack("home", "tasks", "note", "task")))).toEqual(["tasks", "note", "task"]);
   expect(kinds(classTail(pages, stack("home", "tasks", "task", "note")))).toEqual(["tasks", "task", "note"]);
+});
+
+test("a stack holds the class it started with, whatever was opened in it after", () => {
+  expect(firstClass(pages, stack("tasks", "doc"))).toBe("tasks");
+  expect(firstClass(pages, stack("home", "note", "doc", "task"))).toBe("docs");
+  expect(firstClass(pages, stack("home", "note"))).toBeNull();
+  // What leaves when the page of another class pops out: that page, and the one that holds the stack stays.
+  expect(kinds(classTail(pages, stack("tasks", "task", "doc")))).toEqual(["doc"]);
 });
 
 test("a page that is no longer there counts as one of no class", () => {
