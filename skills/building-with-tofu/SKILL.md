@@ -31,7 +31,7 @@ In order, each optional:
 | A page of its own over the app | `Sheet` |
 | A button | `.t-btn`: `.primary` for the page's one main action, plain for the others, `.small` inside a card or a bar, `.icon` in a toolbar, `.risk` for what stops or removes (the dialog that confirms has the `.danger` one) |
 | To ask before something dangerous, or for a line of words | `ask()`, `askText()` |
-| A list of things | `.t-list` of `.t-item`: `.t-item-lead` (a dot, a tile, an avatar), `.t-item-main` with `.t-item-title` and one `.t-item-sub` (chips at its end), `.t-item-end` (a value, a count), and a chevron when the row opens something. `.past` for what is finished, `.wrap` for a sentence, `.more` for "Show 20 more" as the last row |
+| A list of things | `.t-list` of `.t-item`: `.t-item-lead` (a dot, a tile, an avatar), `.t-item-main` with `.t-item-title` and one `.t-item-sub` (chips at its end), `.t-item-end` (a value, a count), and a chevron when the row opens something. `.t-list.pictures` when rows start with a picture to look at, not a mark. `.past` for what is finished, `.wrap` for a sentence, `.more` for "Show 20 more" as the last row |
 | To choose several rows and act on them | `editList()`: the pencil, a circle on each row, the selection bar |
 | The state of something that runs | `.t-dot`: `.busy`, `.warn` (waits for you), `.done`, `.danger`; `.live` while it is happening |
 | How many wait for you | `.t-count` |

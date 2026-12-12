@@ -4,6 +4,8 @@
 
 ### Added
 
+- `.t-list.pictures`: a list whose rows start with a picture to look at (56px) in place of a mark (30px). The
+  picture is fitted whole into its slot, and the line between rows starts where the words do.
 - A strip in a menu, `.t-menu-strip`: a row of things to press at the top of any menu (reactions, a few quick
   choices), the one chosen marked with `aria-pressed="true"`. Pressing one closes the menu, as an item does. And
   `.t-menu-note`, a grey last line in a menu.
