@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.22.0 (2026-12-12)
+
 ### Added
 
 - The viewer can offer Share, after Download: give `viewImage()` a `share` function, called when the icon is
