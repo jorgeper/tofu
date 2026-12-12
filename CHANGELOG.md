@@ -17,6 +17,7 @@
   to show can end in a row that shows it: `.t-item.more`.
 - `.t-item.past`, a grey title for a row whose thing is finished or old, and `.t-item.wrap`, for a row whose
   words are a sentence and are read whole.
+- `.t-seg.fill`: a segmented control as wide as what it is in, its choices sharing the width.
 - `openMenu(menu, button)` opens a `.t-menu` from the app's own script (after a hold on a button, say), placed
   as one opened by a `popovertarget` is.
 - A `.t-group-title` can carry a count (`<small>4</small>` after the words) and an icon before them, such as a

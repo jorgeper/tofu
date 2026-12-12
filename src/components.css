@@ -471,6 +471,15 @@ tofu-shell:not(:defined) > [slot] {
   color: var(--t-text);
 }
 
+/* As wide as what it is in, its choices sharing the width: a setting in its own row, a filter over a list. */
+.t-seg.fill {
+  width: auto;
+}
+
+.t-seg.fill > :is(button, a) {
+  flex: 1;
+}
+
 .t-seg.small > :is(button, a) {
   padding: var(--t-1) 10px;
   font-size: var(--t-text-sm);
