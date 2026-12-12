@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.19.0 (2026-12-12)
+
 ### Changed
 
 - The pages of the desk keep the same room from its top edge as from the other three. There was none at the
