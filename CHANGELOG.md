@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.17.0 (2026-12-12)
+
 ### Added
 
 - Classes of page: a page may say its `class` in what the app's lookup gives for it (a list of tasks and one
