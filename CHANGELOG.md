@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.20.0 (2026-12-12)
+
 ### Added
 
 - A page of another class can open in place in a page of the grid: set `desk.elsewhere` to `null`. It was
