@@ -79,3 +79,22 @@ To release, with his yes:
 4. Rebuild the online demo: `bun run build:demo`, copy `dist/demo/` over `tofu/` in the
    jorgeper/jorgeper.github.io repo, commit and push.
 5. Tell him the new tag and the line each app needs: `bun add github:jorgeper/tofu#vX.Y.Z`.
+
+## How work is done here
+
+This project follows the `spacemonkey-*` skills (spacemonkey-start, spacemonkey-review, spacemonkey-address, spacemonkey-done, spacemonkey-issues, spacemonkey-release, spacemonkey-deploy).
+They read this table. `spacemonkey-setup` wrote it; change a row by hand when it is wrong.
+
+| | |
+|---|---|
+| Kind | client app: a library that apps depend on by git tag; nothing is installed anywhere |
+| Worktrees | `../tofu-work/<slug>` (beside the main checkout), on the branch `work/<slug>` |
+| After making a worktree | `bun install --frozen-lockfile` |
+| Check a change | `bun run typecheck`, then the nearest test file |
+| Check before landing | `bun run typecheck`, then `bun test`; for a change to how anything looks, `bun run shots` before and after |
+| Try a change | `PORT=<a free port> bun run demo -- --no-open` in the worktree, looked at in light, dark and at phone width (390px); not port 3000, which the main checkout's demo uses |
+| Channels | stable only: every version is a plain `vX.Y.Z` |
+| Version is kept in | the tag and the version's heading in `CHANGELOG.md` (`package.json` is not bumped) |
+| Release | the steps in "After pushing to main, ask about a release" above: the `Tofu X.Y.Z` commit, the tag pushed, the online demo rebuilt. Nothing builds on a tag |
+| Deploy | none |
+| More | the sections above: Rules, Checks, the changelog, and the release steps |
