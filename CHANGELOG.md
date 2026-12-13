@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.23.0 (2026-12-13)
+
 ### Added
 
 - The desk's pages are easily made the same size: a gap dragged to within 8px of where one of its two
