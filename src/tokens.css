@@ -69,20 +69,20 @@
   --t-desk: light-dark(color-mix(in srgb, var(--t-bg) 93%, #000), color-mix(in srgb, var(--t-bg) 62%, #000));
 
   /* A palette: a named set of colours, like a terminal's theme, for what is told apart by its colour (a chip
-     for each kind of thing). The app picks one for dark and one for light, with data-palette-dark and
-     data-palette-light on <html>; each palette's colours are at the end of this file. Without them it is Black
-     Sun in dark and Solarized Light in light. A palette's colours are its own, as its makers gave them, and
-     tests/contrast.test.ts does not check them: use them for chips and marks, not for words a person reads
-     at length. */
-  --t-pal-bg: light-dark(var(--pal-light-bg), var(--pal-dark-bg));
-  --t-pal-fg: light-dark(var(--pal-light-fg), var(--pal-dark-fg));
-  --t-pal-accent: light-dark(var(--pal-light-accent), var(--pal-dark-accent));
-  --t-pal-red: light-dark(var(--pal-light-red), var(--pal-dark-red));
-  --t-pal-green: light-dark(var(--pal-light-green), var(--pal-dark-green));
-  --t-pal-yellow: light-dark(var(--pal-light-yellow), var(--pal-dark-yellow));
-  --t-pal-blue: light-dark(var(--pal-light-blue), var(--pal-dark-blue));
-  --t-pal-magenta: light-dark(var(--pal-light-magenta), var(--pal-dark-magenta));
-  --t-pal-cyan: light-dark(var(--pal-light-cyan), var(--pal-dark-cyan));
+     for each kind of thing). The app picks one with data-palette on <html> (setPalette()), and it is used in
+     light and in dark; each palette's colours are at the end of this file, Black Sun when none is picked. The
+     palettes are made for a dark page, so on a light one the accent and the six colours are a shade darker, to
+     be read there. They are as their makers gave them otherwise, and tests/contrast.test.ts does not check
+     them: use them for chips and marks, not for words a person reads at length. */
+  --t-pal-bg: var(--pal-bg);
+  --t-pal-fg: var(--pal-fg);
+  --t-pal-accent: light-dark(color-mix(in srgb, var(--pal-accent) 58%, #000), var(--pal-accent));
+  --t-pal-red: light-dark(color-mix(in srgb, var(--pal-red) 58%, #000), var(--pal-red));
+  --t-pal-green: light-dark(color-mix(in srgb, var(--pal-green) 58%, #000), var(--pal-green));
+  --t-pal-yellow: light-dark(color-mix(in srgb, var(--pal-yellow) 58%, #000), var(--pal-yellow));
+  --t-pal-blue: light-dark(color-mix(in srgb, var(--pal-blue) 58%, #000), var(--pal-blue));
+  --t-pal-magenta: light-dark(color-mix(in srgb, var(--pal-magenta) 58%, #000), var(--pal-magenta));
+  --t-pal-cyan: light-dark(color-mix(in srgb, var(--pal-cyan) 58%, #000), var(--pal-cyan));
 
   /* Type: Nunito, soft and round like the cube, for words; Manrope Medium, clean and firm, for big titles (pages,
      sections, dialogs, status pages); and JetBrains Mono for code, all shipped with tofu (fonts.css).
@@ -180,162 +180,135 @@
   color-scheme: dark;
 }
 
-/* The palettes (see --t-pal-* above). Each is made for dark or for light, and sets that side's colours where its
-   name is given: on <html> for the page, or on a .t-swatches strip that shows it. */
+/* The palettes (see --t-pal-* above). Each sets its colours where its name is given: on <html> for the page, or
+   on a .t-swatches strip that shows it. */
 /* Black Sun. */
-:root:not([data-palette-dark]),
-[data-palette-dark="black-sun"] {
-  --pal-dark-bg: #131416;
-  --pal-dark-fg: #e6e6e6;
-  --pal-dark-accent: #8b7cf6;
-  --pal-dark-red: #f87171;
-  --pal-dark-green: #86c98a;
-  --pal-dark-yellow: #e5c07b;
-  --pal-dark-blue: #7aa2f7;
-  --pal-dark-magenta: #c678dd;
-  --pal-dark-cyan: #56b6c2;
+:root:not([data-palette]),
+[data-palette="black-sun"] {
+  --pal-bg: #131416;
+  --pal-fg: #e6e6e6;
+  --pal-accent: #8b7cf6;
+  --pal-red: #f87171;
+  --pal-green: #86c98a;
+  --pal-yellow: #e5c07b;
+  --pal-blue: #7aa2f7;
+  --pal-magenta: #c678dd;
+  --pal-cyan: #56b6c2;
 }
 
 /* Black Sun TUI. */
-[data-palette-dark="black-sun-tui"] {
-  --pal-dark-bg: #17191d;
-  --pal-dark-fg: #d2d4d9;
-  --pal-dark-accent: #96b2d7;
-  --pal-dark-red: #dc8c95;
-  --pal-dark-green: #a6bd91;
-  --pal-dark-yellow: #d8be87;
-  --pal-dark-blue: #96b2d7;
-  --pal-dark-magenta: #b5a2ce;
-  --pal-dark-cyan: #8cbdc3;
+[data-palette="black-sun-tui"] {
+  --pal-bg: #17191d;
+  --pal-fg: #d2d4d9;
+  --pal-accent: #96b2d7;
+  --pal-red: #dc8c95;
+  --pal-green: #a6bd91;
+  --pal-yellow: #d8be87;
+  --pal-blue: #96b2d7;
+  --pal-magenta: #b5a2ce;
+  --pal-cyan: #8cbdc3;
 }
 
 /* Monokai. */
-[data-palette-dark="monokai"] {
-  --pal-dark-bg: #272822;
-  --pal-dark-fg: #f8f8f2;
-  --pal-dark-accent: #a6e22e;
-  --pal-dark-red: #f92672;
-  --pal-dark-green: #a6e22e;
-  --pal-dark-yellow: #e6db74;
-  --pal-dark-blue: #66d9ef;
-  --pal-dark-magenta: #ae81ff;
-  --pal-dark-cyan: #a1efe4;
+[data-palette="monokai"] {
+  --pal-bg: #272822;
+  --pal-fg: #f8f8f2;
+  --pal-accent: #a6e22e;
+  --pal-red: #f92672;
+  --pal-green: #a6e22e;
+  --pal-yellow: #e6db74;
+  --pal-blue: #66d9ef;
+  --pal-magenta: #ae81ff;
+  --pal-cyan: #a1efe4;
 }
 
 /* Dracula. */
-[data-palette-dark="dracula"] {
-  --pal-dark-bg: #282a36;
-  --pal-dark-fg: #f8f8f2;
-  --pal-dark-accent: #bd93f9;
-  --pal-dark-red: #ff5555;
-  --pal-dark-green: #50fa7b;
-  --pal-dark-yellow: #f1fa8c;
-  --pal-dark-blue: #bd93f9;
-  --pal-dark-magenta: #ff79c6;
-  --pal-dark-cyan: #8be9fd;
+[data-palette="dracula"] {
+  --pal-bg: #282a36;
+  --pal-fg: #f8f8f2;
+  --pal-accent: #bd93f9;
+  --pal-red: #ff5555;
+  --pal-green: #50fa7b;
+  --pal-yellow: #f1fa8c;
+  --pal-blue: #bd93f9;
+  --pal-magenta: #ff79c6;
+  --pal-cyan: #8be9fd;
 }
 
 /* Gruvbox Dark. */
-[data-palette-dark="gruvbox-dark"] {
-  --pal-dark-bg: #282828;
-  --pal-dark-fg: #ebdbb2;
-  --pal-dark-accent: #fe8019;
-  --pal-dark-red: #cc241d;
-  --pal-dark-green: #98971a;
-  --pal-dark-yellow: #d79921;
-  --pal-dark-blue: #458588;
-  --pal-dark-magenta: #b16286;
-  --pal-dark-cyan: #689d6a;
-}
-
-/* Gruvbox Light. */
-[data-palette-light="gruvbox-light"] {
-  --pal-light-bg: #fbf1c7;
-  --pal-light-fg: #3c3836;
-  --pal-light-accent: #af3a03;
-  --pal-light-red: #cc241d;
-  --pal-light-green: #98971a;
-  --pal-light-yellow: #d79921;
-  --pal-light-blue: #458588;
-  --pal-light-magenta: #b16286;
-  --pal-light-cyan: #689d6a;
+[data-palette="gruvbox-dark"] {
+  --pal-bg: #282828;
+  --pal-fg: #ebdbb2;
+  --pal-accent: #fe8019;
+  --pal-red: #cc241d;
+  --pal-green: #98971a;
+  --pal-yellow: #d79921;
+  --pal-blue: #458588;
+  --pal-magenta: #b16286;
+  --pal-cyan: #689d6a;
 }
 
 /* Solarized Dark. */
-[data-palette-dark="solarized-dark"] {
-  --pal-dark-bg: #002b36;
-  --pal-dark-fg: #839496;
-  --pal-dark-accent: #268bd2;
-  --pal-dark-red: #dc322f;
-  --pal-dark-green: #859900;
-  --pal-dark-yellow: #b58900;
-  --pal-dark-blue: #268bd2;
-  --pal-dark-magenta: #d33682;
-  --pal-dark-cyan: #2aa198;
-}
-
-/* Solarized Light. */
-:root:not([data-palette-light]),
-[data-palette-light="solarized-light"] {
-  --pal-light-bg: #fdf6e3;
-  --pal-light-fg: #657b83;
-  --pal-light-accent: #268bd2;
-  --pal-light-red: #dc322f;
-  --pal-light-green: #859900;
-  --pal-light-yellow: #b58900;
-  --pal-light-blue: #268bd2;
-  --pal-light-magenta: #d33682;
-  --pal-light-cyan: #2aa198;
+[data-palette="solarized-dark"] {
+  --pal-bg: #002b36;
+  --pal-fg: #839496;
+  --pal-accent: #268bd2;
+  --pal-red: #dc322f;
+  --pal-green: #859900;
+  --pal-yellow: #b58900;
+  --pal-blue: #268bd2;
+  --pal-magenta: #d33682;
+  --pal-cyan: #2aa198;
 }
 
 /* Nord. */
-[data-palette-dark="nord"] {
-  --pal-dark-bg: #2e3440;
-  --pal-dark-fg: #d8dee9;
-  --pal-dark-accent: #88c0d0;
-  --pal-dark-red: #bf616a;
-  --pal-dark-green: #a3be8c;
-  --pal-dark-yellow: #ebcb8b;
-  --pal-dark-blue: #81a1c1;
-  --pal-dark-magenta: #b48ead;
-  --pal-dark-cyan: #88c0d0;
+[data-palette="nord"] {
+  --pal-bg: #2e3440;
+  --pal-fg: #d8dee9;
+  --pal-accent: #88c0d0;
+  --pal-red: #bf616a;
+  --pal-green: #a3be8c;
+  --pal-yellow: #ebcb8b;
+  --pal-blue: #81a1c1;
+  --pal-magenta: #b48ead;
+  --pal-cyan: #88c0d0;
 }
 
 /* Tokyo Night. */
-[data-palette-dark="tokyo-night"] {
-  --pal-dark-bg: #1a1b26;
-  --pal-dark-fg: #c0caf5;
-  --pal-dark-accent: #7aa2f7;
-  --pal-dark-red: #f7768e;
-  --pal-dark-green: #9ece6a;
-  --pal-dark-yellow: #e0af68;
-  --pal-dark-blue: #7aa2f7;
-  --pal-dark-magenta: #bb9af7;
-  --pal-dark-cyan: #7dcfff;
+[data-palette="tokyo-night"] {
+  --pal-bg: #1a1b26;
+  --pal-fg: #c0caf5;
+  --pal-accent: #7aa2f7;
+  --pal-red: #f7768e;
+  --pal-green: #9ece6a;
+  --pal-yellow: #e0af68;
+  --pal-blue: #7aa2f7;
+  --pal-magenta: #bb9af7;
+  --pal-cyan: #7dcfff;
 }
 
 /* Catppuccin Mocha. */
-[data-palette-dark="catppuccin-mocha"] {
-  --pal-dark-bg: #1e1e2e;
-  --pal-dark-fg: #cdd6f4;
-  --pal-dark-accent: #cba6f7;
-  --pal-dark-red: #f38ba8;
-  --pal-dark-green: #a6e3a1;
-  --pal-dark-yellow: #f9e2af;
-  --pal-dark-blue: #89b4fa;
-  --pal-dark-magenta: #f5c2e7;
-  --pal-dark-cyan: #94e2d5;
+[data-palette="catppuccin-mocha"] {
+  --pal-bg: #1e1e2e;
+  --pal-fg: #cdd6f4;
+  --pal-accent: #cba6f7;
+  --pal-red: #f38ba8;
+  --pal-green: #a6e3a1;
+  --pal-yellow: #f9e2af;
+  --pal-blue: #89b4fa;
+  --pal-magenta: #f5c2e7;
+  --pal-cyan: #94e2d5;
 }
 
 /* One Dark. */
-[data-palette-dark="one-dark"] {
-  --pal-dark-bg: #282c34;
-  --pal-dark-fg: #abb2bf;
-  --pal-dark-accent: #61afef;
-  --pal-dark-red: #e06c75;
-  --pal-dark-green: #98c379;
-  --pal-dark-yellow: #e5c07b;
-  --pal-dark-blue: #61afef;
-  --pal-dark-magenta: #c678dd;
-  --pal-dark-cyan: #56b6c2;
+[data-palette="one-dark"] {
+  --pal-bg: #282c34;
+  --pal-fg: #abb2bf;
+  --pal-accent: #61afef;
+  --pal-red: #e06c75;
+  --pal-green: #98c379;
+  --pal-yellow: #e5c07b;
+  --pal-blue: #61afef;
+  --pal-magenta: #c678dd;
+  --pal-cyan: #56b6c2;
 }

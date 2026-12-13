@@ -791,8 +791,8 @@ select.t-chip {
 }
 
 /* A palette shown as a strip of its colours, to choose it from a list or a menu:
-   <span class="t-swatches" data-palette-dark="dracula"></span> (or data-palette-light for a light one), which
-   swatches(id) makes. Its background first and wider, then its words, accent and the six colours. */
+   <span class="t-swatches" data-palette="dracula"></span>, which swatches(id) makes. Its colours are the
+   palette's own, whatever the page's theme. Its background first and wider, then its words, accent and the six colours. */
 .t-swatches {
   flex: none;
   display: inline-flex;
@@ -821,39 +821,15 @@ select.t-chip {
   }
 }
 
-.t-swatches[data-palette-dark] {
-  --sw-bg: var(--pal-dark-bg);
-  --sw-fg: var(--pal-dark-fg);
-  --sw-accent: var(--pal-dark-accent);
-  --sw-red: var(--pal-dark-red);
-  --sw-green: var(--pal-dark-green);
-  --sw-yellow: var(--pal-dark-yellow);
-  --sw-blue: var(--pal-dark-blue);
-  --sw-magenta: var(--pal-dark-magenta);
-  --sw-cyan: var(--pal-dark-cyan);
-}
-
-.t-swatches[data-palette-light] {
-  --sw-bg: var(--pal-light-bg);
-  --sw-fg: var(--pal-light-fg);
-  --sw-accent: var(--pal-light-accent);
-  --sw-red: var(--pal-light-red);
-  --sw-green: var(--pal-light-green);
-  --sw-yellow: var(--pal-light-yellow);
-  --sw-blue: var(--pal-light-blue);
-  --sw-magenta: var(--pal-light-magenta);
-  --sw-cyan: var(--pal-light-cyan);
-}
-
-.t-swatches > i:nth-child(1) { background: var(--sw-bg); }
-.t-swatches > i:nth-child(2) { background: var(--sw-fg); }
-.t-swatches > i:nth-child(3) { background: var(--sw-accent); }
-.t-swatches > i:nth-child(4) { background: var(--sw-red); }
-.t-swatches > i:nth-child(5) { background: var(--sw-green); }
-.t-swatches > i:nth-child(6) { background: var(--sw-yellow); }
-.t-swatches > i:nth-child(7) { background: var(--sw-blue); }
-.t-swatches > i:nth-child(8) { background: var(--sw-magenta); }
-.t-swatches > i:nth-child(9) { background: var(--sw-cyan); }
+.t-swatches > i:nth-child(1) { background: var(--pal-bg); }
+.t-swatches > i:nth-child(2) { background: var(--pal-fg); }
+.t-swatches > i:nth-child(3) { background: var(--pal-accent); }
+.t-swatches > i:nth-child(4) { background: var(--pal-red); }
+.t-swatches > i:nth-child(5) { background: var(--pal-green); }
+.t-swatches > i:nth-child(6) { background: var(--pal-yellow); }
+.t-swatches > i:nth-child(7) { background: var(--pal-blue); }
+.t-swatches > i:nth-child(8) { background: var(--pal-magenta); }
+.t-swatches > i:nth-child(9) { background: var(--pal-cyan); }
 
 .t-dot {
   flex: none;

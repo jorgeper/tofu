@@ -1,24 +1,26 @@
 import { expect, test } from "bun:test";
-import { DEFAULT_PALETTES, PALETTES } from "../src/palettes.ts";
+import { DEFAULT_PALETTE, PALETTES } from "../src/palettes.ts";
 
-// The palettes (--t-pal-*): every one listed has its colours in tokens.css, for its own mode, and no more are there.
+// The palettes (--t-pal-*): every one listed has its colours in tokens.css, and no more are there.
 
 const css = (await Bun.file(new URL("../src/tokens.css", import.meta.url)).text()).replaceAll("\r\n", "\n");
 const KEYS = ["bg", "fg", "accent", "red", "green", "yellow", "blue", "magenta", "cyan"];
 
-test("every palette listed has its nine colours in tokens.css, for its mode", () => {
+test("every palette listed has its nine colours in tokens.css", () => {
   for (const p of PALETTES) {
-    const block = css.match(new RegExp(`\\[data-palette-${p.mode}="${p.id}"\\] \\{([^}]*)\\}`));
+    const block = css.match(new RegExp(`\\[data-palette="${p.id}"\\] \\{([^}]*)\\}`));
     expect(block, `${p.id} has a block`).not.toBeNull();
-    for (const k of KEYS) expect(block![1], `${p.id}: ${k}`).toMatch(new RegExp(`--pal-${p.mode}-${k}: #[0-9a-f]{6};`));
+    for (const k of KEYS) expect(block![1], `${p.id}: ${k}`).toMatch(new RegExp(`--pal-${k}: #[0-9a-f]{6};`));
   }
-  const named = [...css.matchAll(/\[data-palette-(dark|light)="([\w-]+)"\]/g)].map((m) => `${m[1]}:${m[2]}`);
-  expect(named.sort()).toEqual(PALETTES.map((p) => `${p.mode}:${p.id}`).sort());
+  const named = [...css.matchAll(/\[data-palette="([\w-]+)"\]/g)].map((m) => m[1]);
+  expect(named.sort()).toEqual(PALETTES.map((p) => p.id).sort());
 });
 
-test("the defaults are a dark and a light palette, and are what a page without a choice gets", () => {
-  for (const mode of ["dark", "light"] as const) {
-    expect(PALETTES.find((p) => p.id === DEFAULT_PALETTES[mode])?.mode).toBe(mode);
-    expect(css).toContain(`:root:not([data-palette-${mode}]),\n[data-palette-${mode}="${DEFAULT_PALETTES[mode]}"]`);
-  }
+test("the default is what a page without a choice gets", () => {
+  expect(PALETTES.some((p) => p.id === DEFAULT_PALETTE)).toBe(true);
+  expect(css).toContain(`:root:not([data-palette]),\n[data-palette="${DEFAULT_PALETTE}"]`);
+});
+
+test("on a light page the colours are a shade darker, and in dark as they are", () => {
+  for (const k of KEYS.slice(2)) expect(css).toContain(`--t-pal-${k}: light-dark(color-mix(in srgb, var(--pal-${k}) 58%, #000), var(--pal-${k}));`);
 });

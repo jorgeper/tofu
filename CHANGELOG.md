@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Breaking
+
+- One palette for both modes, instead of one for dark and one for light: `setPalette(id)` and `data-palette` on
+  `<html>` replace `setPalettes({ dark, light })`, `data-palette-dark` and `data-palette-light`, and
+  `DEFAULT_PALETTES` is now `DEFAULT_PALETTE`. Gruvbox Light and Solarized Light are gone, and a palette has no
+  `mode`. On a light page the palette's accent and six colours (`--t-pal-*`) are a shade darker, so chips in
+  them can be read there. An app that used 0.23.0's palettes calls `setPalette` with the one palette instead.
+
 ### Added
 
 - Density: `<html data-density="compact">` or `"dense"` leaves less room around everything, to fit more on
