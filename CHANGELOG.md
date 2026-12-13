@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.24.0 (2026-12-13)
+
 ### Breaking
 
 - One palette for both modes, instead of one for dark and one for light: `setPalette(id)` and `data-palette` on
