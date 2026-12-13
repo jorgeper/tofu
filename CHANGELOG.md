@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.26.0 (2026-12-13)
+
 ### Added
 
 - In compact and dense, corners get a little smaller with the room around things, and buttons and segmented
