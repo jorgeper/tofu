@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.27.0 (2026-12-13)
+
 ### Added
 
 - With a mouse or a trackpad, compact and dense make buttons and rows shorter too: the least height of a thing
