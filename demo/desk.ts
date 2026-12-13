@@ -82,6 +82,9 @@ function changed() {
   drawer.redraw();
 }
 
+/** The arrangement Settings kept, to bring back. */
+let keptLayout: unknown = null;
+
 const pages = (ref: PageRef): PageView | null => {
   switch (ref.kind) {
     case "journal":
@@ -131,7 +134,12 @@ const pages = (ref: PageRef): PageView | null => {
         draw: () => {
           const reset = make("button", "t-row", "Reset the layout");
           reset.addEventListener("click", () => desk.reset());
-          return [group(toggle("Latin names", prefs.latin, () => ((prefs.latin = !prefs.latin), changed()))), make("div", "desk-gap"), group(reset)];
+          // An arrangement kept and brought back: what an app builds named layouts on.
+          const keep = make("button", "t-row", "Keep this layout");
+          keep.addEventListener("click", () => (keptLayout = desk.arrangement));
+          const back = make("button", "t-row", "Bring the kept layout back");
+          back.addEventListener("click", () => keptLayout && desk.arrangeAs(keptLayout));
+          return [group(toggle("Latin names", prefs.latin, () => ((prefs.latin = !prefs.latin), changed()))), make("div", "desk-gap"), group(keep, back, reset)];
         },
       };
   }

@@ -10,6 +10,10 @@
   an equal share of the whole row, so three columns are made equal in two drags. A stop right where the drag
   began holds nothing back until the gap has been away and comes back. Alt held: no stops, as before. Nothing
   to change in an app.
+- An app can keep the desk's arrangement and bring it back: `desk.arrangement` gives it (which pages are in
+  the grid, where, how big, and the pages each one holds), plain enough for JSON, and `desk.arrangeAs(kept)`
+  puts the desk in one at once, with no reload. So an app can save arrangements under names and switch
+  between them.
 
 ## 0.22.0 (2026-12-12)
 

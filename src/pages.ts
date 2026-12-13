@@ -428,6 +428,10 @@ export type DeskOptions = {
   min?: number;
 };
 
+/** A desk's arrangement, as desk.arrangement gives it and desk.arrangeAs() takes it: the tree of pages (the
+ *  main page is "main"), how big each page and split is beside its neighbours, and each page's pages. */
+export type Arrangement = { root: GridNode | null; w: Weights; stacks: Record<string, PageRef[]>; next: number };
+
 /** What is dragged: a page in the grid by its id, or a stack that is not in it yet, which a press without a
  *  drag puts at `target` (at the right edge without one). */
 type Carry = { id?: string; stack?: PageRef[]; target?: Target; title: string; icon?: PageIcon };
@@ -934,12 +938,31 @@ export class Desk extends EventTarget {
     this.dispatchEvent(new Event("change"));
   }
 
+  /** The arrangement as it is now: the tree, how big each part is beside its neighbours, and each page's pages.
+   *  A copy, plain enough for JSON: an app keeps it (under a name, say) and gives it back to arrangeAs(). */
+  get arrangement(): Arrangement {
+    const stacks: Record<string, PageRef[]> = {};
+    for (const id of leaves(this.#grid.root)) if (id !== MAIN) stacks[id] = this.#frames.get(id)!.stack.map((r) => ({ ...r }));
+    return JSON.parse(JSON.stringify({ root: this.#grid.root, w: this.#w, stacks, next: this.#next })) as Arrangement;
+  }
+
+  /** Puts the grid in an arrangement that arrangement() gave, at once: the pages of now go, and its pages are
+   *  drawn where it has them, as big as it has them. What is not an arrangement leaves the main page alone,
+   *  as reset() does; a page whose stack is not one is left out. It is kept, and "change" is sent. */
+  arrangeAs(kept: unknown) {
+    if (this.#arr) this.#endArrange();
+    this.restore();
+    for (const id of [...this.#frames.keys()]) if (id !== MAIN) this.#frames.delete(id);
+    this.#grid = { root: MAIN };
+    this.#w = {};
+    this.#take(kept);
+    this.#settle();
+  }
+
   #save() {
     if (!this.#o.key) return;
-    const stacks: Record<string, PageRef[]> = {};
-    for (const id of leaves(this.#grid.root)) if (id !== MAIN) stacks[id] = this.#frames.get(id)!.stack;
     try {
-      localStorage.setItem(this.#o.key, JSON.stringify({ root: this.#grid.root, w: this.#w, stacks, next: this.#next }));
+      localStorage.setItem(this.#o.key, JSON.stringify(this.arrangement));
     } catch {
       // No storage: kept until the page is loaded again.
     }
@@ -947,13 +970,17 @@ export class Desk extends EventTarget {
 
   #load() {
     if (!this.#o.key) return;
-    let kept: { root?: unknown; w?: unknown; stacks?: unknown; next?: unknown } | null = null;
     try {
-      kept = JSON.parse(localStorage.getItem(this.#o.key) ?? "null");
+      this.#take(JSON.parse(localStorage.getItem(this.#o.key) ?? "null"));
     } catch {
-      return;
+      // Nothing kept that can be read: the main page alone.
     }
-    if (!kept || typeof kept !== "object") return;
+  }
+
+  /** Makes the grid from a kept arrangement, over the main page alone. */
+  #take(raw: unknown) {
+    if (!raw || typeof raw !== "object") return;
+    const kept = raw as { root?: unknown; w?: unknown; stacks?: unknown; next?: unknown };
     const stacks = kept.stacks && typeof kept.stacks === "object" ? (kept.stacks as Record<string, unknown>) : {};
     const good = (s: unknown): s is PageRef[] => Array.isArray(s) && s.length > 0 && s.every((r) => r && typeof r === "object" && typeof (r as PageRef).kind === "string");
     let grid: Grid = { root: normalize(kept.root) };
@@ -971,19 +998,20 @@ export class Desk extends EventTarget {
     if (fixed !== null) classes.add(fixed);
     for (const id of leaves(grid.root)) {
       if (id === MAIN) continue;
-      const cls = firstClass(this.#o.pages, stacks[id] as PageRef[]);
+      const stack = (stacks[id] as PageRef[]).map((r) => (typeof r.about === "string" ? { kind: r.kind, about: r.about } : { kind: r.kind }));
+      const cls = firstClass(this.#o.pages, stack);
       if (cls !== null && classes.has(cls)) {
         grid = remove(grid, id);
         continue;
       }
       if (cls !== null) classes.add(cls);
-      this.#frames.set(id, this.#frame(id, stacks[id] as PageRef[]));
+      this.#frames.set(id, this.#frame(id, stack));
     }
     this.#grid = grid;
     if (kept.w && typeof kept.w === "object") for (const [k, v] of Object.entries(kept.w)) if (typeof v === "number" && v > 0) this.#w[k] = v;
     const next = Number(kept.next);
     const most = leaves(grid.root).reduce((m, id) => Math.max(m, Number(/^p(\d+)$/.exec(id)?.[1] ?? 0)), 0);
-    this.#next = Math.max(Number.isFinite(next) ? next : 1, most + 1);
+    this.#next = Math.max(Number.isFinite(next) ? next : 1, most + 1, this.#next);
   }
 
   // --- arranging, as Black Sun's arrange view: tiles, the parts of the one under the pointer, and the landing ---
