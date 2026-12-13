@@ -70,19 +70,20 @@
 
   /* A palette: a named set of colours, like a terminal's theme, for what is told apart by its colour (a chip
      for each kind of thing). The app picks one with data-palette on <html> (setPalette()), and it is used in
-     light and in dark; each palette's colours are at the end of this file, Black Sun when none is picked. The
-     palettes are made for a dark page, so on a light one the accent and the six colours are a shade darker, to
-     be read there. They are as their makers gave them otherwise, and tests/contrast.test.ts does not check
+     light and in dark; each palette's colours are at the end of this file, Tofu when none is picked. Tofu is
+     tofu's own colours, for light and for dark. The others are made for a dark page, so on a light one their
+     accent and six colours are a shade darker, to be read there (a palette that gives its own light colours,
+     --pal-light-*, has those instead). They are as their makers gave them otherwise, and tests/contrast.test.ts does not check
      them: use them for chips and marks, not for words a person reads at length. */
-  --t-pal-bg: var(--pal-bg);
-  --t-pal-fg: var(--pal-fg);
-  --t-pal-accent: light-dark(color-mix(in srgb, var(--pal-accent) 58%, #000), var(--pal-accent));
-  --t-pal-red: light-dark(color-mix(in srgb, var(--pal-red) 58%, #000), var(--pal-red));
-  --t-pal-green: light-dark(color-mix(in srgb, var(--pal-green) 58%, #000), var(--pal-green));
-  --t-pal-yellow: light-dark(color-mix(in srgb, var(--pal-yellow) 58%, #000), var(--pal-yellow));
-  --t-pal-blue: light-dark(color-mix(in srgb, var(--pal-blue) 58%, #000), var(--pal-blue));
-  --t-pal-magenta: light-dark(color-mix(in srgb, var(--pal-magenta) 58%, #000), var(--pal-magenta));
-  --t-pal-cyan: light-dark(color-mix(in srgb, var(--pal-cyan) 58%, #000), var(--pal-cyan));
+  --t-pal-bg: light-dark(var(--pal-light-bg, var(--pal-bg)), var(--pal-bg));
+  --t-pal-fg: light-dark(var(--pal-light-fg, var(--pal-fg)), var(--pal-fg));
+  --t-pal-accent: light-dark(var(--pal-light-accent, color-mix(in srgb, var(--pal-accent) 58%, #000)), var(--pal-accent));
+  --t-pal-red: light-dark(var(--pal-light-red, color-mix(in srgb, var(--pal-red) 58%, #000)), var(--pal-red));
+  --t-pal-green: light-dark(var(--pal-light-green, color-mix(in srgb, var(--pal-green) 58%, #000)), var(--pal-green));
+  --t-pal-yellow: light-dark(var(--pal-light-yellow, color-mix(in srgb, var(--pal-yellow) 58%, #000)), var(--pal-yellow));
+  --t-pal-blue: light-dark(var(--pal-light-blue, color-mix(in srgb, var(--pal-blue) 58%, #000)), var(--pal-blue));
+  --t-pal-magenta: light-dark(var(--pal-light-magenta, color-mix(in srgb, var(--pal-magenta) 58%, #000)), var(--pal-magenta));
+  --t-pal-cyan: light-dark(var(--pal-light-cyan, color-mix(in srgb, var(--pal-cyan) 58%, #000)), var(--pal-cyan));
 
   /* Type: Nunito, soft and round like the cube, for words; Manrope Medium, clean and firm, for big titles (pages,
      sections, dialogs, status pages); and JetBrains Mono for code, all shipped with tofu (fonts.css).
@@ -182,8 +183,30 @@
 
 /* The palettes (see --t-pal-* above). Each sets its colours where its name is given: on <html> for the page, or
    on a .t-swatches strip that shows it. */
-/* Black Sun. */
+/* Tofu: tofu's own colours, each with its light and its dark value. It has no cyan, so its orange stands there. */
 :root:not([data-palette]),
+[data-palette="tofu"] {
+  --pal-bg: var(--t-bg);
+  --pal-fg: var(--t-text);
+  --pal-accent: var(--t-purple);
+  --pal-red: var(--t-danger);
+  --pal-green: var(--t-ok);
+  --pal-yellow: var(--t-warn);
+  --pal-blue: var(--t-busy);
+  --pal-magenta: var(--t-pink);
+  --pal-cyan: var(--t-orange);
+  --pal-light-bg: var(--t-bg);
+  --pal-light-fg: var(--t-text);
+  --pal-light-accent: var(--t-purple);
+  --pal-light-red: var(--t-danger);
+  --pal-light-green: var(--t-ok);
+  --pal-light-yellow: var(--t-warn);
+  --pal-light-blue: var(--t-busy);
+  --pal-light-magenta: var(--t-pink);
+  --pal-light-cyan: var(--t-orange);
+}
+
+/* Black Sun. */
 [data-palette="black-sun"] {
   --pal-bg: #131416;
   --pal-fg: #e6e6e6;

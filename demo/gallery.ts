@@ -331,7 +331,7 @@ document.querySelector("#motion-dialog")!.addEventListener("click", async () => 
 }
 
 // The palettes: a row each, its strip at the end; a tap uses it, and its row is ticked.
-let chosen = "black-sun";
+let chosen = "tofu";
 const paletteList = document.querySelector("#palettes")!;
 function drawPalettes() {
   paletteList.replaceChildren();

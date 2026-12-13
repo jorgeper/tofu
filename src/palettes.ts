@@ -8,6 +8,7 @@
 export type Palette = { id: string; name: string };
 
 export const PALETTES: readonly Palette[] = [
+  { id: "tofu", name: "Tofu" },
   { id: "black-sun", name: "Black Sun" },
   { id: "black-sun-tui", name: "Black Sun TUI" },
   { id: "monokai", name: "Monokai" },
@@ -21,7 +22,7 @@ export const PALETTES: readonly Palette[] = [
 ];
 
 /** What is used when the app picks none. */
-export const DEFAULT_PALETTE = "black-sun";
+export const DEFAULT_PALETTE = "tofu";
 
 export function paletteById(id: string): Palette | undefined {
   return PALETTES.find((p) => p.id === id);

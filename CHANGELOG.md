@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed
+
+- A palette named Tofu, with tofu's own colours (`--t-purple`, `--t-danger`, `--t-ok`, `--t-warn`, `--t-busy`,
+  `--t-pink`, and `--t-orange` in the cyan place), is now first in `PALETTES` and the default, in place of Black
+  Sun: a page with no `data-palette` has its chips as they were before palettes. Tofu keeps its own light
+  colours on a light page. A palette may now give its light colours (`--pal-light-*`); the others still get a
+  shade darker. An app that wants Black Sun says so with `setPalette("black-sun")`.
+
 ## 0.24.0 (2026-12-13)
 
 ### Breaking
