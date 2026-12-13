@@ -32,7 +32,7 @@ tofu-icon > svg {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--t-4);
-  min-height: max(34px, calc(46px * var(--t-density)));
+  min-height: max(var(--t-tap), calc(46px * var(--t-density)));
   padding: calc(12px * var(--t-density)) var(--t-4);
 }
 

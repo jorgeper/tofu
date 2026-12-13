@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+
+- With a mouse or a trackpad, compact and dense make buttons and rows shorter too: the least height of a thing
+  pressed is `--t-tap` (34px, 30px in compact, 26px in dense) and of a small button `--t-tap-small` (28px,
+  25px, 22px). A touch screen keeps 34px and 28px. An app's own buttons follow with `min-height: var(--t-tap)`.
+
 ## 0.26.0 (2026-12-13)
 
 ### Added

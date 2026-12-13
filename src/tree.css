@@ -16,7 +16,7 @@
 /* One row. Each step deeper sets it in by 20px. */
 .t-tree-row {
   gap: var(--t-2);
-  min-height: max(34px, calc(44px * var(--t-density)));
+  min-height: max(var(--t-tap), calc(44px * var(--t-density)));
   padding: 0 var(--t-3) 0 calc(var(--t-1) + var(--depth, 0) * calc(20px * var(--t-density)));
   cursor: pointer;
   user-select: none;
@@ -108,7 +108,7 @@ button.t-tree-twist:hover {
   align-items: center;
   flex-wrap: wrap;
   gap: var(--t-2);
-  min-height: max(34px, calc(40px * var(--t-density)));
+  min-height: max(var(--t-tap), calc(40px * var(--t-density)));
   padding: var(--t-1) var(--t-4) var(--t-1) calc(var(--t-1) + var(--depth, 0) * calc(20px * var(--t-density)) + 34px + var(--t-2));
   color: var(--t-muted);
   font-size: var(--t-text-md);

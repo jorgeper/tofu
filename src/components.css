@@ -185,7 +185,7 @@ tofu-shell:not(:defined) > [slot] {
   align-items: center;
   justify-content: center;
   gap: calc(6px * var(--t-density));
-  min-height: 34px;
+  min-height: var(--t-tap);
   margin: 0;
   padding: calc(7px * var(--t-density)) calc(15px * var(--t-density));
   border: 0;
@@ -251,19 +251,19 @@ tofu-shell:not(:defined) > [slot] {
 }
 
 .t-btn.small {
-  min-height: 28px;
+  min-height: var(--t-tap-small);
   padding: var(--t-1) calc(11px * var(--t-density));
   font-size: var(--t-text-sm);
 }
 
 /* A round button with only a picture in it: give it an aria-label. */
 .t-btn.icon {
-  width: 34px;
+  width: var(--t-tap);
   padding: 0;
 }
 
 .t-btn.icon.small {
-  width: 28px;
+  width: var(--t-tap-small);
 }
 
 /* A button that stays down while what it turns on is on, such as a list's edit button. */
@@ -604,7 +604,7 @@ tofu-shell:not(:defined) > [slot] {
 /* A small select, a pill the height of a small button: for the head of a card or a toolbar. */
 .t-select.small {
   width: auto;
-  min-height: 28px;
+  min-height: var(--t-tap-small);
   padding: var(--t-1) 30px var(--t-1) calc(11px * var(--t-density));
   border-radius: var(--t-r-pill);
   background-color: var(--t-raised);
@@ -936,7 +936,7 @@ select.t-chip {
   display: flex;
   align-items: center;
   gap: var(--t-2);
-  min-height: max(34px, calc(38px * var(--t-density)));
+  min-height: max(var(--t-tap), calc(38px * var(--t-density)));
   padding: calc(10px * var(--t-density)) var(--t-3) 0 calc(14px * var(--t-density));
 }
 
@@ -1038,7 +1038,7 @@ select.t-chip {
   align-items: center;
   gap: var(--t-3);
   width: 100%;
-  min-height: max(34px, calc(48px * var(--t-density)));
+  min-height: max(var(--t-tap), calc(48px * var(--t-density)));
   margin: 0;
   padding: var(--t-2) var(--t-4);
   border: 0;

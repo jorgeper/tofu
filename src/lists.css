@@ -55,7 +55,7 @@
   align-items: center;
   gap: var(--t-3);
   width: 100%;
-  min-height: max(34px, calc(52px * var(--t-density)));
+  min-height: max(var(--t-tap), calc(52px * var(--t-density)));
   margin: 0;
   padding: var(--t-2) var(--t-4);
   border: 0;
@@ -158,7 +158,7 @@
 /* The last row of a list that has more to show: "Show 20 more". */
 .t-item.more {
   justify-content: center;
-  min-height: max(34px, calc(44px * var(--t-density)));
+  min-height: max(var(--t-tap), calc(44px * var(--t-density)));
   color: var(--t-link);
   font-size: var(--t-text-md);
   font-weight: 600;
@@ -274,8 +274,8 @@
 .t-pager-page {
   display: grid;
   place-items: center;
-  min-width: 34px;
-  height: 34px;
+  min-width: var(--t-tap);
+  height: var(--t-tap);
   margin: 0;
   padding: 0 var(--t-2);
   border: 0;

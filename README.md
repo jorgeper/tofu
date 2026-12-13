@@ -113,7 +113,8 @@ three quarters of the usual room and `"dense"` a little over half. Every space t
 margin and gap of tofu's parts, is multiplied by `--t-density`, and rows shrink with it, never under 34px.
 Type and icons stay as they are. Corners get a little smaller too (the corner tokens are multiplied by
 `--t-corner`, which follows the density half as far), and buttons and segmented controls stop being pills and
-become rounded rectangles (`--t-r-btn`). The app keeps the choice and sets the attribute; space the app writes
+become rounded rectangles (`--t-r-btn`). With a mouse or a trackpad, buttons and rows also get shorter, down to
+30px in compact and 26px in dense (`--t-tap`, `--t-tap-small` for a small button); a touch screen keeps 34px. The app keeps the choice and sets the attribute; space the app writes
 out itself follows when it is a token or `calc(10px * var(--t-density))`, and a corner when it is a token or
 `calc(14px * var(--t-corner))`.
 

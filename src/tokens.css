@@ -126,6 +126,11 @@
      ends are round whatever its height. */
   --t-r-btn: var(--t-r-pill);
 
+  /* The least height of a thing that is pressed (a button, a row, a choice), and of a small button: what a
+     thumb needs. With a mouse or a trackpad it follows the density, so a desktop gets denser too. */
+  --t-tap: 34px;
+  --t-tap-small: 28px;
+
   /* The width of a page's one column. */
   --t-col: 760px;
   /* The widest an app framed in the middle of a wide screen gets (.t-app), and a sheet on one. */
@@ -180,6 +185,20 @@
 :root[data-density="dense"] {
   --t-density: 0.55;
   --t-r-btn: var(--t-r-md);
+}
+
+/* With a fine pointer (a mouse, a trackpad) nothing pressed needs a thumb's room: buttons and rows get shorter
+   with the density. A touch screen keeps 34px. */
+@media (pointer: fine) {
+  :root[data-density="compact"] {
+    --t-tap: 30px;
+    --t-tap-small: 25px;
+  }
+
+  :root[data-density="dense"] {
+    --t-tap: 26px;
+    --t-tap-small: 22px;
+  }
 }
 
 :root[data-theme="light"] {
