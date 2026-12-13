@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.25.0 (2026-12-13)
+
 ### Changed
 
 - A palette named Tofu, with tofu's own colours (`--t-purple`, `--t-danger`, `--t-ok`, `--t-warn`, `--t-busy`,
