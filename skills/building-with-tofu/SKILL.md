@@ -40,6 +40,7 @@ In order, each optional:
 | The state of something that runs | `.t-dot`: `.busy`, `.warn` (waits for you), `.done`, `.danger`; `.live` while it is happening |
 | How many wait for you | `.t-count` |
 | A label on a thing | `.t-chip`: grey for a label, a colour only for a state (`.ok`, `.warn`, `.danger`) |
+| Kinds of thing told apart by colour alone (the kinds of row in a log, say) | `.t-chip` in a palette colour: `.accent`, `.red`, `.green`, `.yellow`, `.blue`, `.magenta`, `.cyan` (`--t-pal-*`). The person picks the palettes: `PALETTES` lists them, `swatches(id)` shows one, `setPalettes({ dark, light })` uses them |
 | A title over a card | `.t-group-title`, with `<small>4</small>` for a count and an icon before the words for a lock |
 | A sentence that explains a card | `.t-group-foot`, under the card, one a card |
 | Settings | `.t-group-body` of `.t-row`: a name, a few words, then a switch, a value or a chevron. `Settings`, `pageRow()`, `settingsGroup()` |

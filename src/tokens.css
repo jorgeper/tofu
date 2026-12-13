@@ -68,6 +68,22 @@
      follows a theme that changes --t-bg. */
   --t-desk: light-dark(color-mix(in srgb, var(--t-bg) 93%, #000), color-mix(in srgb, var(--t-bg) 62%, #000));
 
+  /* A palette: a named set of colours, like a terminal's theme, for what is told apart by its colour (a chip
+     for each kind of thing). The app picks one for dark and one for light, with data-palette-dark and
+     data-palette-light on <html>; each palette's colours are at the end of this file. Without them it is Black
+     Sun in dark and Solarized Light in light. A palette's colours are its own, as its makers gave them, and
+     tests/contrast.test.ts does not check them: use them for chips and marks, not for words a person reads
+     at length. */
+  --t-pal-bg: light-dark(var(--pal-light-bg), var(--pal-dark-bg));
+  --t-pal-fg: light-dark(var(--pal-light-fg), var(--pal-dark-fg));
+  --t-pal-accent: light-dark(var(--pal-light-accent), var(--pal-dark-accent));
+  --t-pal-red: light-dark(var(--pal-light-red), var(--pal-dark-red));
+  --t-pal-green: light-dark(var(--pal-light-green), var(--pal-dark-green));
+  --t-pal-yellow: light-dark(var(--pal-light-yellow), var(--pal-dark-yellow));
+  --t-pal-blue: light-dark(var(--pal-light-blue), var(--pal-dark-blue));
+  --t-pal-magenta: light-dark(var(--pal-light-magenta), var(--pal-dark-magenta));
+  --t-pal-cyan: light-dark(var(--pal-light-cyan), var(--pal-dark-cyan));
+
   /* Type: Nunito, soft and round like the cube, for words; Manrope Medium, clean and firm, for big titles (pages,
      sections, dialogs, status pages); and JetBrains Mono for code, all shipped with tofu (fonts.css).
      The device's own fonts stand in until they load. 17px is the body size: nothing a person types into is
@@ -147,4 +163,164 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+}
+
+/* The palettes (see --t-pal-* above). Each is made for dark or for light, and sets that side's colours where its
+   name is given: on <html> for the page, or on a .t-swatches strip that shows it. */
+/* Black Sun. */
+:root:not([data-palette-dark]),
+[data-palette-dark="black-sun"] {
+  --pal-dark-bg: #131416;
+  --pal-dark-fg: #e6e6e6;
+  --pal-dark-accent: #8b7cf6;
+  --pal-dark-red: #f87171;
+  --pal-dark-green: #86c98a;
+  --pal-dark-yellow: #e5c07b;
+  --pal-dark-blue: #7aa2f7;
+  --pal-dark-magenta: #c678dd;
+  --pal-dark-cyan: #56b6c2;
+}
+
+/* Black Sun TUI. */
+[data-palette-dark="black-sun-tui"] {
+  --pal-dark-bg: #17191d;
+  --pal-dark-fg: #d2d4d9;
+  --pal-dark-accent: #96b2d7;
+  --pal-dark-red: #dc8c95;
+  --pal-dark-green: #a6bd91;
+  --pal-dark-yellow: #d8be87;
+  --pal-dark-blue: #96b2d7;
+  --pal-dark-magenta: #b5a2ce;
+  --pal-dark-cyan: #8cbdc3;
+}
+
+/* Monokai. */
+[data-palette-dark="monokai"] {
+  --pal-dark-bg: #272822;
+  --pal-dark-fg: #f8f8f2;
+  --pal-dark-accent: #a6e22e;
+  --pal-dark-red: #f92672;
+  --pal-dark-green: #a6e22e;
+  --pal-dark-yellow: #e6db74;
+  --pal-dark-blue: #66d9ef;
+  --pal-dark-magenta: #ae81ff;
+  --pal-dark-cyan: #a1efe4;
+}
+
+/* Dracula. */
+[data-palette-dark="dracula"] {
+  --pal-dark-bg: #282a36;
+  --pal-dark-fg: #f8f8f2;
+  --pal-dark-accent: #bd93f9;
+  --pal-dark-red: #ff5555;
+  --pal-dark-green: #50fa7b;
+  --pal-dark-yellow: #f1fa8c;
+  --pal-dark-blue: #bd93f9;
+  --pal-dark-magenta: #ff79c6;
+  --pal-dark-cyan: #8be9fd;
+}
+
+/* Gruvbox Dark. */
+[data-palette-dark="gruvbox-dark"] {
+  --pal-dark-bg: #282828;
+  --pal-dark-fg: #ebdbb2;
+  --pal-dark-accent: #fe8019;
+  --pal-dark-red: #cc241d;
+  --pal-dark-green: #98971a;
+  --pal-dark-yellow: #d79921;
+  --pal-dark-blue: #458588;
+  --pal-dark-magenta: #b16286;
+  --pal-dark-cyan: #689d6a;
+}
+
+/* Gruvbox Light. */
+[data-palette-light="gruvbox-light"] {
+  --pal-light-bg: #fbf1c7;
+  --pal-light-fg: #3c3836;
+  --pal-light-accent: #af3a03;
+  --pal-light-red: #cc241d;
+  --pal-light-green: #98971a;
+  --pal-light-yellow: #d79921;
+  --pal-light-blue: #458588;
+  --pal-light-magenta: #b16286;
+  --pal-light-cyan: #689d6a;
+}
+
+/* Solarized Dark. */
+[data-palette-dark="solarized-dark"] {
+  --pal-dark-bg: #002b36;
+  --pal-dark-fg: #839496;
+  --pal-dark-accent: #268bd2;
+  --pal-dark-red: #dc322f;
+  --pal-dark-green: #859900;
+  --pal-dark-yellow: #b58900;
+  --pal-dark-blue: #268bd2;
+  --pal-dark-magenta: #d33682;
+  --pal-dark-cyan: #2aa198;
+}
+
+/* Solarized Light. */
+:root:not([data-palette-light]),
+[data-palette-light="solarized-light"] {
+  --pal-light-bg: #fdf6e3;
+  --pal-light-fg: #657b83;
+  --pal-light-accent: #268bd2;
+  --pal-light-red: #dc322f;
+  --pal-light-green: #859900;
+  --pal-light-yellow: #b58900;
+  --pal-light-blue: #268bd2;
+  --pal-light-magenta: #d33682;
+  --pal-light-cyan: #2aa198;
+}
+
+/* Nord. */
+[data-palette-dark="nord"] {
+  --pal-dark-bg: #2e3440;
+  --pal-dark-fg: #d8dee9;
+  --pal-dark-accent: #88c0d0;
+  --pal-dark-red: #bf616a;
+  --pal-dark-green: #a3be8c;
+  --pal-dark-yellow: #ebcb8b;
+  --pal-dark-blue: #81a1c1;
+  --pal-dark-magenta: #b48ead;
+  --pal-dark-cyan: #88c0d0;
+}
+
+/* Tokyo Night. */
+[data-palette-dark="tokyo-night"] {
+  --pal-dark-bg: #1a1b26;
+  --pal-dark-fg: #c0caf5;
+  --pal-dark-accent: #7aa2f7;
+  --pal-dark-red: #f7768e;
+  --pal-dark-green: #9ece6a;
+  --pal-dark-yellow: #e0af68;
+  --pal-dark-blue: #7aa2f7;
+  --pal-dark-magenta: #bb9af7;
+  --pal-dark-cyan: #7dcfff;
+}
+
+/* Catppuccin Mocha. */
+[data-palette-dark="catppuccin-mocha"] {
+  --pal-dark-bg: #1e1e2e;
+  --pal-dark-fg: #cdd6f4;
+  --pal-dark-accent: #cba6f7;
+  --pal-dark-red: #f38ba8;
+  --pal-dark-green: #a6e3a1;
+  --pal-dark-yellow: #f9e2af;
+  --pal-dark-blue: #89b4fa;
+  --pal-dark-magenta: #f5c2e7;
+  --pal-dark-cyan: #94e2d5;
+}
+
+/* One Dark. */
+[data-palette-dark="one-dark"] {
+  --pal-dark-bg: #282c34;
+  --pal-dark-fg: #abb2bf;
+  --pal-dark-accent: #61afef;
+  --pal-dark-red: #e06c75;
+  --pal-dark-green: #98c379;
+  --pal-dark-yellow: #e5c07b;
+  --pal-dark-blue: #61afef;
+  --pal-dark-magenta: #c678dd;
+  --pal-dark-cyan: #56b6c2;
 }

@@ -761,6 +761,100 @@ select.t-chip {
   color: var(--t-muted);
 }
 
+/* A chip in one of the palette's colours, for kinds of thing told apart by colour alone (--t-pal-*). */
+.t-chip.accent {
+  color: var(--t-pal-accent);
+}
+
+.t-chip.red {
+  color: var(--t-pal-red);
+}
+
+.t-chip.green {
+  color: var(--t-pal-green);
+}
+
+.t-chip.yellow {
+  color: var(--t-pal-yellow);
+}
+
+.t-chip.blue {
+  color: var(--t-pal-blue);
+}
+
+.t-chip.magenta {
+  color: var(--t-pal-magenta);
+}
+
+.t-chip.cyan {
+  color: var(--t-pal-cyan);
+}
+
+/* A palette shown as a strip of its colours, to choose it from a list or a menu:
+   <span class="t-swatches" data-palette-dark="dracula"></span> (or data-palette-light for a light one), which
+   swatches(id) makes. Its background first and wider, then its words, accent and the six colours. */
+.t-swatches {
+  flex: none;
+  display: inline-flex;
+  height: 18px;
+  overflow: hidden;
+  border: 0.5px solid var(--t-hair);
+  border-radius: var(--t-r-sm);
+}
+
+.t-swatches > i {
+  width: 14px;
+}
+
+.t-swatches > i:first-child {
+  width: 40px;
+}
+
+/* On a phone, narrower, so the palette's name keeps the room. */
+@media (max-width: 480px) {
+  .t-swatches > i {
+    width: 9px;
+  }
+
+  .t-swatches > i:first-child {
+    width: 22px;
+  }
+}
+
+.t-swatches[data-palette-dark] {
+  --sw-bg: var(--pal-dark-bg);
+  --sw-fg: var(--pal-dark-fg);
+  --sw-accent: var(--pal-dark-accent);
+  --sw-red: var(--pal-dark-red);
+  --sw-green: var(--pal-dark-green);
+  --sw-yellow: var(--pal-dark-yellow);
+  --sw-blue: var(--pal-dark-blue);
+  --sw-magenta: var(--pal-dark-magenta);
+  --sw-cyan: var(--pal-dark-cyan);
+}
+
+.t-swatches[data-palette-light] {
+  --sw-bg: var(--pal-light-bg);
+  --sw-fg: var(--pal-light-fg);
+  --sw-accent: var(--pal-light-accent);
+  --sw-red: var(--pal-light-red);
+  --sw-green: var(--pal-light-green);
+  --sw-yellow: var(--pal-light-yellow);
+  --sw-blue: var(--pal-light-blue);
+  --sw-magenta: var(--pal-light-magenta);
+  --sw-cyan: var(--pal-light-cyan);
+}
+
+.t-swatches > i:nth-child(1) { background: var(--sw-bg); }
+.t-swatches > i:nth-child(2) { background: var(--sw-fg); }
+.t-swatches > i:nth-child(3) { background: var(--sw-accent); }
+.t-swatches > i:nth-child(4) { background: var(--sw-red); }
+.t-swatches > i:nth-child(5) { background: var(--sw-green); }
+.t-swatches > i:nth-child(6) { background: var(--sw-yellow); }
+.t-swatches > i:nth-child(7) { background: var(--sw-blue); }
+.t-swatches > i:nth-child(8) { background: var(--sw-magenta); }
+.t-swatches > i:nth-child(9) { background: var(--sw-cyan); }
+
 .t-dot {
   flex: none;
   display: inline-block;

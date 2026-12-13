@@ -14,6 +14,13 @@
   the grid, where, how big, and the pages each one holds), plain enough for JSON, and `desk.arrangeAs(kept)`
   puts the desk in one at once, with no reload. So an app can save arrangements under names and switch
   between them.
+- Palettes: twelve named colour sets, like a terminal's themes (Black Sun, Black Sun TUI, Monokai, Dracula,
+  Gruvbox Dark and Light, Solarized Dark and Light, Nord, Tokyo Night, Catppuccin Mocha, One Dark), for things
+  told apart by their colour. The `--t-pal-*` tokens (bg, fg, accent, red, green, yellow, blue, magenta, cyan)
+  and chips in them (`.t-chip.red` and the rest) follow the palette chosen for the page's mode:
+  `setPalettes({ dark, light })` picks one for dark and one for light, Black Sun and Solarized Light when none
+  is picked. `PALETTES` lists them, and `swatches(id)` (`.t-swatches`) shows one as a strip of its colours,
+  for a list to choose from. Nothing to change in an app.
 
 ## 0.22.0 (2026-12-12)
 

@@ -1,6 +1,6 @@
 /* The components page: its colour swatches, and what its example buttons do. */
 
-import { ask, askText, copy, type DictationSource, drawPager, icons, pick as pickOne, Settings, settingsGroup, Sheet, type TofuDictate, type TofuTree, toast, viewImage } from "../src/index.ts";
+import { ask, askText, copy, PALETTES, setPalettes, swatches as paletteStrip, type DictationSource, drawPager, icons, pick as pickOne, Settings, settingsGroup, Sheet, type TofuDictate, type TofuTree, toast, viewImage } from "../src/index.ts";
 import { addFolder, loadAll, loadFolders } from "./folders.ts";
 import { motionChoice, showMarkup } from "./common.ts";
 
@@ -329,3 +329,41 @@ document.querySelector("#motion-dialog")!.addEventListener("click", async () => 
 
   tree("#tree-column").load = loadAll;
 }
+
+// The palettes: a row each, its strip at the end; a tap uses it for its mode, and its row is ticked.
+const chosen: Record<"dark" | "light", string> = { dark: "black-sun", light: "solarized-light" };
+const paletteList = document.querySelector("#palettes")!;
+function drawPalettes() {
+  paletteList.replaceChildren();
+  for (const p of PALETTES) {
+    const li = document.createElement("li");
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "t-item";
+    const lead = document.createElement("span");
+    lead.className = "t-item-lead";
+    if (chosen[p.mode] === p.id) {
+      const tick = document.createElement("tofu-icon");
+      tick.setAttribute("name", "check");
+      lead.append(tick);
+    }
+    const main = document.createElement("span");
+    main.className = "t-item-main";
+    const title = document.createElement("span");
+    title.className = "t-item-title";
+    title.textContent = p.name;
+    main.append(title);
+    const end = document.createElement("span");
+    end.className = "t-item-end";
+    end.append(p.mode === "light" ? "light " : "", paletteStrip(p.id));
+    row.append(lead, main, end);
+    row.addEventListener("click", () => {
+      chosen[p.mode] = p.id;
+      setPalettes(chosen);
+      drawPalettes();
+    });
+    li.append(row);
+    paletteList.append(li);
+  }
+}
+drawPalettes();
