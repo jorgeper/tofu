@@ -312,3 +312,28 @@ export function snap(delta: number, at: number, lines: number[], reach = SNAP): 
   }
   return best;
 }
+
+/** A move of a dragged gap that leaves one of its two neighbours as big as others: by, how far the gap moves
+ *  from where the drag began; like, which of the split's items are then the same size (by their place in it). */
+export type Alike = { by: number; like: number[] };
+
+/** The moves of the gap between items i and i + 1 of a split that make sizes equal, so its items are easily
+ *  made the same width (or height). sizes: every item's size (px) when the drag begins; only the two beside
+ *  the gap change, and their sum stays. One of the two becomes as big as another item (like: that item), the
+ *  two become as big as each other (like: both), or, with three items or more, one of the two takes an equal
+ *  share of the whole split (like: itself), which is the first step to making them all the same. */
+export function alike(sizes: number[], i: number): Alike[] {
+  const a = sizes[i];
+  const b = sizes[i + 1];
+  if (a === undefined || b === undefined) return [];
+  const out: Alike[] = [{ by: (b - a) / 2, like: [i, i + 1] }];
+  sizes.forEach((s, j) => {
+    if (j === i || j === i + 1) return;
+    out.push({ by: s - a, like: [j] }, { by: b - s, like: [j] });
+  });
+  if (sizes.length > 2) {
+    const even = sizes.reduce((t, s) => t + s, 0) / sizes.length;
+    out.push({ by: even - a, like: [i] }, { by: b - even, like: [i + 1] });
+  }
+  return out;
+}

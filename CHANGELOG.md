@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- The desk's pages are easily made the same size: a gap dragged to within 8px of where one of its two
+  neighbours is as wide (or as tall) as another page of the same row or column stops there, exactly, and the
+  page it is now like is outlined. It also stops where the two are as big as each other, and where one takes
+  an equal share of the whole row, so three columns are made equal in two drags. A stop right where the drag
+  began holds nothing back until the gap has been away and comes back. Alt held: no stops, as before. Nothing
+  to change in an app.
+
 ## 0.22.0 (2026-12-12)
 
 ### Added

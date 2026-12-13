@@ -1,7 +1,7 @@
 // The grid's model, with the cases of Black Sun's own tests (mods/side-by-side/tests/model.test.js), where it
 // was first written for terminals.
 import { expect, test } from "bun:test";
-import { add, gapAt, geometry, has, hit, landing, leaves, normalize, place, prune, remove, resize, share, simplify, snap, STRIP, zones, type Grid, type GridNode, type Target } from "../src/grid.ts";
+import { add, alike, gapAt, geometry, has, hit, landing, leaves, normalize, place, prune, remove, resize, share, simplify, snap, STRIP, zones, type Grid, type GridNode, type Target } from "../src/grid.ts";
 
 // A tree written short: R(...) a row, C(...) a column; ids n1, n2, ... outermost first, in reading order.
 type Short = string | { dir: "row" | "col"; items: Short[] };
@@ -239,4 +239,42 @@ test("snap: a dragged gap takes the line of another gap it comes near, and leave
   // A gap brought into line is in line to well under a pixel, whatever the room.
   const [x] = resize([811, 1203], [1, 1], snap(-97, 811, [707.3]));
   expect(Math.abs((x / 2) * 2014 - 707.3)).toBeLessThan(0.05);
+});
+
+test("alike: the moves of a gap that make its neighbours the same size as others in the split", () => {
+  const by = (sizes: number[], i: number) => alike(sizes, i).map((s) => [Math.round(s.by * 10) / 10, s.like]);
+  // Two columns: only the middle, where both are the same.
+  expect(by([300, 500], 0)).toEqual([[100, [0, 1]]]);
+  // Three, dragging the first gap: the two as big as each other, either as big as the third, and either at a
+  // third of the whole.
+  expect(by([300, 500, 400], 0)).toEqual([
+    [100, [0, 1]],
+    [100, [2]],
+    [100, [2]],
+    [100, [0]],
+    [100, [1]],
+  ]);
+  expect(by([200, 500, 350], 0)).toEqual([
+    [150, [0, 1]],
+    [150, [2]],
+    [150, [2]],
+    [150, [0]],
+    [150, [1]],
+  ]);
+  expect(by([200, 600, 400], 1)).toEqual([
+    [-100, [1, 2]],
+    [-400, [0]],
+    [200, [0]],
+    [-200, [1]],
+    [0, [2]],
+  ]);
+  // The first step to three equal columns: the first takes a third, then the second gap finds the middle.
+  const third = alike([200, 600, 400], 0).find((s) => s.like.length === 1 && s.like[0] === 0 && s.by === 200);
+  expect(third).toBeDefined();
+  expect(by([400, 400, 400], 1)[0]).toEqual([0, [1, 2]]);
+  // Used with snap(): the gap takes the nearest of them within reach.
+  const stops = alike([300, 500, 420], 0).map((s) => 300 + s.by);
+  expect(snap(99, 300, stops)).toBe(100);
+  expect(snap(117, 300, stops)).toBe(120);
+  expect(alike([300], 0)).toEqual([]);
 });

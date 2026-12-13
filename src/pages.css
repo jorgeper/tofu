@@ -386,6 +386,25 @@
   background: var(--t-accent);
 }
 
+/* Over a page (or a group of them) that a dragged gap just made the same size as its neighbour: it shows
+   which ones are now alike. */
+.t-desk-like {
+  position: absolute;
+  z-index: 4;
+  box-sizing: border-box;
+  border: 2px solid var(--t-accent);
+  border-radius: var(--t-r-md);
+  background: var(--t-accent-soft);
+  pointer-events: none;
+  animation: t-like-in var(--t-dur-1) var(--t-ease);
+}
+
+@keyframes t-like-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* The arrange view, over the grid: the pages as tiles; while one is carried, the parts of the tile under the
    pointer outlined faintly (the one a drop takes stronger), and the page drawn where it would land. */
 .t-arrange {

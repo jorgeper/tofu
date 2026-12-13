@@ -39,7 +39,7 @@
 import { icon } from "./icon.ts";
 import type { IconName } from "./icons.ts";
 import { classOf, classTail, firstClass, stackClass } from "./page-class.ts";
-import { add, geometry, hit, inside, isSplit, landing, leaves, nodeKey, normalize, place, remove, resize, share, snap, zones, type Box, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
+import { add, alike, geometry, hit, inside, isSplit, landing, leaves, nodeKey, normalize, place, remove, resize, share, snap, SNAP, zones, type Box, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
 
 export type PageRef = { kind: string; about?: string };
 
@@ -824,13 +824,46 @@ export class Desk extends EventTarget {
       const others = [...this.element.querySelectorAll<HTMLElement>(".t-desk-gap")]
         .filter((g) => g !== gap && g.getAttribute("aria-orientation") === gap.getAttribute("aria-orientation") && !a.contains(g) && !b.contains(g))
         .map((g) => ({ gap: g, at: where(g) }));
-      const lines = others.map((o) => o.at);
+      // And where one of the two neighbours is as wide (or as tall) as others in its split, so they are
+      // easily made the same size: the ones it is then like are outlined.
+      const items = [...gap.parentElement!.children].filter((c): c is HTMLElement => !c.classList.contains("t-desk-gap"));
+      const sizes = alike(
+        items.map((c) => (row ? c.getBoundingClientRect().width : c.getBoundingClientRect().height)),
+        items.indexOf(a),
+      ).map((s) => ({ at: at + s.by, like: s.like.map((i) => items[i]!) }));
+      const lit = new Map<HTMLElement, HTMLElement>();
+      const light = (on: Set<HTMLElement>) => {
+        const desk = this.element.getBoundingClientRect();
+        for (const [node, mark] of lit) {
+          if (on.has(node)) continue;
+          mark.remove();
+          lit.delete(node);
+        }
+        for (const node of on) {
+          let mark = lit.get(node);
+          if (!mark) {
+            mark = el("div", "t-desk-like");
+            lit.set(node, mark);
+            this.element.append(mark);
+          }
+          const r = node.getBoundingClientRect();
+          mark.style.left = `${r.left - desk.left}px`;
+          mark.style.top = `${r.top - desk.top}px`;
+          mark.style.width = `${r.width}px`;
+          mark.style.height = `${r.height}px`;
+        }
+      };
+      // A stop right where the gap began (it was in line, or its neighbours the same size already) holds
+      // nothing back as the drag begins: it counts once the gap has been away and comes back.
+      let away = false;
       gap.setPointerCapture(event.pointerId);
       gap.classList.add("on");
       const move = (e: PointerEvent) => {
         const raw = (row ? e.clientX : e.clientY) - start;
+        if (Math.abs(raw) > SNAP) away = true;
+        const stops = [...others, ...sizes].map((o) => o.at).filter((line) => away || Math.abs(line - at) >= 0.5);
         // Alt held: the gap goes exactly where the pointer is.
-        const delta = e.altKey ? raw : snap(raw, at, lines);
+        const delta = e.altKey ? raw : snap(raw, at, stops);
         const put = (by: number) => {
           const [x, y] = resize(px, w0, by, min);
           this.#w[a.dataset.key!] = x;
@@ -843,7 +876,8 @@ export class Desk extends EventTarget {
         const reached = px[0] + delta >= min && px[1] - delta >= min;
         // On a line, it is put exactly on it: a neighbour's share is not all of its size (its border is not
         // shared out), so the gap can be a little off where the sums say, and in line means to the pixel.
-        if (delta !== raw && reached) {
+        const held = delta !== raw && reached;
+        if (held) {
           let by = delta;
           for (let i = 0; i < 3; i++) {
             const off = at + delta - where(gap);
@@ -851,12 +885,14 @@ export class Desk extends EventTarget {
             put((by += off));
           }
         }
-        // The gaps it is now in line with light up as it does.
-        for (const o of others) o.gap.classList.toggle("on", reached && Math.abs(at + delta - o.at) < 0.5);
+        // The gaps it is now in line with light up as it does, and the neighbours it made the same size.
+        for (const o of others) o.gap.classList.toggle("on", held && Math.abs(at + delta - o.at) < 0.5);
+        light(new Set(held ? sizes.filter((s) => Math.abs(at + delta - s.at) < 0.5).flatMap((s) => s.like) : []));
       };
       const up = () => {
         gap.classList.remove("on");
         for (const o of others) o.gap.classList.remove("on");
+        light(new Set());
         gap.removeEventListener("pointermove", move);
         gap.removeEventListener("pointerup", up);
         gap.removeEventListener("pointercancel", up);
