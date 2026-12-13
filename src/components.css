@@ -189,7 +189,7 @@ tofu-shell:not(:defined) > [slot] {
   margin: 0;
   padding: calc(7px * var(--t-density)) calc(15px * var(--t-density));
   border: 0;
-  border-radius: var(--t-r-pill);
+  border-radius: var(--t-r-btn);
   background: var(--btn-bg);
   color: var(--btn-fg);
   font: 500 var(--t-text-md) / 1.2 var(--t-font);
@@ -443,7 +443,7 @@ tofu-shell:not(:defined) > [slot] {
   width: max-content;
   max-width: 100%;
   padding: 2px;
-  border-radius: var(--t-r-pill);
+  border-radius: var(--t-r-btn);
   background: var(--t-surface);
 }
 
@@ -452,7 +452,7 @@ tofu-shell:not(:defined) > [slot] {
   margin: 0;
   padding: calc(5px * var(--t-density)) calc(13px * var(--t-density));
   border: 0;
-  border-radius: var(--t-r-pill);
+  border-radius: calc(var(--t-r-btn) - 2px);
   background: none;
   color: var(--t-muted);
   font: 500 14px/1.2 var(--t-font);
@@ -501,7 +501,7 @@ tofu-shell:not(:defined) > [slot] {
   z-index: -1;
   width: var(--w, 0);
   translate: var(--x, 0) 0;
-  border-radius: var(--t-r-pill);
+  border-radius: calc(var(--t-r-btn) - 2px);
   background: var(--t-raised);
   transition:
     translate calc(var(--t-dur-2) * var(--t-move)) var(--t-ease-glide),

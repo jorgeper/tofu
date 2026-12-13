@@ -113,11 +113,18 @@
   --t-5: calc(24px * var(--t-density));
   --t-6: calc(32px * var(--t-density));
 
+  /* How round corners are: 1 is the usual. It follows --t-density half as far, so corners tighten a little
+     with the room around things. A corner an app writes out follows it as calc(14px * var(--t-corner)). */
+  --t-corner: calc(0.5 + 0.5 * var(--t-density));
+
   /* Shapes. */
-  --t-r-sm: 6px;
-  --t-r-md: 12px;
-  --t-r-lg: 20px;
+  --t-r-sm: calc(6px * var(--t-corner));
+  --t-r-md: calc(12px * var(--t-corner));
+  --t-r-lg: calc(20px * var(--t-corner));
   --t-r-pill: 999px;
+  /* A button's corners: a pill at the usual density, a rounded rectangle when things are tighter, since a pill's
+     ends are round whatever its height. */
+  --t-r-btn: var(--t-r-pill);
 
   /* The width of a page's one column. */
   --t-col: 760px;
@@ -164,13 +171,15 @@
 }
 
 /* Density: less room around things, to fit more on the screen. Compact is three quarters of the usual, dense
-   a little over half. */
+   a little over half; corners get a little smaller, and buttons are rounded rectangles. */
 :root[data-density="compact"] {
   --t-density: 0.75;
+  --t-r-btn: var(--t-r-md);
 }
 
 :root[data-density="dense"] {
   --t-density: 0.55;
+  --t-r-btn: var(--t-r-md);
 }
 
 :root[data-theme="light"] {

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- In compact and dense, corners get a little smaller with the room around things, and buttons and segmented
+  controls become rounded rectangles instead of pills. `--t-corner` says how much (1 at the usual density):
+  a corner an app writes out follows as `calc(14px * var(--t-corner))`. `--t-r-btn` is a button's corner, for
+  an app's own buttons that should match tofu's.
+
 ## 0.25.0 (2026-12-13)
 
 ### Changed

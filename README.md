@@ -111,8 +111,11 @@ child with `slot="logo"` (an inline `<svg>`, say) stands in for the logo picture
 Density makes everything a little tighter, to fit more on the screen: `<html data-density="compact">` gives
 three quarters of the usual room and `"dense"` a little over half. Every space token, and every padding,
 margin and gap of tofu's parts, is multiplied by `--t-density`, and rows shrink with it, never under 34px.
-Type and icons stay as they are. The app keeps the choice and sets the attribute; space the app writes out
-itself follows when it is a token or `calc(10px * var(--t-density))`.
+Type and icons stay as they are. Corners get a little smaller too (the corner tokens are multiplied by
+`--t-corner`, which follows the density half as far), and buttons and segmented controls stop being pills and
+become rounded rectangles (`--t-r-btn`). The app keeps the choice and sets the attribute; space the app writes
+out itself follows when it is a token or `calc(10px * var(--t-density))`, and a corner when it is a token or
+`calc(14px * var(--t-corner))`.
 
 To keep a dark page from flashing light while it loads (and motion that was turned off from playing), put
 `src/theme-early.js` in the `<head>` before the stylesheets (as a plain `<script>`, or pasted inline).
