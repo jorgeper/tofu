@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- Density: `<html data-density="compact">` or `"dense"` leaves less room around everything, to fit more on
+  the screen. The space tokens and every padding, margin and gap of tofu's parts shrink (to three quarters, or
+  a little over half), and rows with them, never under 34px; type and icons stay as they are. The app keeps
+  the choice. Space the app writes out itself follows when it is a token or multiplied by `--t-density`.
+  Without the attribute nothing changes.
+
 ## 0.23.0 (2026-12-13)
 
 ### Added

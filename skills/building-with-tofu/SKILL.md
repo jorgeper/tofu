@@ -50,6 +50,7 @@ In order, each optional:
 | Nothing to show, or still loading | `.t-empty`, `.t-skeleton` |
 | Something happened | `toast()`; `.t-banner` for what stays true |
 | A colour, a size, a corner, a font | a `--t-…` token from `tokens.css`, named directly |
+| Less room around things, to fit more (a density setting) | `data-density="compact"` or `"dense"` on `<html>`. A padding, margin or gap the app writes out shrinks with the parts when it is `calc(10px * var(--t-density))` or a space token |
 | An icon | `<tofu-icon name="…">` |
 
 ## The rules

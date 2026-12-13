@@ -35,7 +35,7 @@
     </header>
 
     <nav class="demo-toc t-cluster" aria-label="Sections">
-      <a href="#colors">Colours</a> <a href="#type">Type</a> <a href="#motion">Motion</a> <a href="#icons">Icons</a> <a href="#buttons">Buttons</a>
+      <a href="#colors">Colours</a> <a href="#type">Type</a> <a href="#motion">Motion</a> <a href="#density">Density</a> <a href="#icons">Icons</a> <a href="#buttons">Buttons</a>
       <a href="#seg">Segmented</a> <a href="#fields">Fields</a> <a href="#dictation">Dictation</a> <a href="#switches">Switches</a> <a href="#chips">Chips</a>
       <a href="#cards">Cards</a> <a href="#lists">Lists</a> <a href="#tree">Tree</a> <a href="#paging">Paging</a> <a href="#progress">Progress</a>
       <a href="#details">Details</a> <a href="#rows">Rows</a> <a href="#banners">Banners</a> <a href="#empty">Empty</a>
@@ -90,6 +90,18 @@
           <button class="t-btn" type="button" id="motion-dialog">Open a dialog</button>
         </div>
         <div class="t-stack" id="motion-cards"></div>
+      </div></div>
+    </section>
+
+    <section class="demo-section" id="density">
+      <h2 class="t-section-title">Density</h2>
+      <p>How much room there is around things. <code>&lt;html data-density="compact"&gt;</code> gives three quarters of the usual room and <code>"dense"</code> a little over half, to fit more on the screen: every space token, padding, margin and gap shrinks, and rows with them down to 34px. Type and icons stay as they are. The app keeps the choice. Try it on this page.</p>
+      <div class="ex"><div class="ex-live t-stack">
+        <div class="t-seg" role="group" aria-label="Density" id="density-seg">
+          <button type="button" data-density-choice="normal" aria-pressed="true">Normal</button>
+          <button type="button" data-density-choice="compact" aria-pressed="false">Compact</button>
+          <button type="button" data-density-choice="dense" aria-pressed="false">Dense</button>
+        </div>
       </div></div>
     </section>
 

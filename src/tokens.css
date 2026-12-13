@@ -99,13 +99,18 @@
   --t-text-lg: 20px;
   --t-text-xl: 28px;
 
+  /* How much room there is around things: 1 is the usual, less fits more on the screen. Every space token and
+     every padding, margin and gap the parts write out is multiplied by it, and rows shrink with it down to
+     34px. Type, icons and what clears an icon stay as they are. Set with <html data-density="compact | dense">. */
+  --t-density: 1;
+
   /* Space, on a 4px step. */
-  --t-1: 4px;
-  --t-2: 8px;
-  --t-3: 12px;
-  --t-4: 16px;
-  --t-5: 24px;
-  --t-6: 32px;
+  --t-1: calc(4px * var(--t-density));
+  --t-2: calc(8px * var(--t-density));
+  --t-3: calc(12px * var(--t-density));
+  --t-4: calc(16px * var(--t-density));
+  --t-5: calc(24px * var(--t-density));
+  --t-6: calc(32px * var(--t-density));
 
   /* Shapes. */
   --t-r-sm: 6px;
@@ -155,6 +160,16 @@
 :root[data-motion="off"] {
   --t-motion: 0;
   --t-move: 0;
+}
+
+/* Density: less room around things, to fit more on the screen. Compact is three quarters of the usual, dense
+   a little over half. */
+:root[data-density="compact"] {
+  --t-density: 0.75;
+}
+
+:root[data-density="dense"] {
+  --t-density: 0.55;
 }
 
 :root[data-theme="light"] {

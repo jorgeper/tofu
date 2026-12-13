@@ -367,3 +367,14 @@ function drawPalettes() {
   }
 }
 drawPalettes();
+
+// Density: set on the page's root, so the whole gallery shows it. The demo does not keep it; an app does.
+const densitySeg = document.querySelector("#density-seg")!;
+densitySeg.addEventListener("click", (event) => {
+  const pressed = (event.target as Element).closest<HTMLButtonElement>("button");
+  if (!pressed) return;
+  const density = pressed.dataset.densityChoice!;
+  if (density === "normal") delete document.documentElement.dataset.density;
+  else document.documentElement.dataset.density = density;
+  for (const b of densitySeg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === pressed));
+});

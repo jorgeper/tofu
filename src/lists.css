@@ -55,7 +55,7 @@
   align-items: center;
   gap: var(--t-3);
   width: 100%;
-  min-height: 52px;
+  min-height: max(34px, calc(52px * var(--t-density)));
   margin: 0;
   padding: var(--t-2) var(--t-4);
   border: 0;
@@ -149,7 +149,7 @@
 
 /* Labels at the end of a row's second line. */
 .t-item-sub > .t-chip {
-  margin-left: 6px;
+  margin-left: calc(6px * var(--t-density));
   padding: 1px var(--t-2);
   font-size: 11px;
   vertical-align: 1px;
@@ -158,7 +158,7 @@
 /* The last row of a list that has more to show: "Show 20 more". */
 .t-item.more {
   justify-content: center;
-  min-height: 44px;
+  min-height: max(34px, calc(44px * var(--t-density)));
   color: var(--t-link);
   font-size: var(--t-text-md);
   font-weight: 600;
@@ -246,7 +246,7 @@
   align-items: center;
   gap: var(--t-2);
   margin-top: var(--t-3);
-  padding: 6px 6px 6px var(--t-4);
+  padding: calc(6px * var(--t-density)) calc(6px * var(--t-density)) calc(6px * var(--t-density)) var(--t-4);
   border-radius: var(--t-r-pill);
   background: var(--t-elevated);
   box-shadow: var(--t-shadow-lg);
@@ -338,6 +338,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: calc(6px * var(--t-density));
   margin: var(--t-4) 0;
 }

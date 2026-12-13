@@ -56,14 +56,14 @@ pre {
 }
 
 code {
-  padding: 1px 5px;
+  padding: 1px calc(5px * var(--t-density));
   border-radius: var(--t-r-sm);
   background: var(--t-code);
   font-size: 0.86em;
 }
 
 kbd {
-  padding: 1px 6px;
+  padding: 1px calc(6px * var(--t-density));
   border-radius: var(--t-r-sm);
   background: var(--t-code);
   font-size: 0.86em;
@@ -71,7 +71,7 @@ kbd {
 
 pre {
   margin: 0;
-  padding: 9px 11px;
+  padding: calc(9px * var(--t-density)) calc(11px * var(--t-density));
   border-radius: var(--t-r-md);
   background: var(--t-pre);
   overflow-x: auto;

@@ -108,6 +108,12 @@ The shell takes more when an app needs it: `compact` keeps a short row of pages 
 child with `slot="logo"` (an inline `<svg>`, say) stands in for the logo picture, and a child with
 `slot="brand"` (an `<a>` or a `<button>`) stands in for the whole name.
 
+Density makes everything a little tighter, to fit more on the screen: `<html data-density="compact">` gives
+three quarters of the usual room and `"dense"` a little over half. Every space token, and every padding,
+margin and gap of tofu's parts, is multiplied by `--t-density`, and rows shrink with it, never under 34px.
+Type and icons stay as they are. The app keeps the choice and sets the attribute; space the app writes out
+itself follows when it is a token or `calc(10px * var(--t-density))`.
+
 To keep a dark page from flashing light while it loads (and motion that was turned off from playing), put
 `src/theme-early.js` in the `<head>` before the stylesheets (as a plain `<script>`, or pasted inline).
 Don't add a `<meta name="theme-color">` of your own; tofu sets it.

@@ -22,9 +22,9 @@
   align-items: center;
   gap: var(--t-2);
   min-width: 0;
-  min-height: 40px;
+  min-height: max(34px, calc(40px * var(--t-density)));
   margin: 0;
-  padding: 4px var(--t-3) 4px 4px;
+  padding: calc(4px * var(--t-density)) var(--t-3) calc(4px * var(--t-density)) calc(4px * var(--t-density));
   border: 0;
   border-radius: var(--t-r-pill);
   background: var(--t-surface);
@@ -193,7 +193,7 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: var(--t-2);
-  min-height: 40px;
+  min-height: max(34px, calc(40px * var(--t-density)));
   padding: var(--t-3) var(--t-4) var(--t-2);
 }
 
@@ -225,8 +225,8 @@
   gap: 2px;
   max-width: 100%;
   min-height: 34px;
-  margin: 0 0 0 -6px;
-  padding: 0 6px 0 0;
+  margin: 0 0 0 calc(-6px * var(--t-density));
+  padding: 0 calc(6px * var(--t-density)) 0 0;
   border: 0;
   background: none;
   color: var(--t-link);
@@ -330,8 +330,8 @@
 
   /* In the column each page is its icon and its name, lit when open. */
   .t-sheet-nav .t-row {
-    min-height: 40px;
-    padding: 6px 10px;
+    min-height: max(34px, calc(40px * var(--t-density)));
+    padding: calc(6px * var(--t-density)) calc(10px * var(--t-density));
     border-radius: var(--t-r-md);
   }
 
@@ -349,7 +349,7 @@
   }
 
   .t-sheet-nav .t-row.me {
-    min-height: 56px;
+    min-height: max(34px, calc(56px * var(--t-density)));
   }
 
   .t-sheet-nav .t-row.me .t-avatar {
@@ -398,7 +398,7 @@
 
 /* You, at the top of settings: a bigger picture and name. */
 .t-row.me {
-  min-height: 72px;
+  min-height: max(34px, calc(72px * var(--t-density)));
 }
 
 .t-row.me .t-avatar {
