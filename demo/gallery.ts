@@ -1,6 +1,6 @@
 /* The components page: its colour swatches, and what its example buttons do. */
 
-import { ask, askText, copy, PALETTES, setPalette, swatches as paletteStrip, type DictationSource, drawPager, icons, pick as pickOne, Settings, settingsGroup, Sheet, type TofuDictate, type TofuTree, toast, viewImage } from "../src/index.ts";
+import { ask, askText, checklist, copy, PALETTES, setPalette, swatches as paletteStrip, type DictationSource, drawPager, icons, pick as pickOne, Settings, settingsGroup, Sheet, type TofuDictate, type TofuTree, toast, viewImage } from "../src/index.ts";
 import { addFolder, loadAll, loadFolders } from "./folders.ts";
 import { motionChoice, showMarkup } from "./common.ts";
 
@@ -378,3 +378,20 @@ densitySeg.addEventListener("click", (event) => {
   else document.documentElement.dataset.density = density;
   for (const b of densitySeg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === pressed));
 });
+
+// An answer to tick: what is sent shows as a toast, and the list locks as it was sent.
+const answer = checklist({
+  label: "Which ones get a summary?",
+  items: [
+    { text: "Weekly review", sub: "9:00" },
+    { text: "Budget check-in", sub: "11:30" },
+    { text: "Design crit", sub: "13:00" },
+    { text: "Planning", sub: "16:00" },
+  ],
+  picked: [0, 2],
+  send: (n) => (n === 0 ? "None of them" : `Summarize ${n}`),
+  all: "All",
+  clear: "Clear",
+  onSend: ({ words }) => toast(`Sent: ${words}`),
+});
+document.querySelector("#demo-answer")!.append(answer.el);

@@ -13,6 +13,7 @@ import { TofuShell } from "./shell.ts";
 import { watchTheme } from "./theme.ts";
 import { TofuTree } from "./tree.ts";
 
+export { type Answer, answerOf, type AnswerItem, type Checklist, checklist, type ChecklistOptions, joinWords } from "./answer.ts";
 export { ask, askText, type AskOptions, type AskTextOptions } from "./ask.ts";
 export { copy } from "./copy.ts";
 export { barFor, chosenWords, type EditList, editList, type EditListOptions } from "./edit.ts";

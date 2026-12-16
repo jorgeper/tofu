@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- `checklist()`: a question's answer as rows to tick, any number of them, and one button that sends them, small
+  enough for a message in a conversation. It gives back what was ticked as places in the list and as one line
+  of words ("Weekly review and Design crit"), so an app can send the answer as if it were typed. `answered()`
+  locks it as it was answered, by the list or in words typed elsewhere. `joinWords()` and `answerOf()` make
+  the line of words on their own.
+
 ## 0.28.0 (2026-12-15)
 
 ### Added

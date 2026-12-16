@@ -1,0 +1,87 @@
+/* ---------- Answer parts ----------
+   A question's answer as a small control, inside a message of a conversation or anywhere else: rows to tick
+   and a button that sends them (checklist() in answer.ts). The rows are tinted as a choice offered is
+   (--t-choice), so they stand on any surface, a message's bubble included. */
+
+.t-answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--t-2);
+  min-width: 0;
+}
+
+.t-answer-rows {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6px * var(--t-density));
+}
+
+.t-answer-row {
+  display: flex;
+  align-items: center;
+  gap: calc(10px * var(--t-density));
+  min-height: var(--t-tap);
+  padding: calc(6px * var(--t-density)) calc(12px * var(--t-density));
+  box-sizing: border-box;
+  border-radius: var(--t-r-md);
+  background: var(--t-choice);
+  color: var(--t-text);
+  font: 400 var(--t-text-md) / 1.35 var(--t-font);
+  cursor: pointer;
+}
+
+.t-answer-row:hover {
+  background: var(--t-hover);
+}
+
+.t-answer-row:has(input:checked) {
+  background: var(--t-accent-soft);
+}
+
+.t-answer-row input {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  accent-color: var(--t-accent);
+  cursor: pointer;
+}
+
+.t-answer-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.t-answer-sub {
+  flex: none;
+  color: var(--t-muted);
+  font-size: var(--t-text-sm);
+}
+
+.t-answer-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--t-2);
+}
+
+/* Answered: locked as it was sent, and the rows not ticked step back. */
+.t-answer.answered .t-answer-row {
+  cursor: default;
+}
+
+.t-answer.answered .t-answer-row:hover {
+  background: var(--t-choice);
+}
+
+.t-answer.answered .t-answer-row:has(input:checked):hover {
+  background: var(--t-accent-soft);
+}
+
+.t-answer.answered .t-answer-row:not(:has(input:checked)) {
+  opacity: 0.55;
+}
+
+.t-answer.answered input {
+  cursor: default;
+}
