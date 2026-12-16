@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### Added
+
+- A page says the size it would like when it is shown alone (Maximize): `size` on what the app says a page is.
+  `{ width: 760 }` for a text that reads well, `{ width, height: "content" }` for a box around a picture or a
+  short page, `"full"` for the whole window. It is read each time the page is drawn, so a page may say it once
+  it knows.
+- A page shown alone is resized by dragging its left, right or bottom edge, or a bottom corner; it stays
+  centred. The right and bottom edges take the arrow keys. Its head has a button that fills the window and
+  goes back, which a double-click on the head does too.
+- The size a person chose is kept, by the page's kind or the name the page gives (`size.keep`), so the next
+  page of that kind opens as the last one was left. Fit, in the head, goes back to the size the page asks for,
+  and so does a double-click on an edge. A desk with a `key` keeps the sizes in the browser; an app that keeps
+  them elsewhere reads `desk.sizes`, gives them back with `desk.sizesAs()`, and hears `"sizes"` when one
+  changes.
+- Two icons: `window-fill` and `window-fit`.
+
+### Changed
+
+- Maximize no longer covers the whole window by default. A page that says no `size` is shown 820px wide and as
+  tall as the window, centred. To keep a page as it was, give it `size: "full"`. The drawer's maximized page
+  follows the same rules.
+
 ## 0.27.0 (2026-12-13)
 
 ### Added

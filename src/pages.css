@@ -199,13 +199,24 @@
   }
 }
 
-/* The drawer's page shown over the whole window (Maximize), as a maximized page of the desk is. */
+/* The drawer's page shown alone (Maximize), as a maximized page of the desk is: see "A page shown alone". */
 @media (min-width: 820px) {
   .t-drawer.max {
-    inset: var(--t-4);
-    width: auto;
-    height: auto;
+    inset: 0;
+    width: min(var(--alone-w, 100%), calc(100% - 2 * var(--t-4)));
+    height: min(var(--alone-h, 100%), calc(100% - 2 * var(--t-4)));
+    max-width: none;
+    max-height: none;
+    margin: auto;
     border-radius: var(--t-r-md);
+    transition:
+      width var(--t-dur-2) var(--t-ease),
+      height var(--t-dur-2) var(--t-ease);
+  }
+
+  .t-drawer.max.wrap {
+    height: fit-content;
+    max-height: calc(100% - 2 * var(--t-4));
   }
 }
 
@@ -302,21 +313,113 @@
   }
 }
 
-/* A page shown alone (Maximize): over the whole window, lifted off the rest, which is dimmed under it. It stays
-   where it is in the document, so the styles of a page in the desk still reach it; the hole keeps its room. */
+/* A page shown alone (Maximize): centred over the window, lifted off the rest, which is dimmed under it. It
+   stays where it is in the document, so the styles of a page in the desk still reach it; the hole keeps its
+   room. Its size is what its page asks for or the person chose (--alone-w, --alone-h, set by pages.ts): a side
+   with none takes all the room, and no side comes nearer the window's edge than --t-4. */
 .t-desk .t-frame.max {
   position: fixed;
-  inset: var(--t-4);
+  inset: 0;
   z-index: 60;
-  width: auto;
-  height: auto;
+  width: min(var(--alone-w, 100%), calc(100% - 2 * var(--t-4)));
+  height: min(var(--alone-h, 100%), calc(100% - 2 * var(--t-4)));
   min-width: 0;
+  min-height: 0;
   max-width: none;
   max-height: none;
-  margin: 0;
+  margin: auto;
   padding: 0;
   box-shadow: var(--t-shadow-lg);
   animation: t-max-in var(--t-dur-2) var(--t-ease);
+  transition:
+    width var(--t-dur-2) var(--t-ease),
+    height var(--t-dur-2) var(--t-ease);
+}
+
+/* As tall as what is on the page (a height of "content"): a picture, a short page. */
+.t-desk .t-frame.max.wrap {
+  height: fit-content;
+  max-height: calc(100% - 2 * var(--t-4));
+}
+
+/* While an edge is dragged the box follows the pointer at once. */
+:is(.t-desk .t-frame, .t-drawer).max.sizing {
+  transition: none;
+  user-select: none;
+}
+
+/* The edges of a page shown alone: dragged to resize it. A line shows on the one under the pointer. */
+.t-alone-edge {
+  position: absolute;
+  z-index: 2;
+  touch-action: none;
+}
+
+.t-alone-edge:is(.e, .w) {
+  top: var(--t-6);
+  bottom: var(--t-3);
+  width: var(--t-2);
+  cursor: ew-resize;
+}
+
+.t-alone-edge.e {
+  right: 0;
+}
+
+.t-alone-edge.w {
+  left: 0;
+}
+
+.t-alone-edge.s {
+  right: var(--t-3);
+  bottom: 0;
+  left: var(--t-3);
+  height: var(--t-2);
+  cursor: ns-resize;
+}
+
+.t-alone-edge:is(.se, .sw) {
+  bottom: 0;
+  width: var(--t-3);
+  height: var(--t-3);
+}
+
+.t-alone-edge.se {
+  right: 0;
+  cursor: nwse-resize;
+}
+
+.t-alone-edge.sw {
+  left: 0;
+  cursor: nesw-resize;
+}
+
+.t-alone-edge:is(.e, .w, .s)::after {
+  content: "";
+  position: absolute;
+  inset: 30% 3px;
+  border-radius: 2px;
+  transition: background var(--t-dur-1);
+}
+
+.t-alone-edge.s::after {
+  inset: 3px 30%;
+}
+
+.t-alone-edge:is(:hover, :focus-visible)::after,
+.sizing > .t-alone-edge::after {
+  background: var(--t-accent);
+}
+
+.t-alone-edge:focus {
+  outline: 0;
+}
+
+/* Fit, in the head of a page shown alone at a size the person chose. */
+.t-frame-fit {
+  border: 0;
+  flex: none;
+  cursor: pointer;
 }
 
 .t-desk .t-frame.max .t-frame-head {

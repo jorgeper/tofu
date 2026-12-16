@@ -6,7 +6,11 @@
    Plants is in the grid alone: its row in the drawer points to it there. A plant chosen in it opens in place
    (the desk's `elsewhere` is null), and Pop out in the head then gives the plant a page of its own beside the
    list; from then on another plant opens in that page. A plant's row for Jobs is of a third class: it goes to
-   Jobs in the grid when it is there, and opens in place when it is not. */
+   Jobs in the grid when it is there, and opens in place when it is not.
+
+   Each page says the size it would like when it is shown alone (Maximize): the lists a narrow column, a plant
+   a box around what is on it, a plant's notes the whole window, and Settings nothing, which is a moderate
+   width. Dragged by an edge, a page keeps that size the next time. */
 
 import { Desk, Drawer, type Frame, icon, type PageRef, type PageView } from "../src/index.ts";
 
@@ -100,7 +104,7 @@ const pages = (ref: PageRef): PageView | null => {
         ],
       };
     case "plants":
-      return { title: "Plants", icon: leaf, class: "plants", draw: (f) => group(...plants.map((p) => go(f, plantName(p), p.water ? "Water today" : "", { kind: "plant", about: p.id }))) };
+      return { title: "Plants", icon: leaf, class: "plants", size: { width: 520 }, draw: (f) => group(...plants.map((p) => go(f, plantName(p), p.water ? "Water today" : "", { kind: "plant", about: p.id }))) };
     case "plant": {
       const p = plants.find((x) => x.id === ref.about);
       if (!p) return null;
@@ -108,6 +112,8 @@ const pages = (ref: PageRef): PageView | null => {
         title: plantName(p),
         icon: leaf,
         class: "plant",
+        // As tall as what is on it; every plant keeps its size under one name.
+        size: { width: 560, height: "content", keep: "plant" },
         draw: (f) => [
           group(toggle("Water today", p.water, () => ((p.water = !p.water), changed()))),
           make("div", "desk-gap"),
@@ -122,10 +128,10 @@ const pages = (ref: PageRef): PageView | null => {
       // A page that fills its frame: the notes scroll, the box to add one stays at the bottom.
       const p = plants.find((x) => x.id === ref.about);
       if (!p) return null;
-      return { title: `${plantName(p)} notes`, icon: "file-text", class: "plant", fill: true, draw: () => notesPage(p) };
+      return { title: `${plantName(p)} notes`, icon: "file-text", class: "plant", fill: true, size: "full", draw: () => notesPage(p) };
     }
     case "jobs":
-      return { title: "Jobs", icon: "check", class: "jobs", draw: () => group(...jobs.map((j) => toggle(j.what, j.done, () => ((j.done = !j.done), changed())))) };
+      return { title: "Jobs", icon: "check", class: "jobs", size: { width: 520 }, draw: () => group(...jobs.map((j) => toggle(j.what, j.done, () => ((j.done = !j.done), changed())))) };
     case "settings":
       return {
         title: "Settings",

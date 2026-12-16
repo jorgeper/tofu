@@ -23,6 +23,8 @@ const pick: Record<string, string> = {
   swap: "arrow-left-right",
   expand: "maximize-2",
   collapse: "minimize-2",
+  "window-fill": "maximize",
+  "window-fit": "minimize",
   pin: "pin",
   "pop-out": "square-arrow-out-up-right",
   "pop-in": "square-arrow-down-left",

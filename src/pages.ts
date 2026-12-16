@@ -26,8 +26,11 @@
  *  opened inside it has Pop out too: that page goes into a column beside it, and the one it came from goes back a
  *  page. Every page's head ends with the same three: Maximize, Pop out (in the drawer) or Pop back in (in the
  *  desk: the page leaves the grid and opens in the drawer, with its pages), and Close. Maximized, a page is
- *  shown alone over the whole window until Escape, the button again or a press beside it; nothing of the
- *  arrangement changes. The main page has Maximize alone. The desk
+ *  shown alone, centred over the window, until Escape, the button again or a press beside it; nothing of the
+ *  arrangement changes. It starts at the size its page asks for (PageView.size: a width that reads well for a
+ *  text, a box around a picture), is dragged by its edges, and fills the window from the button beside
+ *  Maximize or a double-click on its head; a size the person chose is kept (desk.sizes), so the next page of
+ *  its kind opens as that one was left, until Fit in the head forgets it. The main page has Maximize alone. The desk
  *  is a grid of pages: rows and columns nested as deep as wanted, gaps dragged to resize, pages moved by the
  *  dots in their heads in the arrange view (grid.ts), and closed. Its fixed page, the app's main one, is always
  *  there and has no Close; on a phone it is the only page shown, without a head. A page shown in two places
@@ -39,6 +42,7 @@
 import { icon } from "./icon.ts";
 import type { IconName } from "./icons.ts";
 import { classOf, classTail, firstClass, stackClass } from "./page-class.ts";
+import { chosen, fitOf, keepSize, keptUnder, pulled, sizesOf, type Edge, type Fit, type Kept, type PageSize, type Size, type Sizes } from "./fit.ts";
 import { add, alike, geometry, hit, inside, isSplit, landing, leaves, nodeKey, normalize, place, remove, resize, share, snap, SNAP, zones, type Box, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
 
 export type PageRef = { kind: string; about?: string };
@@ -63,6 +67,10 @@ export type PageView = {
   /** The sort of thing the page is (a list of tasks and one task: "tasks"). A class is shown in one place: see
    *  the top of this file. Without one, the page is of no class. */
   class?: string;
+  /** The size it would like when it is shown alone (Maximize): see PageSize. Without one, a moderate width and
+   *  the window's height. Read each time the page is drawn, so a page may say it once it knows (a picture, when
+   *  it has loaded). */
+  size?: PageSize;
 };
 
 /** What a ref is, or null when it is no longer there (a task deleted, say). */
@@ -81,6 +89,8 @@ export type FrameOptions = {
   end?: Tools;
   /** Told after it moved to another page. */
   onMove?: (frame: Frame) => void;
+  /** Told each time the page showing is drawn, the first time too. */
+  onShow?: (frame: Frame) => void;
   /** Asked before push() opens a page here: true when it showed the page somewhere else, so it is not opened here. */
   route?: (ref: PageRef, frame: Frame) => boolean;
 };
@@ -223,6 +233,7 @@ export class Frame {
     const top = this.#stack.at(-1);
     const view = this.view;
     this.element.classList.toggle("fill", Boolean(view?.fill));
+    this.#o.onShow?.(this);
     const got = view ? view.draw(this) : [text("p", "t-frame-gone", "This is no longer here.")];
     const nodes = Array.isArray(got) ? got : [got];
     // Drawn again with the very nodes it shows: nothing is moved, so what is in them (a frame, a video, the
@@ -256,6 +267,7 @@ export class Drawer {
   #opener: Element | null = null;
   #closing = false;
   #lifted = false;
+  #alone: Alone | null = null;
 
   constructor(options: DrawerOptions) {
     this.#o = options;
@@ -276,7 +288,7 @@ export class Drawer {
     });
     options.desk?.addEventListener("change", () => {
       // No longer a wide screen: the drawer rises from the bottom, at its own size.
-      if (!options.desk?.isWide) this.dialog.classList.remove("max");
+      if (!options.desk?.isWide) this.#unmax();
       this.#frame?.drawHead();
     });
     // A page opened in the grid whose class has no page there, and is not that of the page it was opened from.
@@ -295,13 +307,25 @@ export class Drawer {
     return this.dialog.classList.contains("max");
   }
 
-  /** Shows its page over the whole window, or (`on` false) at the drawer's own size again. On a wide screen
-   *  only; closing it ends it. */
+  /** Shows its page alone, centred over the window at the size it asks for, or (`on` false) at the drawer's
+   *  own size again. On a wide screen only; closing it ends it. */
   maximize(on = true) {
-    if (on && !(this.#o.desk?.isWide && this.isOpen)) return;
-    this.dialog.classList.toggle("max", on);
+    const desk = this.#o.desk;
+    if (on && !(desk?.isWide && this.isOpen)) return;
+    this.#unmax();
+    if (on && desk) {
+      this.dialog.classList.add("max");
+      this.#alone = new Alone(desk, this.dialog, () => this.#frame);
+      this.#alone.start();
+    }
     this.#frame?.drawHead();
     this.#frame?.head.querySelector<HTMLElement>(".t-frame-max")?.focus({ preventScroll: true });
+  }
+
+  #unmax() {
+    this.#alone?.stop();
+    this.#alone = null;
+    this.dialog.classList.remove("max");
   }
 
   /** The frame showing its pages, while it is open. */
@@ -330,6 +354,7 @@ export class Drawer {
       stack,
       end: (f) => this.#tools(f),
       onMove: (f) => this.#o.onMove?.(f),
+      onShow: () => this.#alone?.fit(),
       // A row for a page whose class is popped out: that page of the grid is pointed to, and the drawer closes.
       route: (ref) => {
         if (!this.#o.desk?.show(ref)) return false;
@@ -368,7 +393,7 @@ export class Drawer {
   }
 
   #done() {
-    this.dialog.classList.remove("max");
+    this.#unmax();
     this.#frame = null;
     this.dialog.replaceChildren();
     if (this.#opener instanceof HTMLElement && this.#opener.isConnected) this.#opener.focus({ preventScroll: true });
@@ -383,6 +408,7 @@ export class Drawer {
     const out: Node[] = [];
     const top = frame.top;
     if (desk?.isWide && top) {
+      out.push(...(this.#alone?.tools(18) ?? []));
       out.push(maxButton(this.maximized, 18, () => this.maximize(!this.maximized)));
       out.push(
         popOut(desk, frame, {
@@ -458,6 +484,9 @@ export class Desk extends EventTarget {
   #press: { carry: Carry; hooks: Hooks; x: number; y: number; edit: boolean } | null = null;
   #arrangeButtons = new Set<HTMLButtonElement>();
   #max: string | null = null;
+  #alone: Alone | null = null;
+  #alones = new Set<Alone>();
+  #sizes: Sizes = {};
   #scrim: HTMLElement;
   #hole: HTMLElement;
   /** Where a page goes that was opened in the grid, is of another class than the page it was opened from, and
@@ -611,11 +640,14 @@ export class Desk extends EventTarget {
     return this.#max;
   }
 
-  /** Shows a page of the grid alone, over the whole window, until restore(). The grid stays as it is under it. */
+  /** Shows a page of the grid alone, centred over the window at the size it asks for, until restore(). The grid
+   *  stays as it is under it. */
   maximize(id: string) {
-    if (!this.isWide || this.count < 2 || !this.#frames.has(id) || this.#arr) return;
+    const frame = this.#frames.get(id);
+    if (!this.isWide || this.count < 2 || !frame || this.#arr) return;
     this.restore();
     this.#max = id;
+    this.#alone = new Alone(this, frame.element, () => frame);
     this.#lift();
     this.#heads();
     this.#frames.get(id)!.head.querySelector<HTMLElement>(".t-frame-max")?.focus({ preventScroll: true });
@@ -626,6 +658,8 @@ export class Desk extends EventTarget {
     const id = this.#max;
     if (id === null) return;
     this.#max = null;
+    this.#alone?.stop();
+    this.#alone = null;
     const node = this.#frames.get(id)?.element;
     if (node) {
       // Shown again in its place, it would play its ring again.
@@ -649,6 +683,50 @@ export class Desk extends EventTarget {
     node.classList.remove("t-flash");
     node.classList.add("max");
     topLayer(node, true);
+    this.#alone?.start();
+  }
+
+  /** The sizes the person chose for pages shown alone, by the name each is kept under (PageSize.keep, or the
+   *  page's kind). A copy, plain enough for JSON: an app that keeps them elsewhere gives them back to sizesAs().
+   *  "sizes" is sent when the person changes one. */
+  get sizes(): Sizes {
+    return sizesOf(this.#sizes);
+  }
+
+  /** Takes the sizes that `sizes` gave, at once, in place of the ones of now: a page shown alone is drawn at
+   *  its size again. They are kept in the browser, and "sizes" is not sent. */
+  sizesAs(kept: unknown) {
+    this.#sizes = sizesOf(kept);
+    this.#saveSizes();
+    for (const a of this.#alones) a.again();
+  }
+
+  /** What is kept under `name`. */
+  kept(name: string): Kept | undefined {
+    return this.#sizes[name];
+  }
+
+  /** The person chose `kept` for the pages kept under `name`, or (null) the size that fits again. */
+  keep(name: string, kept: Kept | null) {
+    this.#sizes = keepSize(this.#sizes, name, kept);
+    this.#saveSizes();
+    for (const a of this.#alones) a.again();
+    this.dispatchEvent(new Event("sizes"));
+  }
+
+  /** A page is shown alone, or no longer: it is drawn again when a size changes. The drawer's too. */
+  alone(a: Alone, on: boolean) {
+    if (on) this.#alones.add(a);
+    else this.#alones.delete(a);
+  }
+
+  #saveSizes() {
+    if (!this.#o.key) return;
+    try {
+      localStorage.setItem(`${this.#o.key}.sizes`, JSON.stringify(this.#sizes));
+    } catch {
+      // No storage: kept until the page is loaded again.
+    }
   }
 
   #heads() {
@@ -727,6 +805,7 @@ export class Desk extends EventTarget {
         const out: Node[] = [];
         if (this.isWide && this.count > 1) {
           const on = this.#max === id;
+          if (on) out.push(...(this.#alone?.tools(16) ?? []));
           out.push(maxButton(on, 16, () => (on ? this.restore() : this.maximize(id))));
         }
         // A page opened inside this one that is not of the class it holds (of none, or of another, opened in
@@ -775,6 +854,9 @@ export class Desk extends EventTarget {
         this.restore();
         this.elsewhere(ref);
         return true;
+      },
+      onShow: () => {
+        if (this.#max === id) this.#alone?.fit();
       },
       onMove: (f) => {
         // What the other heads offer (Pop out, or "In the grid") depends on what this one shows.
@@ -970,6 +1052,11 @@ export class Desk extends EventTarget {
 
   #load() {
     if (!this.#o.key) return;
+    try {
+      this.#sizes = sizesOf(JSON.parse(localStorage.getItem(`${this.#o.key}.sizes`) ?? "null"));
+    } catch {
+      // Nothing kept that can be read: every page at the size it asks for.
+    }
     try {
       this.#take(JSON.parse(localStorage.getItem(this.#o.key) ?? "null"));
     } catch {
@@ -1241,10 +1328,208 @@ function topLayer(node: HTMLElement, on: boolean) {
   }
 }
 
+/** How far from the window's edge a page shown alone stays, when it fills the window: what the styles keep too. */
+const ALONE_EDGE = 16;
+/** How far an arrow key moves an edge. */
+const ALONE_STEP = 16;
+
+/** A page shown alone (Maximize), in the desk or in the drawer. `node` is its box (the page's frame in the
+ *  desk, the drawer itself), drawn centred over the window by the styles at the size set here: what its page
+ *  asks for, or what the person chose. It gives the box its edges to drag and its head Fit and Fill the window,
+ *  and a double-click on the head fills the window too. The desk keeps the sizes. */
+class Alone {
+  #desk: Desk;
+  #node: HTMLElement;
+  #frame: () => Frame | null;
+  #edges: HTMLElement[];
+  #head: HTMLElement | null = null;
+  #on = false;
+  #twice = (event: MouseEvent) => {
+    if (event.target instanceof Element && event.target.closest("button, a, input, select, textarea")) return;
+    this.fill(!this.full);
+  };
+
+  constructor(desk: Desk, node: HTMLElement, frame: () => Frame | null) {
+    this.#desk = desk;
+    this.#node = node;
+    this.#frame = frame;
+    this.#edges = (["e", "w", "s", "se", "sw"] as const).map((edge) => this.#edge(edge));
+  }
+
+  /** The name the page showing keeps its size under, and what it asks for. */
+  #page(): { name: string; size: PageSize | undefined } | null {
+    const frame = this.#frame();
+    const top = frame?.top;
+    if (!frame || !top) return null;
+    const size = frame.view?.size;
+    return { name: keptUnder(top.kind, size), size };
+  }
+
+  /** Whether it fills the window. */
+  get full(): boolean {
+    const page = this.#page();
+    return !!page && !!this.#desk.kept(page.name)?.full;
+  }
+
+  /** From now on the box is this page's alone: its edges are on it. Once is enough. */
+  start() {
+    if (!this.#on) {
+      this.#on = true;
+      this.#desk.alone(this, true);
+      this.#head = this.#frame()?.head ?? null;
+      this.#head?.addEventListener("dblclick", this.#twice);
+    }
+    this.#node.append(...this.#edges);
+    this.fit();
+  }
+
+  /** The box is as it was before. */
+  stop() {
+    if (!this.#on) return;
+    this.#on = false;
+    this.#desk.alone(this, false);
+    this.#head?.removeEventListener("dblclick", this.#twice);
+    this.#head = null;
+    for (const edge of this.#edges) edge.remove();
+    this.#node.classList.remove("wrap", "sizing");
+    this.#node.style.removeProperty("--alone-w");
+    this.#node.style.removeProperty("--alone-h");
+  }
+
+  /** Sizes the box for the page showing now. */
+  fit() {
+    if (!this.#on) return;
+    const page = this.#page();
+    this.#put(fitOf(page?.size, page ? this.#desk.kept(page.name) : undefined));
+  }
+
+  /** A size changed: the box, and what the head offers. */
+  again() {
+    this.fit();
+    this.#frame()?.drawHead();
+  }
+
+  /** Fills the window, or (`on` false) goes back to the size it had. */
+  fill(on: boolean) {
+    const page = this.#page();
+    if (!this.#on || !page) return;
+    const kept = this.#desk.kept(page.name);
+    this.#desk.keep(page.name, { w: kept?.w, h: kept?.h, full: on });
+    this.#frame()?.head.querySelector<HTMLElement>(".t-frame-fill")?.focus({ preventScroll: true });
+  }
+
+  /** What its head has before Restore: Fit, once the person chose a size, and Fill the window. */
+  tools(size: number): Node[] {
+    const page = this.#page();
+    if (!this.#on || !page) return [];
+    const kept = this.#desk.kept(page.name);
+    const full = !!kept?.full;
+    const out: Node[] = [];
+    if (chosen(kept) && !full) {
+      const fit = button("t-chip t-frame-fit", "Back to the size that fits");
+      fit.textContent = "Fit";
+      fit.title = "Back to the size that fits what it shows";
+      fit.addEventListener("click", () => {
+        this.#desk.keep(page.name, null);
+        this.#frame()?.head.querySelector<HTMLElement>(".t-frame-fill")?.focus({ preventScroll: true });
+      });
+      out.push(fit);
+    }
+    const fill = button("t-btn icon small quiet t-frame-fill", full ? "Back to its size" : "Fill the window");
+    fill.title = full ? "Back to the size it had" : "Fill the window; a double-click on the head does too";
+    fill.setAttribute("aria-pressed", String(full));
+    fill.append(icon(full ? "window-fit" : "window-fill", size));
+    fill.addEventListener("click", () => this.fill(!full));
+    out.push(fill);
+    return out;
+  }
+
+  #put(box: Fit) {
+    const set = (name: string, v: number | "content" | null) => {
+      if (typeof v === "number") this.#node.style.setProperty(name, `${v}px`);
+      else this.#node.style.removeProperty(name);
+    };
+    set("--alone-w", box.w);
+    set("--alone-h", box.h);
+    this.#node.classList.toggle("wrap", box.h === "content");
+  }
+
+  /** The most room there is. The styles hold the box to it as well, so what is kept is read from the box. */
+  #room(): Size {
+    return { w: window.innerWidth - 2 * ALONE_EDGE, h: window.innerHeight - 2 * ALONE_EDGE };
+  }
+
+  #size(): Size {
+    const r = this.#node.getBoundingClientRect();
+    return { w: r.width, h: r.height };
+  }
+
+  /** Keeps the size the box has now as the person's choice. */
+  #keep() {
+    const page = this.#page();
+    const now = this.#size();
+    if (page) this.#desk.keep(page.name, { w: Math.round(now.w), h: Math.round(now.h) });
+  }
+
+  /** An edge of the box: dragged, it moves with the one across from it, so the page stays centred. The right
+   *  and the bottom ones take the arrow keys; a double-click goes back to the size that fits. */
+  #edge(edge: Edge): HTMLElement {
+    const node = el("div", `t-alone-edge ${edge}`);
+    if (edge === "e" || edge === "s") {
+      node.tabIndex = 0;
+      node.setAttribute("role", "separator");
+      node.setAttribute("aria-orientation", edge === "e" ? "vertical" : "horizontal");
+      node.setAttribute("aria-label", edge === "e" ? "Its width: the arrow keys change it" : "Its height: the arrow keys change it");
+      node.addEventListener("keydown", (event) => {
+        const by = edge === "e" ? { ArrowRight: 1, ArrowLeft: -1 }[event.key] : { ArrowDown: 1, ArrowUp: -1 }[event.key];
+        if (!by) return;
+        event.preventDefault();
+        const to = pulled(this.#size(), edge, by * ALONE_STEP, by * ALONE_STEP, this.#room());
+        this.#node.classList.add("sizing");
+        this.#put(to);
+        this.#keep();
+        this.#node.classList.remove("sizing");
+        node.focus({ preventScroll: true });
+      });
+    }
+    node.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      const from = this.#size();
+      const room = this.#room();
+      let moved = false;
+      node.setPointerCapture(event.pointerId);
+      const move = (e: PointerEvent) => {
+        const dx = e.clientX - event.clientX;
+        const dy = e.clientY - event.clientY;
+        if (!moved && Math.hypot(dx, dy) < 2) return;
+        moved = true;
+        this.#node.classList.add("sizing");
+        this.#put(pulled(from, edge, dx, dy, room));
+      };
+      const up = () => {
+        node.removeEventListener("pointermove", move);
+        node.removeEventListener("pointerup", up);
+        node.removeEventListener("pointercancel", up);
+        if (moved) this.#keep();
+        this.#node.classList.remove("sizing");
+      };
+      node.addEventListener("pointermove", move);
+      node.addEventListener("pointerup", up);
+      node.addEventListener("pointercancel", up);
+    });
+    node.addEventListener("dblclick", () => {
+      const page = this.#page();
+      if (page) this.#desk.keep(page.name, null);
+    });
+    return node;
+  }
+}
+
 /** Maximize in a page's head, or Restore while it is (`on`). */
 function maxButton(on: boolean, size: number, press: () => void): HTMLButtonElement {
   const max = button("t-btn icon small quiet t-frame-max", on ? "Restore" : "Maximize");
-  max.title = on ? "Back to its place" : "Show it alone, over everything";
+  max.title = on ? "Back to its place" : "Show it alone, at the size that fits it";
   max.setAttribute("aria-pressed", String(on));
   max.append(icon(on ? "collapse" : "expand", size));
   max.addEventListener("click", press);
