@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.30.0 (2026-12-16)
+
 ### Added
 
 - A card that asks the reader to decide something: `.t-ask`, with a label and where it comes from, the
