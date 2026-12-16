@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.28.0 (2026-12-15)
+
 ### Added
 
 - A page says the size it would like when it is shown alone (Maximize): `size` on what the app says a page is.
