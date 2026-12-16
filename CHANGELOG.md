@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.29.0 (2026-12-16)
+
 ### Added
 
 - `checklist()`: a question's answer as rows to tick, any number of them, and one button that sends them, small
