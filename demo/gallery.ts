@@ -461,3 +461,29 @@ answers.append(
   order({ label: "What first?", items: [{ text: "Budget deck" }, { text: "Contract reply" }, { text: "Hiring feedback" }, { text: "Expenses" }], send: "Use this order", onSend: sent }).el,
   track({ label: "Packing", items: [{ text: "Passport" }, { text: "Charger" }, { text: "Rain jacket" }, { text: "Tickets" }], ticked: [0, 1], onTick: (i, done) => toast(`${done ? "Ticked" : "Unticked"} ${i + 1}`) }).el,
 );
+
+// A folded question: Show more opens the summary and lays the attachments out whole, Show less folds them again.
+const folded = document.querySelector<HTMLElement>("#demo-fold")!;
+folded.querySelector(".t-ask-fold")!.addEventListener("click", (event) => {
+  const button = event.currentTarget as HTMLButtonElement;
+  const open = button.getAttribute("aria-expanded") !== "true";
+  button.setAttribute("aria-expanded", String(open));
+  button.textContent = open ? "Show less" : "Show more";
+  folded.querySelector(".t-ask-body")!.classList.toggle("folded", !open);
+  folded.querySelector(".t-attach-list")!.classList.toggle("compact", !open);
+});
+
+// Choices: the open one puts the reader in the message box (here, it only steps the others back); any other
+// one is sent.
+const choices = document.querySelector<HTMLElement>("#demo-choices")!;
+choices.addEventListener("click", (event) => {
+  const choice = (event.target as Element).closest<HTMLButtonElement>(".t-choice");
+  if (!choice) return;
+  if (choice.classList.contains("open")) {
+    const own = choice.getAttribute("aria-pressed") !== "true";
+    choice.setAttribute("aria-pressed", String(own));
+    choices.classList.toggle("own", own);
+    return;
+  }
+  toast(`Answered: ${choice.querySelector(".t-choice-label")!.textContent}`);
+});

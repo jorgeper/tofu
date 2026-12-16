@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Added
+
+- A card that asks the reader to decide something: `.t-ask`, with a label and where it comes from, the
+  question, a summary that can fold to two lines behind Show more, what is attached, what a yes means, and
+  its buttons. `.waits` gives it a warm edge while it waits for an answer; `.t-ask-said` shows the answer once
+  given.
+- A tile for a file or a page attached to a message, which opens it: `.t-attach` in a `.t-attach-list`, with a
+  picture or a few letters (`.tall` for a page), a name and a few words. `.compact` makes it a pill with the
+  name alone.
+- Answers to a question as pills to press: `.t-choices` of `.t-choice`, each with its number (`.t-choice-key`). `.first`
+  marks the one Enter sends, `.open` is for answering in one's own words (the others step back while the group
+  is `.own`), `.more` asks for more to go on, and `.t-choices.row` lays short ones side by side.
+
 ## 0.29.0 (2026-12-16)
 
 ### Added

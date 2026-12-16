@@ -36,6 +36,11 @@ const pairs: [string, string][] = [
   ["danger", "surface"],
   ["ok", "bg"],
   ["warn", "bg"],
+  ["text", "surface-2"],
+  ["muted", "surface-2"],
+  ["link", "surface-2"],
+  ["link", "choice"],
+  ["text", "raised"],
 ];
 
 for (const [fg, bg] of pairs) {
