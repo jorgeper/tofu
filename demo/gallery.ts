@@ -1,6 +1,6 @@
 /* The components page: its colour swatches, and what its example buttons do. */
 
-import { ask, askText, checklist, copy, PALETTES, setPalette, swatches as paletteStrip, type DictationSource, drawPager, icons, pick as pickOne, Settings, settingsGroup, Sheet, type TofuDictate, type TofuTree, toast, viewImage } from "../src/index.ts";
+import { ask, askText, checklist, chooseOne, compare, copy, draft, eachRow, findPick, form, order, slots, track, PALETTES, setPalette, swatches as paletteStrip, type DictationSource, drawPager, icons, pick as pickOne, Settings, settingsGroup, Sheet, type TofuDictate, type TofuTree, toast, viewImage } from "../src/index.ts";
 import { addFolder, loadAll, loadFolders } from "./folders.ts";
 import { motionChoice, showMarkup } from "./common.ts";
 
@@ -395,3 +395,69 @@ const answer = checklist({
   onSend: ({ words }) => toast(`Sent: ${words}`),
 });
 document.querySelector("#demo-answer")!.append(answer.el);
+
+// The other answers, one after another, each with what it sends as a toast.
+const sent = ({ words }: { words: string }) => toast(`Sent: ${words}`);
+const answers = document.querySelector("#demo-answers")!;
+answers.append(
+  slots({
+    label: "When can we meet?",
+    columns: [
+      { name: "Tue 17", slots: ["9:30", "13:00", "16:00"] },
+      { name: "Wed 18", slots: ["10:00", "14:30", "16:30"] },
+      { name: "Thu 19", slots: ["9:00", "11:00", "15:00"] },
+    ],
+    picked: [[0, 0]],
+    send: (n) => (n === 0 ? "None of these" : `Offer ${n}`),
+    onSend: sent,
+  }).el,
+  chooseOne({
+    label: "Which one?",
+    options: [
+      { title: "Design crit", about: "3:00 to 4:00, eight people" },
+      { title: "Planning", about: "3:00 to 3:30, two people" },
+    ],
+    pick: "Keep",
+    onSend: sent,
+  }).el,
+  draft({ head: "To: Robin · Re: The offsite", text: "Hi Robin, the week of the 12th works for me. Tuesday or Wednesday would be best.", send: "Use this", onSend: sent }).el,
+  form({
+    label: "Booking",
+    fields: [{ label: "Day", type: "date", value: "2027-01-08" }, { label: "Time", type: "time", value: "20:00" }, { label: "People", type: "number", value: "4" }],
+    send: "Book it",
+    onSend: sent,
+  }).el,
+  eachRow({
+    label: "Triage",
+    rows: [{ text: "Robin", sub: "The offsite" }, { text: "Billing", sub: "Your invoice" }, { text: "Digest", sub: "This week" }],
+    choices: ["Reply", "Later", "Archive"],
+    set: [0, null, 2],
+    send: (n) => `Do these ${n}`,
+    onSend: sent,
+  }).el,
+  findPick({
+    label: "Which Sam?",
+    items: [
+      { text: "Sam Lee", sub: "Design, Lisbon" },
+      { text: "Sam Ortiz", sub: "Sales, Remote" },
+      { text: "Sam Patel", sub: "Design systems, Oslo" },
+      { text: "Sam Weber", sub: "Finance, Berlin" },
+    ],
+    filter: "Filter",
+    empty: "Nobody matches.",
+    onSend: sent,
+  }).el,
+  compare({
+    label: "Three trains",
+    options: ["07:10", "11:45", "15:20"],
+    facts: [
+      { label: "Changes", values: ["None", "One", "One"] },
+      { label: "Takes", values: ["2h 40", "3h 15", "3h 05"] },
+      { label: "Price", values: ["$61", "$48", "$45"] },
+    ],
+    pick: "Pick",
+    onSend: sent,
+  }).el,
+  order({ label: "What first?", items: [{ text: "Budget deck" }, { text: "Contract reply" }, { text: "Hiring feedback" }, { text: "Expenses" }], send: "Use this order", onSend: sent }).el,
+  track({ label: "Packing", items: [{ text: "Passport" }, { text: "Charger" }, { text: "Rain jacket" }, { text: "Tickets" }], ticked: [0, 1], onTick: (i, done) => toast(`${done ? "Ticked" : "Unticked"} ${i + 1}`) }).el,
+);

@@ -85,3 +85,225 @@
 .t-answer.answered input {
   cursor: default;
 }
+
+/* A row that is a button (findPick), and a grey line under a row's words. */
+button.t-answer-row {
+  width: 100%;
+  border: 0;
+  text-align: left;
+}
+
+.t-answer-row.on {
+  background: var(--t-accent-soft);
+}
+
+.t-answer-sub.block {
+  display: block;
+}
+
+.t-answer-empty {
+  color: var(--t-muted);
+  font-size: var(--t-text-sm);
+}
+
+/* Slots: a column for each heading, its times as small toggles. */
+.t-answer-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: calc(6px * var(--t-density));
+}
+
+.t-answer-col {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6px * var(--t-density));
+  min-width: 0;
+}
+
+.t-answer-head {
+  color: var(--t-muted);
+  font: 600 var(--t-text-sm) / 1.3 var(--t-font);
+  text-align: center;
+}
+
+.t-answer-slot {
+  min-height: var(--t-tap);
+  padding: calc(4px * var(--t-density)) calc(6px * var(--t-density));
+  border: 0;
+  border-radius: var(--t-r-btn);
+  background: var(--t-choice);
+  color: var(--t-link);
+  font: 500 var(--t-text-sm) / 1.2 var(--t-font);
+  cursor: pointer;
+}
+
+.t-answer-slot[aria-pressed="true"] {
+  background: var(--t-accent);
+  color: var(--t-on-accent);
+}
+
+/* chooseOne: cards side by side, wrapping on a narrow screen. */
+.t-answer-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--t-2);
+}
+
+.t-answer-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--t-1);
+  padding: calc(10px * var(--t-density)) calc(12px * var(--t-density));
+  border-radius: var(--t-r-md);
+  background: var(--t-choice);
+  color: var(--t-text);
+}
+
+.t-answer-card.on {
+  background: var(--t-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--t-accent);
+}
+
+.t-answer-card-title {
+  font: 600 var(--t-text-md) / 1.3 var(--t-font);
+}
+
+.t-answer-card-about {
+  flex: 1;
+  color: var(--t-muted);
+  font-size: var(--t-text-sm);
+}
+
+/* draft: the words on a sheet of their own, editable in place. */
+.t-answer-paper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--t-1);
+  padding: calc(10px * var(--t-density)) calc(12px * var(--t-density));
+  border-radius: var(--t-r-md);
+  background: var(--t-choice);
+}
+
+.t-answer-paper-head {
+  color: var(--t-muted);
+  font-size: var(--t-text-sm);
+}
+
+.t-answer-text-edit {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--t-text);
+  font: 400 max(16px, var(--t-text-md)) / 1.45 var(--t-font);
+  resize: vertical;
+  field-sizing: content;
+}
+
+.t-answer-text-edit:focus {
+  outline: 2px solid var(--t-accent);
+  outline-offset: 4px;
+  border-radius: var(--t-r-sm);
+}
+
+/* form: tofu's fields, one under another. */
+.t-answer-form .t-field {
+  margin: 0;
+}
+
+/* eachRow: the row's words, then its segmented control under them. */
+.t-answer-each-row {
+  display: flex;
+  flex-direction: column;
+  gap: calc(5px * var(--t-density));
+}
+
+.t-answer-each-words {
+  display: flex;
+  align-items: baseline;
+  gap: var(--t-2);
+  font-size: var(--t-text-md);
+}
+
+.t-answer-each .t-seg {
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+/* compare: a small table, scrolled sideways when it does not fit. */
+.t-answer-table-wrap {
+  overflow-x: auto;
+}
+
+.t-answer-table {
+  border-collapse: collapse;
+  font-size: var(--t-text-sm);
+}
+
+.t-answer-table :is(th, td) {
+  padding: calc(5px * var(--t-density)) calc(8px * var(--t-density));
+  text-align: left;
+  vertical-align: top;
+}
+
+.t-answer-table thead th {
+  font-weight: 600;
+  color: var(--t-text);
+}
+
+.t-answer-table tbody th {
+  color: var(--t-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.t-answer-table tbody tr:not(.t-answer-picks) {
+  border-top: 1px solid var(--t-hair);
+}
+
+/* order: a number, a grip to drag, and buttons to move a row. */
+.t-answer-order ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.t-answer-order .t-answer-row {
+  cursor: grab;
+}
+
+.t-answer-order .t-answer-row.dragging {
+  opacity: 0.5;
+}
+
+.t-answer-grip {
+  display: grid;
+  color: var(--t-muted);
+}
+
+.t-answer-num {
+  min-width: 1.2em;
+  font-weight: 600;
+}
+
+.t-answer.answered .t-answer-grip,
+.t-answer-order.answered .t-btn {
+  display: none;
+}
+
+.t-answer-order.answered .t-answer-row {
+  cursor: default;
+}
+
+/* track: the bar of how far along, over the rows. */
+.t-answer-track .t-meter {
+  margin: 0;
+}
+
+.t-answer-track .t-answer-row:has(input:checked) .t-answer-text {
+  color: var(--t-muted);
+  text-decoration: line-through;
+}

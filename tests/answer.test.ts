@@ -26,3 +26,31 @@ test("none ticked is an answer of its own", () => {
   expect(answerOf(items, [])).toEqual({ picked: [], words: "none" });
   expect(answerOf(items, [], { none: "ninguna" }).words).toBe("ninguna");
 });
+
+import { eachWords, formWords, matches, orderWords, slotWords } from "../src/answer.ts";
+
+test("slots say their heading and time, in the grid's order", () => {
+  const cols = [{ name: "Tue 17", slots: ["9:30", "13:00"] }, { name: "Wed 18", slots: ["14:30"] }];
+  expect(slotWords(cols, [[1, 0], [0, 0]])).toBe("Tue 17 at 9:30 and Wed 18 at 14:30");
+  expect(slotWords(cols, [[5, 5]])).toBe("none");
+});
+
+test("a form says each field that has a value, and leaves out the empty ones", () => {
+  expect(formWords([{ label: "Day" }, { label: "Time" }, { label: "People" }], ["Friday", "", " 4 "])).toBe("Day: Friday; People: 4");
+});
+
+test("one choice for each row says the rows set", () => {
+  const rows = [{ text: "Ana" }, { text: "IT" }, { text: "Newsletter" }];
+  expect(eachWords(rows, ["Reply", "Later", "Archive"], [0, null, 2])).toBe("Ana: Reply; Newsletter: Archive");
+  expect(eachWords(rows, ["Reply"], [null, null, null], "nothing yet")).toBe("nothing yet");
+});
+
+test("an order is said first to last", () => {
+  expect(orderWords([{ text: "a" }, { text: "b" }, { text: "c" }], [2, 0, 1])).toBe("c, then a, then b");
+});
+
+test("the filter matches every word typed, anywhere in a row's words", () => {
+  expect(matches({ text: "Alex Moreno", sub: "Design systems" }, "design alex")).toBe(true);
+  expect(matches({ text: "Alex Chen", sub: "Sales" }, "design")).toBe(false);
+  expect(matches({ text: "Anyone" }, "  ")).toBe(true);
+});

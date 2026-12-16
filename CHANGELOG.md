@@ -9,6 +9,13 @@
   of words ("Weekly review and Design crit"), so an app can send the answer as if it were typed. `answered()`
   locks it as it was answered, by the list or in words typed elsewhere. `joinWords()` and `answerOf()` make
   the line of words on their own.
+- Nine more answer parts, each giving back a value and the same as a line of words, and each locked by
+  `answered()`: `slots()` (times in a grid, any number picked), `chooseOne()` (one of a few, as cards side by
+  side), `draft()` (words to edit in place, then use), `form()` (a few labelled fields), `eachRow()` (the same
+  few choices on every row), `findPick()` (one of many, with a filter box), `compare()` (options as the columns
+  of a small table, a pick under each), `order()` (rows dragged, or moved with buttons, into an order) and
+  `track()` (a checklist that keeps each tick, with a bar of how far along it is). `slotWords()`,
+  `formWords()`, `eachWords()`, `orderWords()` and `matches()` make the words and the filter on their own.
 
 ## 0.28.0 (2026-12-15)
 

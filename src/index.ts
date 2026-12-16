@@ -13,7 +13,7 @@ import { TofuShell } from "./shell.ts";
 import { watchTheme } from "./theme.ts";
 import { TofuTree } from "./tree.ts";
 
-export { type Answer, answerOf, type AnswerItem, type Checklist, checklist, type ChecklistOptions, joinWords } from "./answer.ts";
+export { type Answer, answerOf, type AnswerItem, type AnswerPart, type Checklist, checklist, type ChecklistOptions, type ChoiceCard, chooseOne, type ChooseOneOptions, compare, type CompareOptions, draft, type DraftOptions, eachRow, type EachRowOptions, eachWords, findPick, type FindPickOptions, form, type FormField, type FormOptions, formWords, joinWords, matches, order, type OrderOptions, orderWords, type Sent, type SlotColumn, type SlotPick, slots, type SlotsOptions, slotWords, type Track, track, type TrackOptions } from "./answer.ts";
 export { ask, askText, type AskOptions, type AskTextOptions } from "./ask.ts";
 export { copy } from "./copy.ts";
 export { barFor, chosenWords, type EditList, editList, type EditListOptions } from "./edit.ts";
