@@ -1,6 +1,6 @@
 /* The components page: its colour swatches, and what its example buttons do. */
 
-import { ask, askText, checklist, chooseOne, compare, copy, draft, eachRow, findPick, form, order, slots, track, PALETTES, setPalette, swatches as paletteStrip, type DictationSource, drawPager, icons, pick as pickOne, Settings, settingsGroup, Sheet, type TofuDictate, type TofuTree, toast, viewImage } from "../src/index.ts";
+import { ask, askText, checklist, chooseOne, compare, connection, copy, draft, during, eachRow, findPick, form, order, slots, track, PALETTES, setPalette, swatches as paletteStrip, type DictationSource, drawPager, icons, pick as pickOne, Settings, settingsGroup, Sheet, type TofuDictate, type TofuTree, toast, viewImage } from "../src/index.ts";
 import { addFolder, loadAll, loadFolders } from "./folders.ts";
 import { motionChoice, showMarkup } from "./common.ts";
 
@@ -486,4 +486,69 @@ choices.addEventListener("click", (event) => {
     return;
   }
   toast(`Answered: ${choice.querySelector(".t-choice-label")!.textContent}`);
+});
+
+// Waiting: every press here goes through during(), with an answer that takes as long as chosen.
+const waitMs = document.querySelector<HTMLElement>("#wait-ms")!;
+waitMs.addEventListener("click", (event) => {
+  const chosen = (event.target as HTMLElement).closest("button");
+  if (!chosen) return;
+  for (const b of waitMs.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === chosen));
+});
+const chosenWait = () => waitMs.querySelector<HTMLElement>('[aria-pressed="true"]')!;
+/** Work that ends, or fails, after the time chosen above. */
+const waitAnswer = (times = 1) => {
+  const chosen = chosenWait();
+  return new Promise<void>((resolve, reject) =>
+    setTimeout(() => (chosen.dataset.fail === undefined ? resolve() : reject(new Error("The server refused it"))), Number(chosen.dataset.ms) * times),
+  );
+};
+for (const button of document.querySelectorAll<HTMLButtonElement>("[data-wait-try]")) {
+  const press = () => {
+    const ms = Number(chosenWait().dataset.ms);
+    const wait = during(waitAnswer(), { on: button, slow: "The server is slow to answer", again: press });
+    if (button.dataset.known === undefined) return;
+    const started = Date.now();
+    const step = setInterval(() => {
+      const sent = (Date.now() - started) / ms;
+      wait.to(sent);
+      if (sent >= 1) clearInterval(step);
+    }, 40);
+  };
+  button.addEventListener("click", press);
+}
+for (const box of document.querySelectorAll<HTMLInputElement>("[data-wait-switch]")) {
+  // The switch moves at once and stays; it goes back, with the reason, only when the change is refused.
+  box.addEventListener("change", () => void during(waitAnswer(), { on: box }).settled.catch(() => (box.checked = !box.checked)));
+}
+document.querySelector("#wait-chip-run")!.addEventListener("click", () => during(waitAnswer(), { on: document.querySelector<HTMLElement>("#wait-chip")! }));
+const waitCard = document.querySelector<HTMLElement>("#wait-card")!;
+const approveInSteps = () => {
+  const ms = Number(chosenWait().dataset.ms);
+  const wait = during(waitAnswer(3), { on: waitCard, steps: ["Written to the server", "Starting the build", "Moving the card"], again: approveInSteps });
+  setTimeout(() => wait.step(1), ms);
+  setTimeout(() => wait.step(2), ms * 2);
+};
+document.querySelector("#wait-card-run")!.addEventListener("click", approveInSteps);
+const waitView = document.querySelector<HTMLElement>("#wait-view")!;
+const readView = () => {
+  const wait = during(waitAnswer(), { on: waitView, words: "Reading the page from the server…", slow: "The server is slow to answer", again: readView });
+  // A failure is already said in the view, with Try again: nothing more to do for it here.
+  void wait.settled.then(
+    () => {
+      waitView.textContent = `The page, as it was read at ${new Date().toLocaleTimeString()}. Read it again: these words stay, and a line runs along the top.`;
+    },
+    () => {},
+  );
+};
+document.querySelector("#wait-view-first")!.addEventListener("click", () => {
+  waitView.replaceChildren();
+  readView();
+});
+document.querySelector("#wait-view-again")!.addEventListener("click", readView);
+document.querySelector("#wait-top")!.addEventListener("click", () => during(waitAnswer()));
+const online = connection();
+document.querySelector("#wait-net")!.addEventListener("click", () => {
+  online(false);
+  setTimeout(() => online(true), 5000);
 });

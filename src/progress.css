@@ -95,6 +95,268 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Along the top of what is being read again, the content staying as it is. */
+.t-progress.edge.above {
+  top: 0;
+  bottom: auto;
+}
+
+/* Along the top of the window: the whole app waits. */
+.t-progress.top {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 60;
+  height: 3px;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+/* What a line is drawn on, when it is not a card. */
+.t-waits {
+  position: relative;
+}
+
+.t-progress:is(.edge, .top) {
+  animation-name: t-slide, t-wait-in;
+  animation-duration: calc(1.3s * var(--t-motion)), var(--t-dur-2);
+  animation-iteration-count: infinite, 1;
+}
+
+/* ---------- Waiting: what during() draws ---------- */
+
+/* Held from the moment it was asked: it takes no second press, and looks as it did. */
+[data-wait="asked"],
+[data-wait="shown"],
+[data-wait="slow"] {
+  pointer-events: none;
+}
+
+/* A light that runs round the edge of a button, a chip, a card or a tile while its work goes on. The thing
+   keeps its size and its words. With data-known and --value (0 to 100) the edge fills round instead. */
+@property --trace-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.t-trace {
+  position: relative;
+}
+
+.t-btn {
+  --trace: var(--t-busy);
+}
+
+.t-btn:is(.primary, .success, .danger) {
+  --trace: var(--btn-fg);
+}
+
+:is(.t-trace, .t-btn[aria-busy="true"], .t-btn[data-wait="done"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--trace-angle), transparent 0 55%, var(--trace, var(--t-busy)) 92%, transparent);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation:
+    t-trace calc(1.7s * var(--t-motion)) linear infinite,
+    t-wait-in var(--t-dur-2);
+}
+
+:is(.t-trace, .t-btn[aria-busy="true"])[data-known]::after {
+  background: conic-gradient(var(--trace, var(--t-busy)) calc(var(--value, 0) * 1%), var(--t-hair) 0);
+  animation: t-wait-in var(--t-dur-2);
+}
+
+/* The end: the whole edge, in the colour of what went well, for a moment. */
+:is(.t-trace, .t-btn)[data-wait="done"]::after {
+  background: var(--t-ok);
+  animation: t-wait-out 0.6s var(--t-ease) forwards;
+}
+
+/* Less motion: the light stands still and breathes; none: a steady edge. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion]) :is(.t-trace, .t-btn[aria-busy="true"]):not([data-known], [data-wait="done"])::after {
+    background: var(--trace, var(--t-busy));
+    animation: t-wait-breathe calc(1.7s * var(--t-motion)) ease-in-out infinite;
+  }
+}
+
+:root:is([data-motion="reduced"], [data-motion="off"]) :is(.t-trace, .t-btn[aria-busy="true"]):not([data-known], [data-wait="done"])::after {
+  background: var(--trace, var(--t-busy));
+  animation: t-wait-breathe calc(1.7s * var(--t-motion)) ease-in-out infinite;
+}
+
+@keyframes t-trace {
+  to {
+    --trace-angle: 360deg;
+  }
+}
+
+@keyframes t-wait-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes t-wait-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes t-wait-breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* A line of words that belongs to a wait: what is being read, that it takes long, or why it failed (.bad),
+   with Try again. */
+.t-wait-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--t-2);
+  margin: var(--t-2) 0 0;
+  color: var(--t-muted);
+  font-size: var(--t-text-sm);
+  animation: t-wait-in var(--t-dur-2);
+}
+
+.t-wait-note.bad {
+  color: var(--t-danger);
+}
+
+/* In a card, and under a row of settings, it keeps to their margins. */
+.t-card > :is(.t-wait-note, .t-step-list) {
+  margin: 0;
+  padding: var(--t-2) calc(15px * var(--t-density)) var(--t-3);
+}
+
+.t-group-body > .t-wait-note {
+  margin: 0;
+  padding: 0 var(--t-4) var(--t-2);
+}
+
+/* A view not read yet: the words, then the shape of what comes. */
+.t-shape-wait {
+  animation: t-wait-in var(--t-dur-2);
+}
+
+.t-shape-wait > .t-wait-note {
+  margin: 0 0 var(--t-3);
+}
+
+.t-shape {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6px * var(--t-density));
+}
+
+.t-skeleton.block {
+  height: 46px;
+  margin: 0.3em 0;
+}
+
+/* The steps of one piece of work, by name, each ticked as it ends: <ol class="t-step-list"> with .done on
+   those that are over and aria-current="step" on the one being done. */
+.t-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--t-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--t-muted);
+  font-size: var(--t-text-md);
+  animation: t-wait-in var(--t-dur-2);
+}
+
+.t-step-list > li {
+  display: flex;
+  align-items: center;
+  gap: var(--t-2);
+}
+
+.t-step-list > li::before {
+  content: "";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--t-hair);
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.t-step-list > li.done {
+  color: var(--t-text);
+}
+
+.t-step-list > li.done::before {
+  content: "✓";
+  background: var(--t-ok);
+  box-shadow: none;
+  color: var(--t-on-ok);
+}
+
+.t-step-list > li[aria-current="step"] {
+  color: var(--t-text);
+  font-weight: 600;
+}
+
+.t-step-list > li[aria-current="step"]::before {
+  width: 11px;
+  height: 11px;
+  margin: 2.5px;
+  border-radius: 26%;
+  background: var(--t-busy);
+  box-shadow: none;
+  animation: t-cube calc(1.5s * var(--t-motion)) cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+
+/* The connection, said at the top of the window: gone for a while, then back (.ok). */
+.t-wait-pill {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + var(--t-3));
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: var(--t-2);
+  padding: calc(6px * var(--t-density)) var(--t-4);
+  border-radius: var(--t-r-pill);
+  background: var(--t-elevated);
+  box-shadow: var(--t-shadow);
+  font-size: var(--t-text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  translate: -50% 0;
+  animation: t-wait-in var(--t-dur-2);
+  transition: opacity var(--t-fast);
+}
+
+.t-wait-pill.ok {
+  color: var(--t-ok);
+}
+
+.t-wait-pill.out {
+  opacity: 0;
+}
+
 /* ---------- Ring ---------- */
 
 /* <span class="t-ring" style="--value: 42" role="progressbar" aria-valuenow="42">: a small circle that fills

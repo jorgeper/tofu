@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### Added
+
+- One call shows every wait: `during(promise, { on })`. The thing pressed is held at once; an indicator comes
+  only after 0.3 seconds, so a quick answer never flashes one, and stays at least half a second once seen.
+  After 8 seconds it says that it takes long, and it ends with a tick, or with the reason and Try again where
+  it was asked. The indicator follows from what `on` is: a light round the edge of a button, a chip, a card or
+  a tile; a line under a row or a switch; the words and the shape of what comes in an empty view; a line along
+  the top of a view that keeps its content; a hairline at the top of the window. `.to()` fills it when how far
+  is known, and `steps` with `.step()` names the steps of one press in a card. `WAIT` holds the times.
+- `.t-trace`, the light round an edge, and `.t-step-list`, steps by name, for an app that draws them itself;
+  `mark()` and `shape()` make the turning mark and the shape of a page; `.t-progress.edge.above` and
+  `.t-progress.top` put the line along the top of a thing or of the window.
+- `connection()` says that the connection to the server is lost, in a pill at the top, only after two seconds
+  without one, and says when it is back.
+
+### Changed
+
+- The spinner is tofu's cube, turning a quarter at a time, instead of a ring: `.t-spinner` as before, with
+  `.small`, `.big` and `.busy`. An app that set the ring's `border-width` can drop that line.
+- A busy button (`aria-busy="true"`) keeps its words, and a light runs round its edge, instead of the words
+  making way for a spinner.
+
 ## 0.30.0 (2026-12-16)
 
 ### Added

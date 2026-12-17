@@ -279,23 +279,10 @@ tofu-shell:not(:defined) > [slot] {
   cursor: default;
 }
 
-/* Working: the words make way for a spinner, and the button keeps its size. */
+/* Working: the words stay, and a light runs round the button's edge (progress.css draws it). It takes no
+   press meanwhile. */
 .t-btn[aria-busy="true"] {
-  color: transparent;
   pointer-events: none;
-}
-
-.t-btn[aria-busy="true"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 16px;
-  height: 16px;
-  margin: auto;
-  border: 2px solid var(--btn-fg);
-  border-top-color: transparent;
-  border-radius: 50%;
-  animation: t-spin calc(0.8s * var(--t-motion)) linear infinite;
 }
 
 /* <tofu-dictate>: a mic button that shows you are speaking while it records. Its script sets --dictate-level,
@@ -1493,16 +1480,58 @@ select.t-chip {
 
 /* ---------- Feedback: spinner, toast and dialog ---------- */
 
+/* The mark that turns in place while something is going on: tofu's cube, a quarter turn at a time. .busy
+   gives it the colour of work being done, .small goes beside small words, .big stands alone in an empty
+   view. With less motion it only breathes. */
 .t-spinner {
   flex: none;
-  display: inline-block;
+  display: inline-grid;
+  place-items: center;
   width: 20px;
   height: 20px;
-  border: 2.5px solid color-mix(in srgb, currentColor 25%, transparent);
-  border-top-color: currentColor;
-  border-radius: 50%;
   color: var(--t-muted);
-  animation: t-spin calc(0.8s * var(--t-motion)) linear infinite;
+}
+
+.t-spinner::before {
+  content: "";
+  width: 68%;
+  height: 68%;
+  border-radius: 26%;
+  background: currentColor;
+  animation: t-cube calc(1.5s * var(--t-motion)) cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+
+.t-spinner.small {
+  width: 14px;
+  height: 14px;
+}
+
+.t-spinner.big {
+  width: 34px;
+  height: 34px;
+}
+
+.t-spinner.busy {
+  color: var(--t-busy);
+}
+
+@keyframes t-cube {
+  0%,
+  15% {
+    rotate: 0deg;
+    scale: 1;
+    opacity: 1;
+  }
+  50% {
+    scale: calc(1 - 0.2 * var(--t-move));
+    opacity: calc(0.45 + 0.55 * var(--t-move));
+  }
+  85%,
+  100% {
+    rotate: calc(90deg * var(--t-move));
+    scale: 1;
+    opacity: 1;
+  }
 }
 
 .t-toast {

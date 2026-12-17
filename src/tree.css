@@ -99,7 +99,6 @@ button.t-tree-twist:hover {
 .t-tree-row .t-spinner {
   width: 16px;
   height: 16px;
-  border-width: 2px;
 }
 
 /* Under a folder's rows: it is being read, could not be, is empty, or has more. In line with its rows' names. */
