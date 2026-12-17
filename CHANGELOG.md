@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.31.0 (2026-12-17)
+
 ### Added
 
 - One call shows every wait: `during(promise, { on })`. The thing pressed is held at once; an indicator comes
