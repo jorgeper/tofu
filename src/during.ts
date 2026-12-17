@@ -55,7 +55,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, te
   return node;
 };
 
-/** The mark that turns in place: tofu's cube. `small` beside small words, `big` alone in an empty view. */
+/** The mark that moves in place: a tile that inches round a square. `small` beside small words, `big` alone in an empty view. */
 export function mark(size?: "small" | "big"): HTMLElement {
   const node = el("span", "t-spinner" + (size ? ` ${size}` : ""));
   node.setAttribute("aria-hidden", "true");

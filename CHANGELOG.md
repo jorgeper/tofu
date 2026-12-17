@@ -19,8 +19,10 @@
 
 ### Changed
 
-- The spinner is tofu's cube, turning a quarter at a time, instead of a ring: `.t-spinner` as before, with
-  `.small`, `.big` and `.busy`. An app that set the ring's `border-width` can drop that line.
+- The spinner is a tile that inches round the corners of a square, thinning as it stretches and fattening as
+  it gathers, instead of a ring: `.t-spinner` as before, with `.small`, `.big` and `.busy`. It is the one
+  mark for every wait, the step being done in `.t-step-list` included, whose other marks are squares to
+  match. An app that set the ring's `border-width` can drop that line.
 - A busy button (`aria-busy="true"`) keeps its words, and a light runs round its edge, instead of the words
   making way for a spinner.
 
