@@ -534,12 +534,9 @@ const waitView = document.querySelector<HTMLElement>("#wait-view")!;
 const readView = () => {
   const wait = during(waitAnswer(), { on: waitView, words: "Reading the page from the server…", slow: "The server is slow to answer", again: readView });
   // A failure is already said in the view, with Try again: nothing more to do for it here.
-  void wait.settled.then(
-    () => {
-      waitView.textContent = `The page, as it was read at ${new Date().toLocaleTimeString()}. Read it again: these words stay, and a line runs along the top.`;
-    },
-    () => {},
-  );
+  wait.done(() => {
+    waitView.textContent = `The page, as it was read at ${new Date().toLocaleTimeString()}. Read it again: these words stay, and a line runs along the top.`;
+  });
 };
 document.querySelector("#wait-view-first")!.addEventListener("click", () => {
   waitView.replaceChildren();

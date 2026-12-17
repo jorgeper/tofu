@@ -35,7 +35,7 @@ export { DEFAULT_PALETTE, type Palette, PALETTES, paletteById, setPalette, swatc
 export { pageRow, Settings, settingsGroup, type SettingsGroup, type SettingsOptions, type SettingsPage } from "./settings.ts";
 export { applyTheme, getTheme, setTheme, type Theme } from "./theme.ts";
 export { toast, type ToastOptions } from "./toast.ts";
-export { connection, during, mark, shape, type DuringOptions, type Wait, type WaitDrawing } from "./during.ts";
+export { connection, during, held, late, mark, shape, type DuringOptions, type Wait, type WaitDrawing } from "./during.ts";
 export { WAIT, waitClock, type WaitPhase, type WaitTimers } from "./wait-clock.ts";
 export { TofuTree, type TreeChoose, type TreeLoad, type TreeRow, type TreeRows } from "./tree.ts";
 

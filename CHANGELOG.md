@@ -7,13 +7,15 @@
 - One call shows every wait: `during(promise, { on })`. The thing pressed is held at once; an indicator comes
   only after 0.3 seconds, so a quick answer never flashes one, and stays at least half a second once seen.
   After 8 seconds it says that it takes long, and it ends with a tick, or with the reason and Try again where
-  it was asked. The indicator follows from what `on` is: a light round the edge of a button, a chip, a card or
-  a tile; a line under a row or a switch; the words and the shape of what comes in an empty view; a line along
+  it was asked. The indicator follows from what `on` is: a light round the edge of a button, a card or
+  a tile; a line under a row, a switch or a chip; the words and the shape of what comes in an empty view; a line along
   the top of a view that keeps its content; a hairline at the top of the window. `.to()` fills it when how far
   is known, and `steps` with `.step()` names the steps of one press in a card. `WAIT` holds the times.
 - `.t-trace`, the light round an edge, and `.t-step-list`, steps by name, for an app that draws them itself;
   `mark()` and `shape()` make the turning mark and the shape of a page; `.t-progress.edge.above` and
   `.t-progress.top` put the line along the top of a thing or of the window.
+- `late()` and `held()`, for an app that draws its page again from what it knows and its indicators with it:
+  the same times, for a mark, a line or a busy button it makes itself.
 - `connection()` says that the connection to the server is lost, in a pill at the top, only after two seconds
   without one, and says when it is back.
 

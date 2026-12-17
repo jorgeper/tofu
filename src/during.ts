@@ -8,8 +8,8 @@
  *  a while that it takes long, and at the end either ticks or says why it failed, with Try again. Which
  *  indicator it is follows from what `on` is, so every app's waits look the same:
  *
- *  - a button, a chip, a card or a tile: a light that runs round its edge;
- *  - a row, a switch or a segmented control: a line under its row;
+ *  - a button, a card or a tile: a light that runs round its edge;
+ *  - a row, a switch, a chip or a segmented control: a line under it, or under the row it is in;
  *  - anything else that is empty (a view not read yet): the words, and the shape of what comes;
  *  - anything else with something in it (a view read again): a line along its top, the content staying;
  *  - nothing: a hairline along the top of the window. */
@@ -41,7 +41,11 @@ export type Wait<T> = {
   to: (fraction: number) => void;
   /** How many of the steps are done. */
   step: (done: number) => void;
-  /** Ends as the work does, once an indicator that was shown has had its time. Draw the result from here. */
+  /** Runs `draw` with what the work gave, once it ended well and an indicator that was shown has had its
+   *  time. A failure is already said where it was asked, so there is nothing to catch. */
+  done: (draw: (value: T) => void) => void;
+  /** Ends as the work does, once an indicator that was shown has had its time: for an app that also wants
+   *  the failure. One that only draws the result uses done(). */
   settled: Promise<T>;
 };
 
@@ -78,8 +82,8 @@ export function shape(lines = 4): HTMLElement {
 
 function drawingFor(on: HTMLElement | null | undefined): WaitDrawing {
   if (!on) return "top";
-  if (on.matches("button, .t-btn, .t-chip, .t-card, .t-ask, .t-attach")) return "trace";
-  if (on.matches("input, label, li, .t-row, .t-item, .t-switch, .t-seg")) return "line";
+  if (on.matches(".t-chip, input, label, li, .t-row, .t-item, .t-switch, .t-seg")) return "line";
+  if (on.matches("button, .t-btn, .t-card, .t-ask, .t-attach")) return "trace";
   return on.childElementCount === 0 && (on.textContent ?? "").trim() === "" ? "shape" : "above";
 }
 
@@ -251,8 +255,27 @@ export function during<T>(work: Promise<T>, options: DuringOptions = {}): Wait<T
       stepsDone = done;
       drawSteps();
     },
+    done: (draw) => {
+      settled.then(draw, () => {});
+    },
     settled,
   };
+}
+
+/** For an app that draws its page again and again from what it knows, and its indicators with it: holds
+ *  `node` (a mark, a line of words, a busy button, a line) back until the wait that began at `since`
+ *  (Date.now() then) has lasted long enough to be shown, as during() does for its own. Drawn again later in
+ *  the same wait, it is there at once. */
+export function late<T extends HTMLElement>(node: T, since: number): T {
+  node.classList.add("t-late");
+  node.style.setProperty("--held", `${Math.max(0, WAIT.show - (Date.now() - since))}ms`);
+  return node;
+}
+
+/** The same work, ending no sooner than an indicator held back with late() has had its time: at once when
+ *  none was shown yet, and otherwise once it was seen for long enough. */
+export function held<T>(work: Promise<T>): Promise<T> {
+  return waitClock(work, () => {});
 }
 
 /** The connection to the server, said only when it matters: a pill at the top after two seconds without one,

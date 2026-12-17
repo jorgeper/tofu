@@ -221,6 +221,18 @@
   }
 }
 
+/* An indicator an app draws itself, each time it draws its page: held back as during() holds its own, so a
+   quick answer shows none. late() puts this on it, with --held as what is left of the time before it shows. */
+.t-late:not(.t-btn, .t-progress, .t-trace) {
+  animation: t-wait-in var(--t-dur-2) var(--held, 0.3s) backwards;
+}
+
+:is(.t-trace, .t-btn[aria-busy="true"]).t-late::after,
+.t-progress.t-late:is(.edge, .top) {
+  animation-delay: 0s, var(--held, 0.3s);
+  animation-fill-mode: none, backwards;
+}
+
 /* A line of words that belongs to a wait: what is being read, that it takes long, or why it failed (.bad),
    with Try again. */
 .t-wait-note {
