@@ -18,7 +18,8 @@ const icon = Bun.file(new URL("../src/icon.svg", import.meta.url));
 function serve(port: number, hmr: boolean) {
   return Bun.serve({
     port,
-    hostname: "localhost",
+    // This machine only, unless HOST names an address of it that others can reach (its tailnet one, say).
+    hostname: process.env.HOST ?? "localhost",
     development: hmr ? { hmr: true, console: true } : false,
     routes: {
       "/": index,
