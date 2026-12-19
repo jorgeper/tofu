@@ -43,7 +43,7 @@ import { icon } from "./icon.ts";
 import type { IconName } from "./icons.ts";
 import { classOf, classTail, firstClass, stackClass } from "./page-class.ts";
 import { chosen, fitOf, keepSize, keptUnder, pulled, sizesOf, type Edge, type Fit, type Kept, type PageSize, type Size, type Sizes } from "./fit.ts";
-import { add, alike, geometry, hit, inside, isSplit, leaves, nodeKey, normalize, place, remove, resize, share, snap, SNAP, weigh, zones, type Box, type Choice, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
+import { add, alike, geometry, hit, inside, isSplit, landing, leaves, nodeKey, normalize, place, remove, resize, share, snap, SNAP, weigh, zones, type Box, type Choice, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
 
 export type PageRef = { kind: string; about?: string };
 
@@ -468,15 +468,12 @@ export type Arrangement = { root: GridNode | null; w: Weights; stacks: Record<st
  *  drag puts at `target` (at the right edge without one). */
 type Carry = { id?: string; stack?: PageRef[]; target?: Target; title: string; icon?: PageIcon };
 type Hooks = { lift?: () => void; drop?: (placed: boolean) => void };
-/** key, since, timer: the drop the pointer is on, since when, and the wait until the pages move to show it. */
-type Arranging = { mode: "edit" | "drag"; carry: string | null; info: Carry | null; hooks: Hooks; p: { x: number; y: number } | null; drop: Hit | null; key?: string; since?: number; timer?: ReturnType<typeof setTimeout> };
+type Arranging = { mode: "edit" | "drag"; carry: string | null; info: Carry | null; hooks: Hooks; p: { x: number; y: number } | null; drop: Hit | null };
 
 /** The main page's id in the grid. */
 const MAIN = "main";
 const BOX: Box = { pad: 18, gap: 12, top: 52 };
 const DRAG = 6;
-/** How long (ms) the pointer stays on one drop before the pages move to where that drop would put them. */
-const HOLD = 320;
 /** How thick (px) the line is that marks an edge of a tile a drop can go to. */
 const RIM = 3;
 const SIDE = { left: "left of", right: "right of", top: "above", bottom: "below" } as const;
@@ -1114,7 +1111,7 @@ export class Desk extends EventTarget {
   }
 
   // --- arranging: the pages as tiles. Near a tile's edge, the choices of that edge as steps, each as long as
-  // what the page would go beside; and once the pointer stays on one, the tiles move to where they would be ---
+  // what the page would go beside; and a box where the page would land ---
 
   #title(id: string): string {
     const f = this.#frames.get(id);
@@ -1188,7 +1185,6 @@ export class Desk extends EventTarget {
   }
 
   #endArrange(again = true) {
-    clearTimeout(this.#arr?.timer);
     this.#arr = null;
     this.element.classList.remove("arranging");
     this.element.querySelector(":scope > .t-arrange")?.remove();
@@ -1208,26 +1204,15 @@ export class Desk extends EventTarget {
         e.preventDefault();
         this.#press = { carry: { id: tile.page, title: this.#title(tile.page), icon: this.#icon(tile.page) }, hooks: {}, x: e.clientX, y: e.clientY, edit: true };
       });
-      view.append(el("div", "t-arrange-tiles"), el("div", "t-arrange-over"));
       this.element.append(view);
     }
-    const [tiles, over] = view.children as unknown as [HTMLElement, HTMLElement];
     const geo = this.#geo();
     const { carry, p } = arr;
     const drop = carry && p ? hit(geo, p, carry, this.#grid) : null;
     arr.drop = drop;
-    // The pointer has to stay on one drop for a moment before the tiles move: passing over many moves nothing.
     const key = drop ? JSON.stringify(drop.target) : "";
-    if (key !== arr.key) {
-      clearTimeout(arr.timer);
-      arr.key = key;
-      arr.since = performance.now();
-      if (key) arr.timer = setTimeout(() => this.#arr === arr && arr.carry && this.#drawArrange(), HOLD);
-    }
-    const stayed = !!drop && performance.now() - (arr.since ?? 0) >= HOLD;
     const r = this.element.getBoundingClientRect();
-    const after = drop && carry ? geometry(place(this.#grid, carry, drop.target).root, weigh(this.#grid, carry, drop.target, this.#w), r.width, r.height, BOX) : null;
-    const shown = stayed && after ? after : geo;
+    const land = drop && carry ? landing(this.#grid, carry, drop.target, this.#w, r.width, r.height, BOX) : null;
     const offer = carry && p ? zones(geo, p, carry, this.#grid) : null;
     const name = carry ? this.#title(carry) : "";
     const what = !drop
@@ -1255,41 +1240,16 @@ export class Desk extends EventTarget {
       line.append(done);
     }
 
-    // The tiles stay the same nodes from one drawing to the next, so they glide to a new place.
-    const pages = [...geo.tiles.map((t) => t.page), ...(carry && !geo.tiles.some((t) => t.page === carry) ? [carry] : [])];
-    const old = new Map([...tiles.children].map((n) => [(n as HTMLElement).dataset.page!, n as HTMLElement]));
-    for (const [page, node] of old) if (!pages.includes(page)) node.remove();
-    for (const page of pages) {
-      const at = shown.tiles.find((t) => t.page === page);
-      let tile = old.get(page);
-      if (!tile) {
-        tile = el("div", "t-arrange-tile");
-        tile.dataset.page = page;
-        const head = el("div", "t-arrange-name");
-        const ic = this.#icon(page);
-        if (ic) head.append(pageIcon(ic, 16));
-        head.append(text("span", "", this.#title(page)));
-        tile.append(head);
-        // One that comes from outside the grid starts at the pointer, and grows from there into its place.
-        if (!at && p) putAt(tile, { x: p.x, y: p.y, w: 0, h: 0 });
-        tiles.append(tile);
-        if (!at) void tile.offsetWidth;
-      }
-      const arriving = page === carry && shown === after;
-      tile.classList.toggle("lifted", page === carry && !arriving);
-      tile.classList.toggle("arriving", arriving);
-      tile.classList.toggle("away", !at);
-      if (at) putAt(tile, at);
-      else if (p) putAt(tile, { x: p.x, y: p.y, w: 0, h: 0 });
-    }
-
     const parts: Node[] = [line];
-    // Where the pages that moved were: the pointer still picks by those places.
-    if (shown === after) {
-      for (const t of geo.tiles) {
-        const now = after.tiles.find((a) => a.page === t.page);
-        if (t.page !== carry && now && (now.x !== t.x || now.y !== t.y || now.w !== t.w || now.h !== t.h)) parts.push(box(t, "t-arrange-was"));
-      }
+    for (const t of geo.tiles) {
+      const tile = box(t, "t-arrange-tile");
+      if (t.page === carry) tile.classList.add("lifted");
+      const head = el("div", "t-arrange-name");
+      const ic = this.#icon(t.page);
+      if (ic) head.append(pageIcon(ic, 16));
+      head.append(text("span", "", this.#title(t.page)));
+      tile.append(head);
+      parts.push(tile);
     }
     if (offer && drop?.side) {
       // At an edge: its choices, each as long as what the page would go beside, the one a drop takes filled.
@@ -1307,8 +1267,6 @@ export class Desk extends EventTarget {
       const rim = { left: { x: t.x, y: t.y, w: RIM, h: t.h }, right: { x: t.x + t.w - RIM, y: t.y, w: RIM, h: t.h }, top: { x: t.x, y: t.y, w: t.w, h: RIM }, bottom: { x: t.x, y: t.y + t.h - RIM, w: t.w, h: RIM } };
       for (const side of ["left", "right", "top", "bottom"] as const) if (offer.sides[side].length) parts.push(box(rim[side], "t-arrange-rim"));
     }
-    // Until the tiles move, a box where the page would land.
-    const land = shown === geo ? after?.tiles.find((t) => t.page === carry) : null;
     if (land) {
       const l = box(land, "t-arrange-land");
       l.append(text("span", "", name));
@@ -1323,7 +1281,7 @@ export class Desk extends EventTarget {
       ghost.append(text("span", "", name));
       parts.push(ghost);
     }
-    over.replaceChildren(...parts);
+    view.replaceChildren(...parts);
   }
 
   #geo() {

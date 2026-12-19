@@ -546,7 +546,7 @@
 
 /* The arrange view, over the grid: the pages as tiles. While one is carried, the tile under the pointer shows
    the edges that take a drop; at an edge, that edge's choices as steps, each as long
-   as what the page would go beside; and once the pointer stays on one, the tiles glide to where they would be. */
+   as what the page would go beside; and a box where the page would land. */
 .t-arrange {
   position: absolute;
   inset: 0;
@@ -592,40 +592,10 @@
   border: 0.5px solid var(--t-hair);
   background: var(--t-bg);
   cursor: grab;
-  transition:
-    left var(--t-dur-3) var(--t-ease-glide),
-    top var(--t-dur-3) var(--t-ease-glide),
-    width var(--t-dur-3) var(--t-ease-glide),
-    height var(--t-dur-3) var(--t-ease-glide),
-    opacity var(--t-dur-2) var(--t-ease),
-    background var(--t-dur-2) var(--t-ease),
-    box-shadow var(--t-dur-2) var(--t-ease);
-}
-
-/* Its two layers take no room of their own: the tiles, which stay from one drawing to the next so they can
-   glide, and over them everything that is drawn anew. */
-.t-arrange-tiles,
-.t-arrange-over {
-  display: contents;
 }
 
 .t-arrange-tile.lifted {
   opacity: 0.35;
-}
-
-/* The carried page in the place a drop would give it. */
-.t-arrange-tile.arriving {
-  z-index: 1;
-  border: 2px solid var(--t-accent);
-  background: color-mix(in srgb, var(--t-accent) 22%, var(--t-bg));
-  box-shadow: var(--t-shadow-lg);
-}
-
-/* The carried page while it has no place: nothing, at the pointer, from where it grows into one. */
-.t-arrange-tile.away {
-  opacity: 0;
-  padding: 0;
-  pointer-events: none;
 }
 
 .t-arrange-name {
@@ -645,13 +615,6 @@
 .t-arrange-name > svg {
   flex: none;
   color: var(--t-muted);
-}
-
-/* Where a page was, once the tiles have moved. */
-.t-arrange-was {
-  position: absolute;
-  border: 1px dashed color-mix(in srgb, var(--t-text) 28%, transparent);
-  pointer-events: none;
 }
 
 /* An edge of the tile under the pointer that takes a drop. */
@@ -694,7 +657,7 @@
   pointer-events: none;
 }
 
-/* Where the page would land, until the tiles move to show it. */
+/* Where the page would land. */
 .t-arrange-land {
   position: absolute;
   display: grid;

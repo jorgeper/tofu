@@ -11,10 +11,9 @@
 
 ### Changed
 
-- Arranging the desk shows the result itself. Hold a carried page still for a moment and the pages glide to
-  where they would be, with the carried one in its place; dashed outlines mark where the moved ones were. Near
-  a page's edge, the choices of that edge are steps, each as long as the pages it would go beside, with their
-  number, in place of the thin boxes on all four edges. Nothing changes for an app's code.
+- Arranging the desk is easier to read. Near a page's edge, the choices of that edge are steps, each as long as
+  the pages it would go beside, with their number, in place of the thin boxes on all four edges. A dashed box
+  shows where the page would land. Nothing changes for an app's code.
 
 ### Fixed
 
