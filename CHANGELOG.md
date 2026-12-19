@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- A page of the desk can say how high it sits, so that sorts of pages side by side are told apart by their
+  shade: `ground: "desk"` makes it part of the desk itself, with no card round it (an app's main page),
+  `"card"` a card just over the desk, and `"raised"` a lighter card with a shadow. Lists, groups and the other
+  surfaces inside a page follow its ground. A page that says none looks as before.
+
 ## 0.31.0 (2026-12-17)
 
 ### Added

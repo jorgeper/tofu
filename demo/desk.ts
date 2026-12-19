@@ -10,7 +10,10 @@
 
    Each page says the size it would like when it is shown alone (Maximize): the lists a narrow column, a plant
    a box around what is on it, a plant's notes the whole window, and Settings nothing, which is a moderate
-   width. Dragged by an edge, a page keeps that size the next time. */
+   width. Dragged by an edge, a page keeps that size the next time.
+
+   Each page says how high it sits (its ground): the journal is part of the desk, a plant and its notes are
+   cards, and the lists and Settings are raised, so the three sorts are told apart by their shade. */
 
 import { Desk, Drawer, type Frame, icon, type PageRef, type PageView } from "../src/index.ts";
 
@@ -92,7 +95,7 @@ let keptLayout: unknown = null;
 const pages = (ref: PageRef): PageView | null => {
   switch (ref.kind) {
     case "journal":
-      return { title: "Journal", icon: "file-text", class: "journal", fill: true, draw: () => journalPage };
+      return { title: "Journal", icon: "file-text", class: "journal", ground: "desk", fill: true, draw: () => journalPage };
     case "home":
       return {
         title: "Garden",
@@ -104,7 +107,7 @@ const pages = (ref: PageRef): PageView | null => {
         ],
       };
     case "plants":
-      return { title: "Plants", icon: leaf, class: "plants", size: { width: 520 }, draw: (f) => group(...plants.map((p) => go(f, plantName(p), p.water ? "Water today" : "", { kind: "plant", about: p.id }))) };
+      return { title: "Plants", icon: leaf, class: "plants", ground: "raised", size: { width: 520 }, draw: (f) => group(...plants.map((p) => go(f, plantName(p), p.water ? "Water today" : "", { kind: "plant", about: p.id }))) };
     case "plant": {
       const p = plants.find((x) => x.id === ref.about);
       if (!p) return null;
@@ -112,6 +115,7 @@ const pages = (ref: PageRef): PageView | null => {
         title: plantName(p),
         icon: leaf,
         class: "plant",
+        ground: "card",
         // As tall as what is on it; every plant keeps its size under one name.
         size: { width: 560, height: "content", keep: "plant" },
         draw: (f) => [
@@ -128,15 +132,16 @@ const pages = (ref: PageRef): PageView | null => {
       // A page that fills its frame: the notes scroll, the box to add one stays at the bottom.
       const p = plants.find((x) => x.id === ref.about);
       if (!p) return null;
-      return { title: `${plantName(p)} notes`, icon: "file-text", class: "plant", fill: true, size: "full", draw: () => notesPage(p) };
+      return { title: `${plantName(p)} notes`, icon: "file-text", class: "plant", ground: "card", fill: true, size: "full", draw: () => notesPage(p) };
     }
     case "jobs":
-      return { title: "Jobs", icon: "check", class: "jobs", size: { width: 520 }, draw: () => group(...jobs.map((j) => toggle(j.what, j.done, () => ((j.done = !j.done), changed())))) };
+      return { title: "Jobs", icon: "check", class: "jobs", ground: "raised", size: { width: 520 }, draw: () => group(...jobs.map((j) => toggle(j.what, j.done, () => ((j.done = !j.done), changed())))) };
     case "settings":
       return {
         title: "Settings",
         icon: "settings",
         class: "settings",
+        ground: "raised",
         draw: () => {
           const reset = make("button", "t-row", "Reset the layout");
           reset.addEventListener("click", () => desk.reset());

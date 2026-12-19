@@ -67,6 +67,10 @@ export type PageView = {
   /** The sort of thing the page is (a list of tasks and one task: "tasks"). A class is shown in one place: see
    *  the top of this file. Without one, the page is of no class. */
   class?: string;
+  /** How high it sits among the pages of a desk on a wide screen, so that sorts of pages are told apart by their
+   *  shade: "desk" is part of the desk itself, with no card round it (an app's main page, say), "card" a card
+   *  just over the desk, "raised" a lighter card with a shadow. Without one, the page looks as it always did. */
+  ground?: "desk" | "card" | "raised";
   /** The size it would like when it is shown alone (Maximize): see PageSize. Without one, a moderate width and
    *  the window's height. Read each time the page is drawn, so a page may say it once it knows (a picture, when
    *  it has loaded). */
@@ -233,6 +237,8 @@ export class Frame {
     const top = this.#stack.at(-1);
     const view = this.view;
     this.element.classList.toggle("fill", Boolean(view?.fill));
+    if (view?.ground) this.element.dataset.ground = view.ground;
+    else delete this.element.dataset.ground;
     this.#o.onShow?.(this);
     const got = view ? view.draw(this) : [text("p", "t-frame-gone", "This is no longer here.")];
     const nodes = Array.isArray(got) ? got : [got];

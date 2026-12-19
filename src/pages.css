@@ -302,6 +302,29 @@
   background: var(--t-elevated);
 }
 
+/* A page may say how high it sits (its `ground`), so that sorts of pages are told apart by their shade alone:
+   "desk" is part of the desk, with no card round it; "card" is a card just over the desk; "raised" is a lighter
+   card with a shadow. The surfaces are set again inside, so what is drawn on a page still stands out from it. */
+.t-desk:not(.narrow, .alone) .t-frame[data-ground="desk"] {
+  --t-surface: var(--t-low-surface);
+  --t-surface-2: var(--t-low-surface-2);
+  border-color: transparent;
+  background: var(--t-desk);
+}
+
+.t-desk:not(.narrow, .alone) .t-frame[data-ground="card"] {
+  background: var(--t-ground-card);
+}
+
+.t-desk:not(.narrow, .alone) .t-frame[data-ground="raised"] {
+  --t-surface: var(--t-high-surface);
+  --t-surface-2: var(--t-high-surface-2);
+  --t-elevated: var(--t-high-elevated);
+  --t-raised: var(--t-high-raised);
+  background: var(--t-ground-raised);
+  box-shadow: var(--t-shadow);
+}
+
 .t-desk .t-frame.t-flash {
   animation: t-flash calc(1.1s * var(--t-motion)) var(--t-ease);
 }

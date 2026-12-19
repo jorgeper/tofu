@@ -67,6 +67,18 @@
   /* Around an app framed in the middle of a wide screen: the page's own colour, a little deeper, so it
      follows a theme that changes --t-bg. */
   --t-desk: light-dark(color-mix(in srgb, var(--t-bg) 93%, #000), color-mix(in srgb, var(--t-bg) 62%, #000));
+  /* How high a page of the desk sits (a page's `ground`): a card just over the desk, and a lighter one raised
+     over that. Made from the surfaces, so they follow a theme that changes those. */
+  --t-ground-card: light-dark(var(--t-surface-2), var(--t-bg));
+  --t-ground-raised: light-dark(var(--t-bg), var(--t-surface));
+  /* The surfaces as they are drawn on those grounds, so what sits on a page still stands out from it: a step
+     deeper on the desk's own colour (in light), a step lighter on a raised page (in dark). */
+  --t-low-surface: light-dark(color-mix(in srgb, var(--t-surface) 93%, #000), var(--t-surface));
+  --t-low-surface-2: light-dark(color-mix(in srgb, var(--t-surface-2) 93%, #000), var(--t-surface-2));
+  --t-high-surface: light-dark(var(--t-surface), color-mix(in srgb, var(--t-surface) 91%, #fff));
+  --t-high-surface-2: light-dark(var(--t-surface-2), color-mix(in srgb, var(--t-surface) 95%, #fff));
+  --t-high-elevated: light-dark(var(--t-surface-2), color-mix(in srgb, var(--t-surface) 91%, #fff));
+  --t-high-raised: light-dark(var(--t-raised), color-mix(in srgb, var(--t-raised) 90%, #fff));
 
   /* A palette: a named set of colours, like a terminal's theme, for what is told apart by its colour (a chip
      for each kind of thing). The app picks one with data-palette on <html> (setPalette()), and it is used in
