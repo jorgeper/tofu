@@ -308,7 +308,7 @@
    stays the app's, so what is set into a page in it (a search box) still stands out. The surfaces are set again
    where they would not stand out from the ground. */
 .t-desk:not(.narrow, .alone) .t-frame[data-ground="desk"] {
-  --t-ground: var(--t-desk);
+  --t-ground: var(--t-ground-desk);
   --t-surface: var(--t-low-surface);
   --t-surface-2: var(--t-low-surface-2);
   border-color: transparent;
@@ -326,6 +326,11 @@
   --t-elevated: var(--t-high-elevated);
   background: var(--t-ground);
   box-shadow: var(--t-shadow);
+}
+
+/* A desk with a page that is part of it takes that page's shade, so the two are one. */
+.t-desk:not(.narrow, .alone):has(.t-frame[data-ground="desk"]) {
+  background: var(--t-ground-desk);
 }
 
 /* A raised page's head is a band a little lighter than the page, so the page is not one flat shade. */

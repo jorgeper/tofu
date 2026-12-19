@@ -69,14 +69,15 @@
   --t-desk: light-dark(color-mix(in srgb, var(--t-bg) 93%, #000), color-mix(in srgb, var(--t-bg) 62%, #000));
   /* How high a page of the desk sits (a page's `ground`): a card just over the desk, and a lighter one raised
      over that. Made from the surfaces, so they follow a theme that changes those. */
-  --t-ground-card: light-dark(var(--t-surface-2), color-mix(in srgb, var(--t-bg) 84%, #000));
-  --t-ground-raised: light-dark(var(--t-bg), var(--t-surface-2));
+  --t-ground-desk: light-dark(var(--t-desk), color-mix(in srgb, var(--t-bg) 55%, #000));
+  --t-ground-card: light-dark(var(--t-surface-2), color-mix(in srgb, var(--t-bg) 78%, #000));
+  --t-ground-raised: light-dark(var(--t-bg), color-mix(in srgb, var(--t-surface-2) 93%, #000));
   /* The surfaces as they are drawn on those grounds, so what sits on a page still stands out from it: a step
      deeper on the desk's own colour, a step lighter on a raised page. */
   --t-low-surface: light-dark(color-mix(in srgb, var(--t-surface) 93%, #000), var(--t-surface));
   --t-low-surface-2: light-dark(color-mix(in srgb, var(--t-surface-2) 93%, #000), var(--t-surface-2));
-  --t-high-surface: light-dark(var(--t-surface), color-mix(in srgb, var(--t-surface) 96%, #fff));
-  --t-high-elevated: light-dark(var(--t-surface-2), color-mix(in srgb, var(--t-surface) 96%, #fff));
+  --t-high-surface: light-dark(var(--t-surface), color-mix(in srgb, var(--t-surface) 98%, #fff));
+  --t-high-elevated: light-dark(var(--t-surface-2), color-mix(in srgb, var(--t-surface) 98%, #fff));
   /* The ground of the page a thing is on: the app's own colour, and inside a page of the desk that says its
      ground, that ground. For what fades into the page under it. */
   --t-ground: var(--t-bg);
