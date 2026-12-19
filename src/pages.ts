@@ -474,8 +474,6 @@ type Arranging = { mode: "edit" | "drag"; carry: string | null; info: Carry | nu
 const MAIN = "main";
 const BOX: Box = { pad: 18, gap: 12, top: 52 };
 const DRAG = 6;
-/** How thick (px) the line is that marks an edge of a tile a drop can go to. */
-const RIM = 3;
 const SIDE = { left: "left of", right: "right of", top: "above", bottom: "below" } as const;
 
 /** The grid of pages beside the app's main page, on a wide screen. Sends "change" when its pages change. */
@@ -1110,8 +1108,9 @@ export class Desk extends EventTarget {
     this.#next = Math.max(Number.isFinite(next) ? next : 1, most + 1, this.#next);
   }
 
-  // --- arranging: the pages as tiles. Near a tile's edge, the choices of that edge as steps, each as long as
-  // what the page would go beside; and a box where the page would land ---
+  // --- arranging: the pages as tiles, and two things drawn over them while one is carried. Near a tile's edge,
+  // the choices of that edge as steps, each as long as what the page would go beside; and, always, a box where
+  // the page would land, which says so when the drop is a swap ---
 
   #title(id: string): string {
     const f = this.#frames.get(id);
@@ -1252,24 +1251,18 @@ export class Desk extends EventTarget {
       parts.push(tile);
     }
     if (offer && drop?.side) {
-      // At an edge: its choices, each as long as what the page would go beside, the one a drop takes filled.
+      // At an edge: its choices, each as long as what the page would go beside, the one a drop takes stronger.
       const flat = drop.side === "top" || drop.side === "bottom";
       for (const c of offer.sides[drop.side].filter((c: Choice) => c.half === undefined || c.half === drop.half)) {
         const step = box(flat ? { x: c.scope.x, y: c.zone.y, w: c.scope.w, h: c.zone.h } : { x: c.zone.x, y: c.scope.y, w: c.zone.w, h: c.scope.h }, "t-arrange-step");
         if (JSON.stringify(c.target) === key) step.classList.add("on");
-        step.textContent = c.whole ? "All" : String(c.count);
         parts.push(step);
       }
-      parts.push(box(drop.mark, "t-arrange-strip"));
-    } else if (offer) {
-      // In a tile's middle, which swaps: the edges of that tile that take a drop.
-      const t = offer.tile;
-      const rim = { left: { x: t.x, y: t.y, w: RIM, h: t.h }, right: { x: t.x + t.w - RIM, y: t.y, w: RIM, h: t.h }, top: { x: t.x, y: t.y, w: t.w, h: RIM }, bottom: { x: t.x, y: t.y + t.h - RIM, w: t.w, h: RIM } };
-      for (const side of ["left", "right", "top", "bottom"] as const) if (offer.sides[side].length) parts.push(box(rim[side], "t-arrange-rim"));
     }
-    if (land) {
+    if (land && drop) {
       const l = box(land, "t-arrange-land");
       l.append(text("span", "", name));
+      if (drop.target.kind === "swap") l.append(text("span", "t-arrange-swaps", `Swaps with ${this.#title(drop.target.at)}`));
       parts.push(l);
     }
     if (carry && p) {

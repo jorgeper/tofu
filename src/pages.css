@@ -544,9 +544,9 @@
   }
 }
 
-/* The arrange view, over the grid: the pages as tiles. While one is carried, the tile under the pointer shows
-   the edges that take a drop; at an edge, that edge's choices as steps, each as long
-   as what the page would go beside; and a box where the page would land. */
+/* The arrange view, over the grid: the pages as tiles. While one is carried, two things are drawn over them, both
+   in the accent: at a tile's edge, that edge's choices as steps, each as long as what the page would go beside;
+   and a box where the page would land. */
 .t-arrange {
   position: absolute;
   inset: 0;
@@ -617,51 +617,29 @@
   color: var(--t-muted);
 }
 
-/* An edge of the tile under the pointer that takes a drop. */
-.t-arrange-rim {
-  position: absolute;
-  background: color-mix(in srgb, var(--t-accent) 40%, transparent);
-  pointer-events: none;
-}
-
-/* One choice of an edge: as long as what the page would go beside, with how many pages that is. */
+/* One choice of an edge: as long as what the page would go beside. The one a drop takes is stronger. */
 .t-arrange-step {
   position: absolute;
   z-index: 2;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--t-accent) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--t-accent) 45%, transparent);
   border-radius: var(--t-r-sm);
-  background: color-mix(in srgb, var(--t-bg) 78%, transparent);
-  color: var(--t-muted);
-  font-size: var(--t-text-xs);
-  font-weight: 800;
-  line-height: 1;
+  background: color-mix(in srgb, var(--t-accent) 14%, transparent);
   pointer-events: none;
 }
 
 .t-arrange-step.on {
   border-color: var(--t-accent);
-  background: var(--t-accent);
-  color: var(--t-on-accent);
+  background: color-mix(in srgb, var(--t-accent) 62%, transparent);
 }
 
-/* The edge the page goes to, as long as what it goes beside. */
-.t-arrange-strip {
-  position: absolute;
-  z-index: 2;
-  border-radius: var(--t-r-sm);
-  background: var(--t-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-accent) 25%, transparent);
-  pointer-events: none;
-}
-
-/* Where the page would land. */
+/* Where the page would land: over the steps, so its outline is whole. */
 .t-arrange-land {
   position: absolute;
+  z-index: 3;
   display: grid;
-  place-items: start center;
+  align-content: start;
+  justify-items: center;
+  gap: var(--t-1);
   padding: var(--t-2);
   overflow: hidden;
   border: 2px dashed var(--t-accent);
@@ -669,6 +647,13 @@
   font-weight: 700;
   text-align: center;
   pointer-events: none;
+}
+
+/* Under the page's name, when the drop makes two pages change places. */
+.t-arrange-swaps {
+  color: var(--t-muted);
+  font-size: var(--t-text-sm);
+  font-weight: 400;
 }
 
 .t-arrange-ghost {

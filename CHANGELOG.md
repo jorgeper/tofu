@@ -11,9 +11,11 @@
 
 ### Changed
 
-- Arranging the desk is easier to read. Near a page's edge, the choices of that edge are steps, each as long as
-  the pages it would go beside, with their number, in place of the thin boxes on all four edges. A dashed box
-  shows where the page would land. Nothing changes for an app's code.
+- Arranging the desk is easier to read: two things are drawn while a page is carried, both blue. Near a page's
+  edge, the choices of that edge are steps, each as long as the pages it would go beside, the one a drop takes
+  stronger, in place of the thin boxes on all four edges. And a dashed box shows where the page would land,
+  which says "Swaps with" and the other page's name when the two would change places. Nothing changes for an
+  app's code.
 
 ### Fixed
 
