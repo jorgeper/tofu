@@ -304,27 +304,35 @@
 
 /* A page may say how high it sits (its `ground`), so that sorts of pages are told apart by their shade alone:
    "desk" is part of the desk, with no card round it; "card" is a card just over the desk; "raised" is a lighter
-   card with a shadow. Inside, --t-bg is the page's own ground, so what fades into the page or is cut out of it
-   takes the right colour, and the surfaces are set again where they would not stand out from it. */
+   card with a shadow. Inside, --t-ground is the page's own ground, for what an app fades into the page; --t-bg
+   stays the app's, so what is set into a page in it (a search box) still stands out. The surfaces are set again
+   where they would not stand out from the ground. */
 .t-desk:not(.narrow, .alone) .t-frame[data-ground="desk"] {
-  --t-bg: var(--t-desk);
+  --t-ground: var(--t-desk);
   --t-surface: var(--t-low-surface);
   --t-surface-2: var(--t-low-surface-2);
   border-color: transparent;
-  background: var(--t-bg);
+  background: var(--t-ground);
 }
 
 .t-desk:not(.narrow, .alone) .t-frame[data-ground="card"] {
-  --t-bg: var(--t-ground-card);
-  background: var(--t-bg);
+  --t-ground: var(--t-ground-card);
+  background: var(--t-ground);
 }
 
 .t-desk:not(.narrow, .alone) .t-frame[data-ground="raised"] {
-  --t-bg: var(--t-ground-raised);
+  --t-ground: var(--t-ground-raised);
+  --t-surface: var(--t-high-surface);
   --t-elevated: var(--t-high-elevated);
-  background: var(--t-bg);
+  background: var(--t-ground);
   box-shadow: var(--t-shadow);
 }
+
+/* A raised page's head is a band a little lighter than the page, so the page is not one flat shade. */
+.t-desk:not(.narrow, .alone) .t-frame[data-ground="raised"] > .t-frame-head {
+  background: var(--t-hover);
+}
+
 .t-desk .t-frame.t-flash {
   animation: t-flash calc(1.1s * var(--t-motion)) var(--t-ease);
 }

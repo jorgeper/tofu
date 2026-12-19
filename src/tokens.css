@@ -72,10 +72,15 @@
   --t-ground-card: light-dark(var(--t-surface-2), color-mix(in srgb, var(--t-bg) 84%, #000));
   --t-ground-raised: light-dark(var(--t-bg), var(--t-surface-2));
   /* The surfaces as they are drawn on those grounds, so what sits on a page still stands out from it: a step
-     deeper on the desk's own colour, and a group on a raised page. */
+     deeper on the desk's own colour, a step lighter on a raised page. */
   --t-low-surface: light-dark(color-mix(in srgb, var(--t-surface) 93%, #000), var(--t-surface));
   --t-low-surface-2: light-dark(color-mix(in srgb, var(--t-surface-2) 93%, #000), var(--t-surface-2));
-  --t-high-elevated: light-dark(var(--t-surface-2), var(--t-elevated));
+  --t-high-surface: light-dark(var(--t-surface), color-mix(in srgb, var(--t-surface) 96%, #fff));
+  --t-high-elevated: light-dark(var(--t-surface-2), color-mix(in srgb, var(--t-surface) 96%, #fff));
+  /* The ground of the page a thing is on: the app's own colour, and inside a page of the desk that says its
+     ground, that ground. For what fades into the page under it. */
+  --t-ground: var(--t-bg);
+
   /* A palette: a named set of colours, like a terminal's theme, for what is told apart by its colour (a chip
      for each kind of thing). The app picks one with data-palette on <html> (setPalette()), and it is used in
      light and in dark; each palette's colours are at the end of this file, Tofu when none is picked. Tofu is
