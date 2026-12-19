@@ -43,7 +43,7 @@ import { icon } from "./icon.ts";
 import type { IconName } from "./icons.ts";
 import { classOf, classTail, firstClass, stackClass } from "./page-class.ts";
 import { chosen, fitOf, keepSize, keptUnder, pulled, sizesOf, type Edge, type Fit, type Kept, type PageSize, type Size, type Sizes } from "./fit.ts";
-import { add, alike, geometry, hit, inside, isSplit, landing, leaves, nodeKey, normalize, place, remove, resize, share, snap, SNAP, zones, type Box, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
+import { add, alike, geometry, hit, inside, isSplit, landing, leaves, nodeKey, normalize, place, remove, resize, share, snap, SNAP, weigh, zones, type Box, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
 
 export type PageRef = { kind: string; about?: string };
 
@@ -598,6 +598,7 @@ export class Desk extends EventTarget {
     this.restore();
     const id = `p${this.#next++}`;
     this.#frames.set(id, this.#frame(id, stack));
+    this.#w = weigh(this.#grid, id, target, this.#w);
     this.#grid = target ? place(this.#grid, id, target) : add(this.#grid, id);
     this.#settle();
     this.flash(id);
@@ -1159,6 +1160,7 @@ export class Desk extends EventTarget {
     if (drop) {
       if (info?.stack) this.add(info.stack, drop.target);
       else {
+        this.#w = weigh(this.#grid, carry, drop.target, this.#w);
         this.#grid = place(this.#grid, carry, drop.target);
         this.#settle();
         this.flash(carry);

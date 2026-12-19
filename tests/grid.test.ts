@@ -1,7 +1,7 @@
 // The grid's model, with the cases of Black Sun's own tests (mods/side-by-side/tests/model.test.js), where it
 // was first written for terminals.
 import { expect, test } from "bun:test";
-import { add, alike, gapAt, geometry, has, hit, landing, leaves, normalize, place, prune, remove, resize, share, simplify, snap, STRIP, zones, type Grid, type GridNode, type Target } from "../src/grid.ts";
+import { add, alike, gapAt, geometry, has, hit, landing, leaves, normalize, place, prune, remove, resize, share, simplify, snap, STRIP, weigh, zones, type Beside, type Grid, type GridNode, type Target } from "../src/grid.ts";
 
 // A tree written short: R(...) a row, C(...) a column; ids n1, n2, ... outermost first, in reading order.
 type Short = string | { dir: "row" | "col"; items: Short[] };
@@ -21,7 +21,7 @@ const box = { pad: 10, gap: 20, top: 24 };
 // "a" down the whole left; to its right "b" over a row of "c" and "d".
 const nested = () => st(() => R("a", C("b", R("c", "d"))));
 const geo = (s: Grid) => geometry(s.root, {}, 420, 254, box);
-const side = (at: { leaf: string } | { node: string }, where: "left" | "right" | "top" | "bottom"): Target => ({ kind: "side", at, side: where });
+const side = (at: Beside, where: "left" | "right" | "top" | "bottom"): Target => ({ kind: "side", at, side: where });
 
 test("normalize: junk and repeats go; the tree is kept simple", () => {
   expect(normalize(undefined)).toBe(null);
@@ -172,6 +172,65 @@ test("zones: what a tile offers, each choice with its part of the tile, inner to
   expect(zones(geometry(null, {}, 420, 254, box), { x: 1, y: 1 }, "x", empty)).toBe(null);
 });
 
+test("place: beside some of a split's items, which get a split of their own", () => {
+  const s = st(() => R("a", "b", "c", "d"));
+  const run = (from: string, to: string) => ({ node: "n1", from, to });
+  expect(of(place(s, "x", side(run("a", "b"), "bottom")))).toEqual(["row", ["col", ["row", "a", "b"], "x"], "c", "d"]);
+  expect(of(place(s, "x", side(run("b", "d"), "top")))).toEqual(["row", "a", ["col", "x", ["row", "b", "c", "d"]]]);
+  // One of the grid's own pages: it leaves its place first, and may be in the middle of what it goes below.
+  expect(of(place(s, "b", side(run("a", "c"), "bottom")))).toEqual(["row", ["col", ["row", "a", "c"], "b"], "d"]);
+  expect(of(place(s, "d", side(run("a", "b"), "bottom")))).toEqual(["row", ["col", ["row", "a", "b"], "d"], "c"]);
+  // All of its items is the split itself; one item is that item; along the split's own line it just joins.
+  expect(of(place(s, "x", side(run("a", "d"), "bottom")))).toEqual(of(place(s, "x", side({ node: "n1" }, "bottom"))));
+  expect(of(place(s, "x", side(run("c", "c"), "bottom")))).toEqual(of(place(s, "x", side({ leaf: "c" }, "bottom"))));
+  expect(of(place(s, "x", side(run("b", "c"), "right")))).toEqual(["row", "a", "b", "c", "x", "d"]);
+  // Items that are not there, or the wrong way round, leave the grid as it is.
+  expect(place(s, "x", side(run("a", "z"), "bottom"))).toBe(s);
+  expect(place(s, "x", side(run("c", "a"), "bottom"))).toBe(s);
+  // A column's items the same way, and an item that is itself a split.
+  const t = st(() => C("a", R("b", "c"), "d"));
+  expect(of(place(t, "x", side({ node: "n1", from: "n2", to: "d" }, "left")))).toEqual(["col", "a", ["row", "x", ["col", ["row", "b", "c"], "d"]]]);
+});
+
+test("weigh: the group made of some items takes the room they had", () => {
+  const s = st(() => R("a", "b", "c", "d"));
+  const target = side({ node: "n1", from: "a", to: "b" }, "bottom");
+  expect(weigh(s, "x", target, { a: 2 })).toEqual({ a: 2, n2: 3 });
+  expect(weigh(s, "x", side({ leaf: "a" }, "bottom"), { a: 2 })).toEqual({ a: 2 });
+  // Under two of four columns: half the columns' room, as the two had, and the lower half of the height.
+  expect(landing(s, "x", target, {}, 420, 254, box)).toEqual({ x: 10, y: 144, w: 180, h: 100 });
+});
+
+test("zones and hit: below one, two, three or all of four columns, counted from either end", () => {
+  const s = st(() => R("a", "b", "c", "d"));
+  const g = geo(s);
+  // Tiles are 85 wide (a from 10, b from 115, c from 220, d from 325) and 220 tall; an edge's band is 66 deep.
+  const under = (x: number, carry = "x") => zones(g, { x, y: 230 }, carry, s)!.sides.bottom.map((c) => [(c.target.kind === "side" && "from" in c.target.at ? `${c.target.at.from}-${c.target.at.to}` : c.whole ? "all" : "one"), c.count, c.half]);
+  // The first and the last column have neighbours on one side: the whole edge offers them.
+  expect(under(50)).toEqual([["one", 1, undefined], ["a-b", 2, undefined], ["a-c", 3, undefined], ["all", 4, undefined]]);
+  expect(under(360)).toEqual([["one", 1, undefined], ["c-d", 2, undefined], ["b-d", 3, undefined], ["all", 4, undefined]]);
+  // One in the middle: the left half of its edge takes in those before it, the right half those after it.
+  expect(under(150)).toEqual([["one", 1, 0], ["a-b", 2, 0], ["all", 4, 0], ["one", 1, 1], ["b-c", 2, 1], ["b-d", 3, 1], ["all", 4, 1]]);
+  // Carrying one of the four: it is not counted, and what would change nothing is not offered.
+  expect(under(50, "d")).toEqual([["one", 1, undefined], ["a-b", 2, undefined], ["all", 4, undefined]]);
+  expect(under(150, "a")).toEqual([["one", 1, undefined], ["b-c", 2, undefined], ["all", 4, undefined]]);
+  // Every zone's own middle picks that zone's target, and no two zones of an edge overlap.
+  for (const x of [50, 150, 250, 360]) {
+    const z = zones(g, { x, y: 230 }, "x", s)!;
+    for (const c of Object.values(z.sides).flat()) {
+      expect(hit(g, { x: c.zone.x + c.zone.w / 2, y: c.zone.y + c.zone.h / 2 }, "x", s)!.target).toEqual(c.target);
+    }
+  }
+  const h = hit(g, { x: 180, y: 200 }, "x", s)!;
+  expect([h.target, h.count, h.level, h.levels]).toEqual([side({ node: "n1", from: "b", to: "c" }, "bottom"), 2, 1, 4]);
+  // The strip runs under what the page goes below.
+  expect([h.mark.x, h.mark.w]).toEqual([115, 190]);
+  // The same down a column: left of the first two of three.
+  const col = st(() => C("a", "b", "c"));
+  const left = hit(geometry(col.root, {}, 420, 254, box), { x: 60, y: 50 }, "x", col)!;
+  expect(left.target).toEqual(side({ node: "n1", from: "a", to: "b" }, "left"));
+});
+
 test("landing: the place the carried page would take after the drop", () => {
   const s = st(() => R("a", "b"));
   const at = (carry: string, target: Target) => landing(s, carry, target, {}, 420, 254, box);
@@ -189,11 +248,11 @@ test("three columns, the outer two split in two: built one drop at a time", () =
     s = place(s, page, h.target);
     return h;
   };
-  expect(drop("b", 70, 200).target).toEqual(side({ leaf: "a" }, "bottom"));
-  expect(drop("e", 350, 200).target).toEqual(side({ leaf: "d" }, "bottom"));
+  expect(drop("b", 70, 190).target).toEqual(side({ leaf: "a" }, "bottom"));
+  expect(drop("e", 350, 190).target).toEqual(side({ leaf: "d" }, "bottom"));
   expect(of(s)).toEqual(["row", ["col", "a", "b"], "c", ["col", "d", "e"]]);
   s = st(() => R("a", "b", "c", "d", "e"));
-  drop("b", 30, 200);
+  drop("b", 30, 185);
   expect(of(s)).toEqual(["row", ["col", "a", "b"], "c", "d", "e"]);
 });
 

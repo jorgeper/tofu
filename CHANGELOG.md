@@ -9,6 +9,12 @@
   `"card"` a card just over the desk, and `"raised"` a lighter card with a shadow. Lists, groups and the other
   surfaces inside a page follow its ground. A page that says none looks as before.
 
+### Fixed
+
+- Arranging the desk: a page can be dropped beside only some of the pages in a line. Under four columns it can
+  go below one, two, three or all of them, counted from either end, and the same beside pages stacked in a
+  column. Before, it was one page or the whole line. The pages beside the new group keep their size.
+
 ## 0.31.0 (2026-12-17)
 
 ### Added
