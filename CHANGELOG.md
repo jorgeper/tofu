@@ -9,6 +9,13 @@
   `"card"` a card just over the desk, and `"raised"` a lighter card with a shadow. Lists, groups and the other
   surfaces inside a page follow its ground. A page that says none looks as before.
 
+### Changed
+
+- Arranging the desk shows the result itself. Hold a carried page still for a moment and the pages glide to
+  where they would be, with the carried one in its place; dashed outlines mark where the moved ones were. Near
+  a page's edge, the choices of that edge are steps, each as long as the pages it would go beside, with their
+  number, in place of the thin boxes on all four edges. Nothing changes for an app's code.
+
 ### Fixed
 
 - Arranging the desk: a page can be dropped beside only some of the pages in a line. Under four columns it can

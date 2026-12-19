@@ -544,8 +544,9 @@
   }
 }
 
-/* The arrange view, over the grid: the pages as tiles; while one is carried, the parts of the tile under the
-   pointer outlined faintly (the one a drop takes stronger), and the page drawn where it would land. */
+/* The arrange view, over the grid: the pages as tiles. While one is carried, the tile under the pointer shows
+   the edges that take a drop; at an edge, that edge's choices as steps, each as long
+   as what the page would go beside; and once the pointer stays on one, the tiles glide to where they would be. */
 .t-arrange {
   position: absolute;
   inset: 0;
@@ -591,10 +592,40 @@
   border: 0.5px solid var(--t-hair);
   background: var(--t-bg);
   cursor: grab;
+  transition:
+    left var(--t-dur-3) var(--t-ease-glide),
+    top var(--t-dur-3) var(--t-ease-glide),
+    width var(--t-dur-3) var(--t-ease-glide),
+    height var(--t-dur-3) var(--t-ease-glide),
+    opacity var(--t-dur-2) var(--t-ease),
+    background var(--t-dur-2) var(--t-ease),
+    box-shadow var(--t-dur-2) var(--t-ease);
+}
+
+/* Its two layers take no room of their own: the tiles, which stay from one drawing to the next so they can
+   glide, and over them everything that is drawn anew. */
+.t-arrange-tiles,
+.t-arrange-over {
+  display: contents;
 }
 
 .t-arrange-tile.lifted {
   opacity: 0.35;
+}
+
+/* The carried page in the place a drop would give it. */
+.t-arrange-tile.arriving {
+  z-index: 1;
+  border: 2px solid var(--t-accent);
+  background: color-mix(in srgb, var(--t-accent) 22%, var(--t-bg));
+  box-shadow: var(--t-shadow-lg);
+}
+
+/* The carried page while it has no place: nothing, at the pointer, from where it grows into one. */
+.t-arrange-tile.away {
+  opacity: 0;
+  padding: 0;
+  pointer-events: none;
 }
 
 .t-arrange-name {
@@ -616,24 +647,62 @@
   color: var(--t-muted);
 }
 
-.t-arrange-zone {
+/* Where a page was, once the tiles have moved. */
+.t-arrange-was {
   position: absolute;
-  border: 1px solid color-mix(in srgb, var(--t-accent) 22%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--t-text) 28%, transparent);
   pointer-events: none;
 }
 
-.t-arrange-zone.on {
-  border-color: color-mix(in srgb, var(--t-accent) 65%, transparent);
+/* An edge of the tile under the pointer that takes a drop. */
+.t-arrange-rim {
+  position: absolute;
+  background: color-mix(in srgb, var(--t-accent) 40%, transparent);
+  pointer-events: none;
 }
 
+/* One choice of an edge: as long as what the page would go beside, with how many pages that is. */
+.t-arrange-step {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--t-accent) 55%, transparent);
+  border-radius: var(--t-r-sm);
+  background: color-mix(in srgb, var(--t-bg) 78%, transparent);
+  color: var(--t-muted);
+  font-size: var(--t-text-xs);
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.t-arrange-step.on {
+  border-color: var(--t-accent);
+  background: var(--t-accent);
+  color: var(--t-on-accent);
+}
+
+/* The edge the page goes to, as long as what it goes beside. */
+.t-arrange-strip {
+  position: absolute;
+  z-index: 2;
+  border-radius: var(--t-r-sm);
+  background: var(--t-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-accent) 25%, transparent);
+  pointer-events: none;
+}
+
+/* Where the page would land, until the tiles move to show it. */
 .t-arrange-land {
   position: absolute;
   display: grid;
-  place-items: center;
+  place-items: start center;
   padding: var(--t-2);
   overflow: hidden;
-  border: 2px solid var(--t-accent);
-  background: color-mix(in srgb, var(--t-accent) 35%, transparent);
+  border: 2px dashed var(--t-accent);
+  background: color-mix(in srgb, var(--t-accent) 16%, transparent);
   font-weight: 700;
   text-align: center;
   pointer-events: none;
@@ -641,7 +710,7 @@
 
 .t-arrange-ghost {
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   display: flex;
   align-items: center;
   gap: var(--t-2);

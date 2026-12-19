@@ -30,7 +30,8 @@ export type Geometry = Rect & { tiles: Tile[]; splits: Record<string, Rect & { i
 /** half: the choice is offered only in that half of the tile's edge (0 the left or upper half, 1 the other). */
 export type Choice = { target: Target; zone: Rect; mark: Rect; scope: Rect; count: number; whole: boolean; half?: 0 | 1 };
 export type Zones = { tile: Tile; swap: { target: Target; zone: Rect } | null; sides: Record<Side, Choice[]> };
-export type Hit = { target: Target; mark: Rect; scope: Rect | null; side?: Side; count?: number; whole?: boolean; level: number; levels: number };
+/** half: which half of the tile's edge the pointer is in (0 the left or upper half), for a drop beside. */
+export type Hit = { target: Target; mark: Rect; scope: Rect | null; side?: Side; half?: 0 | 1; count?: number; whole?: boolean; level: number; levels: number };
 /** How big each page and split is beside its neighbours, by its id: 1 unless dragged. */
 export type Weights = Record<string, number>;
 
@@ -339,7 +340,7 @@ export function hit(geo: Geometry, p: { x: number; y: number }, carry: string, g
   const d = Math.min(1, Math.max(0, depth[side]));
   const level = Math.min(real.length - 1, Math.floor((1 - d) * real.length));
   const { target, mark, scope, count, whole } = real[level]!;
-  return { target, mark, scope, side, count, whole, level, levels: real.length };
+  return { target, mark, scope, side, half, count, whole, level, levels: real.length };
 }
 
 /** Where `carry` would be after a drop on `target`, in the same picture as geometry(), or null. Sizes dragged
