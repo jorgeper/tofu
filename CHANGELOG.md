@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.32.0 (2026-12-19)
+
 ### Added
 
 - A page of the desk can say how high it sits, so that sorts of pages side by side are told apart by their
