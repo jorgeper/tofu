@@ -51,6 +51,7 @@ In order, each optional:
 | A sentence that explains a card | `.t-group-foot`, under the card, one a card |
 | Settings | `.t-group-body` of `.t-row`: a name, a few words, then a switch, a value or a chevron. `Settings`, `pageRow()`, `settingsGroup()` |
 | A choice of two to four | `.t-seg`; `.fill` in a setting's own row or in the find row |
+| The theme choice in settings | `themePicker()`: System, Light and Dark, already wired. Put it at the end of a `.t-row` |
 | On or off | `.t-switch` |
 | Labels and their values | `.t-details` |
 | Nothing to show | `.t-empty` |

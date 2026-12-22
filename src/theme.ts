@@ -37,6 +37,37 @@ export function applyTheme(theme: Theme = getTheme()) {
   matchBrowser();
 }
 
+const NAMES: [Theme, string][] = [["system", "System"], ["light", "Light"], ["dark", "Dark"]];
+
+/** The theme choice, ready to put in a settings row: System, Light, Dark, with the one in use on. Choosing
+ *  one sets the theme, and it follows the theme wherever else it is changed.
+ *
+ *    row.append(themePicker());
+ */
+export function themePicker(): HTMLElement {
+  const seg = document.createElement("div");
+  seg.className = "t-seg small";
+  seg.setAttribute("role", "group");
+  seg.setAttribute("aria-label", "Theme");
+  const show = () => {
+    const now = getTheme();
+    for (const b of seg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.value === now));
+  };
+  for (const [theme, name] of NAMES) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.value = theme;
+    b.textContent = name;
+    b.addEventListener("click", () => setTheme(theme));
+    seg.append(b);
+  }
+  // Heard for as long as the picker is on the page: one that was taken away stops listening.
+  const heard = () => (seg.isConnected ? show() : removeEventListener("tofu-theme", heard));
+  addEventListener("tofu-theme", heard);
+  show();
+  return seg;
+}
+
 /** Applies the saved theme now, and follows the system's scheme when it changes. */
 export function watchTheme() {
   applyTheme();

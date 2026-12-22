@@ -1,21 +1,10 @@
 /* The Settings sample page: the theme and motion choices are real, the rest only answers. */
 
-import { ask, getTheme, setTheme, toast, type Theme } from "../src/index.ts";
+import { ask, themePicker, toast } from "../src/index.ts";
 import { motionChoice } from "./common.ts";
 
-const seg = document.querySelector("#theme-seg")!;
-const showTheme = () => {
-  const theme = getTheme();
-  for (const b of seg.querySelectorAll<HTMLButtonElement>("button")) {
-    b.setAttribute("aria-pressed", String(b.dataset.themeChoice === theme));
-  }
-};
-seg.addEventListener("click", (event) => {
-  const pressed = (event.target as Element).closest<HTMLButtonElement>("button");
-  if (pressed) setTheme(pressed.dataset.themeChoice as Theme);
-});
-addEventListener("tofu-theme", showTheme);
-showTheme();
+// The theme choice is tofu's own part: an app puts it in a row and does nothing more.
+document.querySelector("#theme-seg")!.replaceWith(themePicker());
 motionChoice(document.querySelector("#motion-seg")!);
 
 const form = document.querySelector<HTMLFormElement>("#profile")!;

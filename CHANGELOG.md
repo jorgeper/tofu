@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- `themePicker()` gives the theme choice for a settings row: System, Light and Dark, with the one in use on.
+  Choosing one sets the theme, and it follows a change made anywhere else. An app no longer wires its own.
+
 ## 0.32.0 (2026-12-19)
 
 ### Added
