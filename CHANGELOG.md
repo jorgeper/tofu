@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.33.0 (2026-12-21)
+
 ### Added
 
 - `themePicker()` gives the theme choice for a settings row: System, Light and Dark, with the one in use on.
