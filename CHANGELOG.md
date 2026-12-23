@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- What `during()` returns has `forget()`: it takes back the reason a failed wait left beside its control, with
+  Try again. For a view that moved on: when the person chooses something else and the app clears what was
+  asked before, the failure of that goes too. Called while the work still goes on, the failure is not said
+  when it comes.
+
 ### Fixed
 
 - The bar no longer marks two links as the current page when they differ only by their query (`/?space=home`

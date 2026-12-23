@@ -1,6 +1,6 @@
 /* The components page: its colour swatches, and what its example buttons do. */
 
-import { ask, askText, checklist, chooseOne, compare, connection, copy, draft, during, eachRow, findPick, form, order, slots, track, PALETTES, setPalette, swatches as paletteStrip, type DictationSource, drawPager, icons, pick as pickOne, Settings, settingsGroup, Sheet, type TofuDictate, type TofuTree, toast, viewImage } from "../src/index.ts";
+import { ask, askText, checklist, chooseOne, compare, connection, copy, draft, during, eachRow, findPick, form, order, slots, track, PALETTES, setPalette, swatches as paletteStrip, type DictationSource, drawPager, icons, pick as pickOne, Settings, settingsGroup, Sheet, type TofuDictate, type TofuTree, toast, viewImage, type Wait } from "../src/index.ts";
 import { addFolder, loadAll, loadFolders } from "./folders.ts";
 import { motionChoice, showMarkup } from "./common.ts";
 
@@ -553,6 +553,14 @@ document.querySelector("#wait-view-first")!.addEventListener("click", () => {
   readView();
 });
 document.querySelector("#wait-view-again")!.addEventListener("click", readView);
+// A failure belongs to the album it was asked of: when another is chosen, the count takes its own back.
+const countRun = document.querySelector<HTMLButtonElement>("#wait-forget-run")!;
+let counted: Wait<void> | undefined;
+const count = () => {
+  counted = during(waitAnswer(), { on: countRun, again: count });
+};
+countRun.addEventListener("click", count);
+document.querySelector("#wait-forget-of")!.addEventListener("change", () => counted?.forget());
 document.querySelector("#wait-top")!.addEventListener("click", () => during(waitAnswer()));
 const online = connection();
 document.querySelector("#wait-net")!.addEventListener("click", () => {

@@ -5,7 +5,8 @@
  *
  *  and never starts an indicator, stops one or keeps a timer itself. The thing is held at once, so it cannot
  *  be pressed twice; the indicator comes only when the wait is real (wait-clock.ts has the times), says after
- *  a while that it takes long, and at the end either ticks or says why it failed, with Try again. Which
+ *  a while that it takes long, and at the end either ticks or says why it failed, with Try again. The reason
+ *  stays beside the thing until the next wait there, or until the app takes it back with forget(). Which
  *  indicator it is follows from what `on` is, so every app's waits look the same:
  *
  *  - a button, a card or a tile: a light that runs round its edge;
@@ -47,9 +48,13 @@ export type Wait<T> = {
   /** Ends as the work does, once an indicator that was shown has had its time: for an app that also wants
    *  the failure. One that only draws the result uses done(). */
   settled: Promise<T>;
+  /** Takes back what the wait left beside its thing: the reason it failed, with Try again. For a view that
+   *  moved on (the person chose something else), so that it shows no failure that is not its own. Called
+   *  while the work still goes on, the failure is not said when it comes. */
+  forget: () => void;
 };
 
-/** What a wait left on its thing (a failure's note), taken away when the next one starts there. */
+/** What a wait left on its thing (a failure's note), taken away when the next one starts there, or by forget(). */
 const left = new WeakMap<HTMLElement, () => void>();
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string) => {
@@ -104,6 +109,9 @@ export function during<T>(work: Promise<T>, options: DuringOptions = {}): Wait<T
   let fraction: number | undefined;
   let stepsDone = 0;
   let shown = false;
+  let forgotten = false;
+  /** Takes this wait's failure away again, once it has left one. */
+  let takeBack: (() => void) | undefined;
   let counting: ReturnType<typeof setInterval> | undefined;
   const started = Date.now();
 
@@ -212,6 +220,10 @@ export function during<T>(work: Promise<T>, options: DuringOptions = {}): Wait<T
 
   const fail = (error: unknown) => {
     clear();
+    if (forgotten) {
+      if (host) delete host.dataset.wait;
+      return;
+    }
     const words = options.why ? options.why(error) : error instanceof Error && error.message ? error.message : "That did not work";
     say(words, true);
     const failure = note as HTMLElement | undefined;
@@ -225,7 +237,20 @@ export function during<T>(work: Promise<T>, options: DuringOptions = {}): Wait<T
       });
       failure.append(again);
     }
-    left.set(host, () => failure.remove());
+    takeBack = () => failure.remove();
+    left.set(host, takeBack);
+  };
+
+  const forget = () => {
+    forgotten = true;
+    if (!takeBack || !host) return;
+    takeBack();
+    // Only when nothing started there since: a later wait's own mark on the thing is not this one's to take.
+    if (left.get(host) === takeBack) {
+      left.delete(host);
+      delete host.dataset.wait;
+    }
+    takeBack = undefined;
   };
 
   const settled = waitClock(work, (phase, error) => {
@@ -259,6 +284,7 @@ export function during<T>(work: Promise<T>, options: DuringOptions = {}): Wait<T
       settled.then(draw, () => {});
     },
     settled,
+    forget,
   };
 }
 
