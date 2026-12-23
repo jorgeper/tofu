@@ -20,8 +20,12 @@
  *
  *  While it records, the box is read-only, so typing and speaking do not fight over the cursor. Words already in
  *  the box stay, the box fires `input` as words arrive, and nothing is ever submitted. If something goes wrong,
- *  a toast says what, and the control goes back to idle with what was said so far kept. */
+ *  a toast says what, and the control goes back to idle with what was said so far kept.
+ *
+ *  From the press until it is idle again, it keeps the screen on, where the browser can: a phone would otherwise
+ *  lock while you speak, and cut the dictation off. */
 
+import { awake } from "./awake.ts";
 import { placeWords } from "./dictate-words.ts";
 import { icon } from "./icon.ts";
 import { toast } from "./toast.ts";
@@ -81,6 +85,8 @@ export class TofuDictate extends HTMLElement {
   #wasReadOnly = false;
   #before = "";
   #after = "";
+  // Keeps the screen on while it is not idle.
+  #screen = awake();
 
   get source(): DictationSource | undefined {
     return this.#source;
@@ -291,6 +297,8 @@ export class TofuDictate extends HTMLElement {
 
   #set(state: DictationState) {
     this.#state = state;
+    if (state === "idle") this.#screen.release();
+    else this.#screen.hold();
     this.#draw();
     this.#emit("statechange", { state });
   }

@@ -213,7 +213,7 @@
 
     <section class="demo-section" id="dictation">
       <h2 class="t-section-title">Dictation</h2>
-      <p><code>&lt;tofu-dictate for="…"&gt;</code> types what you say into a box, at its cursor. The app gives it a <code>source</code>, a speech service's client, from script; with none, or on a page that is not https, it is hidden. While it records, <code>effect</code> picks how it shows you are speaking: <code>dot</code> (the default), <code>halo</code>, <code>blob</code>, <code>liquid</code> or <code>ring</code>, which follow how loud you are. These use pretend sources that need no microphone.</p>
+      <p><code>&lt;tofu-dictate for="…"&gt;</code> types what you say into a box, at its cursor. The app gives it a <code>source</code>, a speech service's client, from script; with none, or on a page that is not https, it is hidden. While it records, <code>effect</code> picks how it shows you are speaking: <code>dot</code> (the default), <code>halo</code>, <code>blob</code>, <code>liquid</code> or <code>ring</code>, which follow how loud you are. Until it is idle again it keeps the screen on, where the browser can, so a phone does not lock while you speak. These use pretend sources that need no microphone.</p>
       <div class="ex"><div class="ex-live t-stack">
         <div class="t-field">
           <label class="t-label" for="dictate-note">Note</label>

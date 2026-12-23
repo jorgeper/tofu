@@ -11,6 +11,9 @@
 
 ### Fixed
 
+- `<tofu-dictate>` keeps the screen on from the press until it is idle again, so a phone no longer locks in
+  the middle of dictating and cuts it off. Once it stops, the phone locks after its usual time. In a browser
+  with no screen wake lock, dictation works as before.
 - The bar no longer marks two links as the current page when they differ only by their query (`/?space=home`
   and `/?space=work`): a link with a query is current only when the page's address has that query too. An app
   that wrote `aria-current` itself to get round this can stop.
