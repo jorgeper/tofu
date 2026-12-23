@@ -9,6 +9,8 @@ const here = (to: string) => fileURLToPath(new URL(to, import.meta.url)).replace
 const root = here("..");
 const tokens = await Bun.file(`${root}src/tokens.css`).text();
 const defined = new Set([...tokens.matchAll(/(--t-[\w-]+)\s*:/g)].map((m) => m[1]));
+const demo = await Bun.file(`${root}demo/index.html`).text();
+const skill = await Bun.file(`${root}skills/building-with-tofu/SKILL.md`).text();
 
 async function read(pattern: string) {
   const files: [string, string][] = [];
@@ -36,23 +38,33 @@ test("every measure is in the demo and in the skill", async () => {
   const block = tokens.replaceAll("\r\n", "\n").match(/\/\* Measures:[\s\S]*?\n\n/)![0];
   const measures = [...block.matchAll(/^\s*(--t-[\w-]+)\s*:/gm)].map((m) => m[1]!);
   expect(measures.length).toBeGreaterThan(0);
-  const demo = await Bun.file(`${root}demo/index.html`).text();
-  const skill = await Bun.file(`${root}skills/building-with-tofu/SKILL.md`).text();
   expect(measures.filter((m) => !demo.includes(`var(${m})`))).toEqual([]);
   expect(measures.filter((m) => !skill.includes(m))).toEqual([]);
 });
 
-test("the bar's icon takes its size from --t-logo, which the demo and the skill name", async () => {
-  expect(defined.has("--t-logo")).toBe(true);
-  const css = (await Bun.file(`${root}src/components.css`).text()).replaceAll("\r\n", "\n");
-  // The rule that sizes .t-logo, and the letter that stands in for a picture with it.
-  const rule = css.match(/^\.t-logo,\n\.t-app-icon\.t-logo \{[^}]*\}/m)![0];
-  expect(rule).toContain("width: var(--t-logo);");
-  expect(rule).toContain("height: var(--t-logo);");
-  const demo = await Bun.file(`${root}demo/index.html`).text();
-  const skill = await Bun.file(`${root}skills/building-with-tofu/SKILL.md`).text();
-  expect(demo).toContain("--t-logo");
-  expect(skill).toContain("--t-logo");
+/** What a rule of a stylesheet says, found by its selector as it is written. "" when there is no such rule. */
+function rule(css: string, selector: string): string {
+  const text = css.replaceAll("\r\n", "\n");
+  const at = text.indexOf(`\n${selector} {\n`);
+  return at < 0 ? "" : text.slice(at, text.indexOf("}", at));
+}
+
+test("the bar's icon is as large as --t-logo says, and the bar is no taller for it", async () => {
+  const size = tokens.match(/--t-logo:\s*([^;]+);/)?.[1] ?? "";
+  expect(size).toMatch(/^\d+px$/);
+  const css = await Bun.file(`${root}src/components.css`).text();
+  // The picture, and the letter that stands in for one.
+  const sized = rule(css, ".t-logo,\n.t-app-icon.t-logo");
+  expect(sized).toContain("width: var(--t-logo);");
+  expect(sized).toContain("height: var(--t-logo);");
+  // The icon takes back the padding the name has above and below, so it adds nothing to the bar's height, and
+  // the name stays as tall as a button.
+  expect(rule(css, ".t-brand")).toContain("padding: var(--t-1) ");
+  expect(rule(css, ".t-brand .t-logo")).toContain("margin-block: calc(-1 * var(--t-1));");
+  expect(rule(css, ".t-brand:has(.t-logo)")).toContain("min-height: var(--t-tap);");
+  // Where the size is said in words, it is the token's.
+  const readme = await Bun.file(`${root}README.md`).text();
+  for (const words of [demo, skill, readme]) expect(words).toMatch(new RegExp(`--t-logo(</code>|\`) across \\(${size}\\)`));
 });
 
 test("only tokens.css names colours", async () => {
