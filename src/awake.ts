@@ -49,17 +49,17 @@ export function awake(browser: AwakeBrowser = theBrowser()): Awake {
   // A lock is being asked for. One at a time: a second answer would be a lock nobody lets go of.
   let asking = false;
   // The page was shown again while a lock was being asked for, so a refusal may be out of date.
-  let again = false;
+  let askAgain = false;
   let unwatch: (() => void) | undefined;
 
-  const ask = () => {
+  const askForLock = () => {
     if (!wanted || lock || !browser.wakeLock || !browser.visible()) return;
     if (asking) {
-      again = true;
+      askAgain = true;
       return;
     }
     asking = true;
-    again = false;
+    askAgain = false;
     let request: Promise<Lock>;
     try {
       request = browser.wakeLock.request("screen");
@@ -84,7 +84,7 @@ export function awake(browser: AwakeBrowser = theBrowser()): Awake {
       () => {
         // Refused: the battery is low, the page is hidden, or the browser will not. The screen locks as usual.
         asking = false;
-        if (again) ask();
+        if (askAgain) askForLock();
       },
     );
   };
@@ -93,8 +93,8 @@ export function awake(browser: AwakeBrowser = theBrowser()): Awake {
     hold() {
       if (wanted) return;
       wanted = true;
-      unwatch = browser.watch(ask);
-      ask();
+      unwatch = browser.watch(askForLock);
+      askForLock();
     },
     release() {
       if (!wanted) return;
