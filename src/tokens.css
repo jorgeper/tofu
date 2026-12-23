@@ -153,8 +153,9 @@
   --t-sheet-wide-w: 880px;
 
   /* Measures: how wide a small thing inside a page is, or may grow. They hold words, and type does not follow
-     --t-density, so neither do they. On a phone the wider two are held to the room there is:
-     min(var(--t-note-w), 100%). */
+     --t-density, so neither do they. Where a phone has less room, a note is
+     min(var(--t-note-w), 100%). A table's cell takes its token as it is, and the table scrolls sideways in a box
+     of its own: a percentage in a cell's max-width takes the limit away. */
   --t-short-w: 120px; /* a field for a number or a code, a name cut short in a bar */
   --t-label-w: 160px; /* a column of labels beside their values or fields */
   --t-note-w: 320px; /* a few words on their own: a tip, a note that floats */
