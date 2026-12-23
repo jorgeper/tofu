@@ -9,7 +9,7 @@
  *  indicator it is follows from what `on` is, so every app's waits look the same:
  *
  *  - a button, a card or a tile: a light that runs round its edge;
- *  - a row, a switch, a chip or a segmented control: a line under it, or under the row it is in;
+ *  - a row, a switch, a select, a chip or a segmented control: a line under it, or under the row it is in;
  *  - anything else that is empty (a view not read yet): the words, and the shape of what comes;
  *  - anything else with something in it (a view read again): a line along its top, the content staying;
  *  - nothing: a hairline along the top of the window. */
@@ -82,14 +82,14 @@ export function shape(lines = 4): HTMLElement {
 
 function drawingFor(on: HTMLElement | null | undefined): WaitDrawing {
   if (!on) return "top";
-  if (on.matches(".t-chip, input, label, li, .t-row, .t-item, .t-switch, .t-seg")) return "line";
+  if (on.matches(".t-chip, input, select, label, li, .t-row, .t-item, .t-switch, .t-seg")) return "line";
   if (on.matches("button, .t-btn, .t-card, .t-ask, .t-attach")) return "trace";
   return on.childElementCount === 0 && (on.textContent ?? "").trim() === "" ? "shape" : "above";
 }
 
-/** A line is drawn on the row a control is in, since a control itself (an <input>) can hold nothing. */
+/** A line is drawn on the row a control is in, since a control itself (an <input>, a <select>) can hold nothing. */
 function rowOf(on: HTMLElement): HTMLElement {
-  return on.closest<HTMLElement>(".t-row, .t-item, label, li") ?? (on.matches("input, .t-seg") && on.parentElement ? on.parentElement : on);
+  return on.closest<HTMLElement>(".t-row, .t-item, label, li") ?? (on.matches("input, select, .t-seg") && on.parentElement ? on.parentElement : on);
 }
 
 export function during<T>(work: Promise<T>, options: DuringOptions = {}): Wait<T> {

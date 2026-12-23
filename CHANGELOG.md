@@ -9,6 +9,8 @@
   that wrote `aria-current` itself to get round this can stop.
 - On a sheet, a long page title no longer squeezes Back to one letter on a phone, or runs under Close: the
   title shortens first, and Back keeps its label.
+- `during()` takes a `<select>` as `on`: the line is drawn on the row the select is in, as for an input. Before,
+  it was put inside the select itself, so an app had to give the row instead.
 
 ## 0.33.0 (2026-12-21)
 

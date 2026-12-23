@@ -521,6 +521,16 @@ for (const box of document.querySelectorAll<HTMLInputElement>("[data-wait-switch
   // The switch moves at once and stays; it goes back, with the reason, only when the change is refused.
   box.addEventListener("change", () => void during(waitAnswer(), { on: box }).settled.catch(() => (box.checked = !box.checked)));
 }
+for (const select of document.querySelectorAll<HTMLSelectElement>("[data-wait-select]")) {
+  // A select does as a switch does: it shows the new choice at once, and the one before when it is refused.
+  let kept = select.value;
+  select.addEventListener("change", () => {
+    during(waitAnswer(), { on: select }).settled.then(
+      () => (kept = select.value),
+      () => (select.value = kept),
+    );
+  });
+}
 document.querySelector("#wait-chip-run")!.addEventListener("click", () => during(waitAnswer(), { on: document.querySelector<HTMLElement>("#wait-chip")! }));
 const waitCard = document.querySelector<HTMLElement>("#wait-card")!;
 const approveInSteps = () => {
