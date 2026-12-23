@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.34.0 (2026-12-23)
+
 ### Added
 
 - Four tokens for how wide a small thing is, so an app no longer writes those widths out: `--t-short-w` (120px)
