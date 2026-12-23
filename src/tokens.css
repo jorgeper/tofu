@@ -158,7 +158,7 @@
      of its own: a percentage in a cell's max-width takes the limit away. */
   --t-short-w: 120px; /* a field for a number or a code, a name cut short in a bar */
   --t-label-w: 160px; /* a column of labels beside their values or fields */
-  --t-note-w: 320px; /* a few words on their own: a tip, a note that floats */
+  --t-note-w: 320px; /* a few words on their own: a tip, a note */
   --t-cell-w: 448px; /* the most a table's cell grows to before its words are cut or wrap */
 
   /* How much of the bottom of the screen a phone's keyboard covers. Tofu's script keeps it true; what is
