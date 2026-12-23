@@ -5,8 +5,8 @@
 ### Added
 
 - `--t-logo` (32px): how large the app's icon in the bar is. An app that draws its own picture in a bar it
-  writes gives it the class `t-logo`, or takes `var(--t-logo)` for its width and height, in place of a size of
-  its own.
+  writes gives it the class `t-logo` in place of a size of its own: the class sizes it and keeps the bar from
+  growing. `var(--t-logo)` is the size alone, for something else that has to match the icon.
 
 ### Changed
 

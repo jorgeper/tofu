@@ -110,7 +110,8 @@ child with `slot="logo"` (an inline `<svg>`, say) stands in for the logo picture
 
 The app's icon in the bar is `--t-logo` across (32px): the picture, the letter that stands in when there is
 none, and what is given in `slot="logo"`. The bar is no taller for it. An app that draws its own picture in a
-bar it writes gives it the class `t-logo`, or takes `var(--t-logo)`, so that every app's icon is one size.
+bar it writes gives it the class `t-logo`, so that every app's icon is one size: the class sizes it and keeps
+the bar from growing. `var(--t-logo)` is the size alone, for something else that has to match the icon.
 
 The shell marks the link to the page it is on. Links that differ only by their query (`/?space=home` and
 `/?space=work`) are told apart by it; the rest of the page's query does not matter, so `/albums` is still the
