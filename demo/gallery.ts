@@ -555,12 +555,12 @@ document.querySelector("#wait-view-first")!.addEventListener("click", () => {
 document.querySelector("#wait-view-again")!.addEventListener("click", readView);
 // A failure belongs to the album it was asked of: when another is chosen, the count takes its own back.
 const countRun = document.querySelector<HTMLButtonElement>("#wait-forget-run")!;
-let counted: Wait<void> | undefined;
+let counting: Wait<void> | undefined;
 const count = () => {
-  counted = during(waitAnswer(), { on: countRun, again: count });
+  counting = during(waitAnswer(), { on: countRun, again: count });
 };
 countRun.addEventListener("click", count);
-document.querySelector("#wait-forget-of")!.addEventListener("change", () => counted?.forget());
+document.querySelector("#wait-forget-album")!.addEventListener("change", () => counting?.forget());
 document.querySelector("#wait-top")!.addEventListener("click", () => during(waitAnswer()));
 const online = connection();
 document.querySelector("#wait-net")!.addEventListener("click", () => {
