@@ -16,7 +16,7 @@
  *  - nothing: a hairline along the top of the window. */
 
 import { toast } from "./toast.ts";
-import { WAIT, waitClock } from "./wait-clock.ts";
+import { WAIT, waitClock, type WaitPhase } from "./wait-clock.ts";
 
 export type WaitDrawing = "trace" | "line" | "shape" | "above" | "top";
 
@@ -56,6 +56,10 @@ export type Wait<T> = {
 
 /** What a wait left on its thing (a failure's note), taken away when the next one starts there, or by forget(). */
 const left = new WeakMap<HTMLElement, () => void>();
+
+/** The wait that began last on each thing. An earlier one that still goes on leaves the hold and the marks on
+ *  the thing to it, and takes away only what it drew itself. */
+const latest = new WeakMap<HTMLElement, object>();
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string) => {
   const node = document.createElement(tag);
@@ -115,10 +119,20 @@ export function during<T>(work: Promise<T>, options: DuringOptions = {}): Wait<T
   let counting: ReturnType<typeof setInterval> | undefined;
   const started = Date.now();
 
+  const me = {};
   if (host) {
     left.get(host)?.();
     left.delete(host);
+    latest.set(host, me);
   }
+  /** Whether the thing is still this wait's to hold and to mark: no later wait began on it. */
+  const mine = () => !!host && latest.get(host) === me;
+  /** Says on the thing where its wait is, for the stylesheet, or with no phase that there is none. */
+  const setPhase = (phase?: WaitPhase) => {
+    if (!host || !mine()) return;
+    if (phase) host.dataset.wait = phase;
+    else delete host.dataset.wait;
+  };
 
   /** A line of words that belongs to the wait: in a card or a view it goes inside, otherwise after the thing. */
   const say = (words: string, bad = false) => {
@@ -204,14 +218,14 @@ export function during<T>(work: Promise<T>, options: DuringOptions = {}): Wait<T
     counting = setInterval(tell, 1000);
   };
 
-  /** Takes away everything the wait drew, and the hold on the thing. */
+  /** Takes away everything the wait drew, and the hold on the thing unless a later wait has it. */
   const clear = () => {
     if (counting) clearInterval(counting);
     for (const node of drawn) node.remove();
     drawn.length = 0;
     note?.remove();
     note = undefined;
-    if (!host) return;
+    if (!host || !mine()) return;
     host.removeAttribute("aria-busy");
     host.classList.remove("t-trace", "t-waits");
     delete host.dataset.known;
@@ -220,10 +234,7 @@ export function during<T>(work: Promise<T>, options: DuringOptions = {}): Wait<T
 
   const fail = (error: unknown) => {
     clear();
-    if (forgotten) {
-      if (host) delete host.dataset.wait;
-      return;
-    }
+    if (forgotten) return setPhase();
     const words = options.why ? options.why(error) : error instanceof Error && error.message ? error.message : "That did not work";
     say(words, true);
     const failure = note as HTMLElement | undefined;
@@ -245,27 +256,27 @@ export function during<T>(work: Promise<T>, options: DuringOptions = {}): Wait<T
     forgotten = true;
     if (!takeBack || !host) return;
     takeBack();
-    // Only when nothing started there since: a later wait's own mark on the thing is not this one's to take.
+    // Only when nothing started there since: what a later wait left is not this one's to take.
     if (left.get(host) === takeBack) {
       left.delete(host);
-      delete host.dataset.wait;
+      setPhase();
     }
     takeBack = undefined;
   };
 
   const settled = waitClock(work, (phase, error) => {
-    if (host) host.dataset.wait = phase;
+    setPhase(phase);
     if (phase === "shown") show();
     else if (phase === "slow") slow();
     else if (phase === "done") {
       // The edge stays one moment more, as the tick: the stylesheet draws it from data-wait="done".
-      const tick = drawing === "trace" && host && !host.matches("button, .t-btn");
+      const tick = drawing === "trace" && host && !host.matches("button, .t-btn") && mine();
       clear();
       if (tick) host.classList.add("t-trace");
     } else if (phase === "failed") fail(error);
     else if (phase === "over") {
       clear();
-      if (host) delete host.dataset.wait;
+      setPhase();
     }
   });
   // A failure is shown where it was asked, so an app that does not look at `settled` is not told twice.
