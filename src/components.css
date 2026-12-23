@@ -118,8 +118,8 @@ tofu-shell:not(:defined) > [slot] {
 }
 
 /* The app's icon beside its name: a picture, the letter that stands in for one, or what the app draws there
-   itself. All are --t-logo across. It reaches into the name's own padding above and below, so the bar is no
-   taller for it than its buttons make it. */
+   itself. All are --t-logo across. The letter is a .t-app-icon too, which says a size of its own further down:
+   the second selector outranks that. */
 .t-logo,
 .t-app-icon.t-logo {
   flex: none;
@@ -127,13 +127,14 @@ tofu-shell:not(:defined) > [slot] {
   height: var(--t-logo);
 }
 
+/* In the name the icon reaches into the padding above and below, so the bar is no taller for it than its
+   buttons make it. The name is still as tall as a button, for a thumb. */
 .t-brand .t-logo {
   margin-block: calc(-1 * var(--t-1));
 }
 
-/* Under the pointer the name takes the colour of the letter's tile: the tile goes a step up, to stay one. */
-.t-brand:not(span, div):hover .t-app-icon {
-  background: var(--t-raised);
+.t-brand:has(.t-logo) {
+  min-height: var(--t-tap);
 }
 
 /* A name that is not a link or a button goes nowhere, and does not look as if it did. */
