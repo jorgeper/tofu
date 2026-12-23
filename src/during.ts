@@ -240,17 +240,18 @@ export function during<T>(work: Promise<T>, options: DuringOptions = {}): Wait<T
     say(words, true);
     const failure = note as HTMLElement | undefined;
     if (!failure || !host) return;
+    const away = () => failure.remove();
     if (options.again) {
       const again = el("button", "t-btn small quiet", "Try again");
       again.type = "button";
       again.addEventListener("click", () => {
-        failure.remove();
+        away();
         options.again!();
       });
       failure.append(again);
     }
-    takeBack = () => failure.remove();
-    left.set(host, takeBack);
+    takeBack = away;
+    left.set(host, away);
   };
 
   const forget = () => {
