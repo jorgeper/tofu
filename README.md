@@ -108,6 +108,10 @@ The shell takes more when an app needs it: `compact` keeps a short row of pages 
 child with `slot="logo"` (an inline `<svg>`, say) stands in for the logo picture, and a child with
 `slot="brand"` (an `<a>` or a `<button>`) stands in for the whole name.
 
+The app's icon in the bar is `--t-logo` across (32px): the picture, the letter that stands in when there is
+none, and what is given in `slot="logo"`. The bar is no taller for it. An app that draws its own picture in a
+bar it writes gives it the class `t-logo`, or takes `var(--t-logo)`, so that every app's icon is one size.
+
 The shell marks the link to the page it is on. Links that differ only by their query (`/?space=home` and
 `/?space=work`) are told apart by it; the rest of the page's query does not matter, so `/albums` is still the
 current one at `/albums?sort=new`. A link with an `aria-current` of its own is left as it is.

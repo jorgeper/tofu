@@ -42,6 +42,19 @@ test("every measure is in the demo and in the skill", async () => {
   expect(measures.filter((m) => !skill.includes(m))).toEqual([]);
 });
 
+test("the bar's icon takes its size from --t-logo, which the demo and the skill name", async () => {
+  expect(defined.has("--t-logo")).toBe(true);
+  const css = (await Bun.file(`${root}src/components.css`).text()).replaceAll("\r\n", "\n");
+  // The rule that sizes .t-logo, and the letter that stands in for a picture with it.
+  const rule = css.match(/^\.t-logo,\n\.t-app-icon\.t-logo \{[^}]*\}/m)![0];
+  expect(rule).toContain("width: var(--t-logo);");
+  expect(rule).toContain("height: var(--t-logo);");
+  const demo = await Bun.file(`${root}demo/index.html`).text();
+  const skill = await Bun.file(`${root}skills/building-with-tofu/SKILL.md`).text();
+  expect(demo).toContain("--t-logo");
+  expect(skill).toContain("--t-logo");
+});
+
 test("only tokens.css names colours", async () => {
   // White on a coloured button, the switch's knob and black in a mask (which only says where to draw) are the
   // same in both themes, so they may stay; anything else belongs in a token.

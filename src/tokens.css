@@ -145,6 +145,10 @@
   --t-tap: 34px;
   --t-tap-small: 28px;
 
+  /* The app's icon in the bar, as wide as it is tall: the picture, the letter that stands in for one, and what
+     an app draws there itself. An icon, so the density leaves it as it is. */
+  --t-logo: 32px;
+
   /* The width of a page's one column. */
   --t-col: 760px;
   /* The widest an app framed in the middle of a wide screen gets (.t-app), and a sheet on one. */

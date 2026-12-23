@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Added
+
+- `--t-logo` (32px): how large the app's icon in the bar is. An app that draws its own picture in a bar it
+  writes gives it the class `t-logo`, or takes `var(--t-logo)` for its width and height, in place of a size of
+  its own.
+
+### Changed
+
+- The app's icon in the bar is larger: 32px, where it was 26px. The picture, what is given in `slot="logo"`
+  and the letter shown when an app has no icon are all that size, and the bar is as tall as before. The name
+  beside it starts 6px further right, so a compact bar has 6px less room on a phone.
+
+### Fixed
+
+- A bar whose app has no icon is no longer taller than the others: the letter that stands in for the icon
+  made it 40px where it is 34px.
+
 ## 0.34.0 (2026-12-23)
 
 ### Added

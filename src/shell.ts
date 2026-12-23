@@ -20,7 +20,7 @@
  *  - `compact` keeps a short row of pages beside the name on a phone, where they would otherwise go on a row
  *    of their own.
  *  - A child with slot="logo" (an inline <svg>, say, that the app colours or moves) stands in for the logo
- *    picture.
+ *    picture. It is drawn as large as the picture is: --t-logo across.
  *  - A child with slot="brand" (an <a> or a <button>) stands in for the whole name: a link somewhere other
  *    than home, or a button that does something of the app's own. It keeps what the app put in it.
  *  - A bar the server has already written, a <header class="t-bar"> as the shell's first child, is kept as it

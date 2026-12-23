@@ -876,6 +876,20 @@
           </div>
         </header>
       </div></div>
+      <p>The app's icon is <code>--t-logo</code> across (32px) in every app, and the bar is no taller for it: a picture, what an app gives in <code>slot="logo"</code>, or the first letter of its name when it has neither, as below. An app that draws its own picture in a bar it writes gives it the class <code>t-logo</code>, or takes <code>var(--t-logo)</code> where the class does not fit.</p>
+      <div class="ex"><div class="ex-live demo-bar">
+        <header class="t-bar">
+          <div class="t-bar-in">
+            <a class="t-brand" href="#bar">
+              <span class="t-app-icon t-logo">N</span>
+              <span class="t-brand-name">Notes</span>
+            </a>
+            <div class="t-bar-end">
+              <button class="t-btn small" type="button">New note</button>
+            </div>
+          </div>
+        </header>
+      </div></div>
     </section>
 
     <section class="demo-section" id="frame">
