@@ -108,6 +108,10 @@ The shell takes more when an app needs it: `compact` keeps a short row of pages 
 child with `slot="logo"` (an inline `<svg>`, say) stands in for the logo picture, and a child with
 `slot="brand"` (an `<a>` or a `<button>`) stands in for the whole name.
 
+The shell marks the link to the page it is on. Links that differ only by their query (`/?space=home` and
+`/?space=work`) are told apart by it; the rest of the page's query does not matter, so `/albums` is still the
+current one at `/albums?sort=new`. A link with an `aria-current` of its own is left as it is.
+
 Density makes everything a little tighter, to fit more on the screen: `<html data-density="compact">` gives
 three quarters of the usual room and `"dense"` a little over half. Every space token, and every padding,
 margin and gap of tofu's parts, is multiplied by `--t-density`, and rows shrink with it, never under 34px.

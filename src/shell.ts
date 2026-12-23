@@ -12,6 +12,9 @@
  *
  *  With a list of apps, the name opens a switcher to the others.
  *
+ *  The link to the page this is gets aria-current="page". Links to one page told apart by their query
+ *  (`/?space=home`, `/?space=work`) are matched by it. An app that knows better writes aria-current itself.
+ *
  *  More, for an app that needs it:
  *
  *  - `compact` keeps a short row of pages beside the name on a phone, where they would otherwise go on a row
@@ -23,6 +26,7 @@
  *  - A bar the server has already written, a <header class="t-bar"> as the shell's first child, is kept as it
  *    is and not drawn again: it is there before any script runs. The shell then only marks the page it is on. */
 
+import { currentLinks } from "./current.ts";
 import { icon } from "./icon.ts";
 import { initials } from "./initials.ts";
 
@@ -45,7 +49,7 @@ export class TofuShell extends HTMLElement {
     // A bar that came with the page is the bar: nothing is drawn, and nothing in it moves.
     const written = this.querySelector<HTMLElement>(":scope > .t-bar");
     if (written) {
-      for (const link of written.querySelectorAll<HTMLAnchorElement>(".t-nav a")) markCurrent(link);
+      markCurrent([...written.querySelectorAll<HTMLAnchorElement>(".t-nav a")]);
       return;
     }
     const kids = [...this.children];
@@ -84,10 +88,8 @@ export class TofuShell extends HTMLElement {
     if (nav.length) {
       const strip = el("nav", "t-seg t-nav");
       strip.setAttribute("aria-label", "Pages");
-      for (const link of nav) {
-        if (link instanceof HTMLAnchorElement) markCurrent(link);
-        strip.append(link);
-      }
+      markCurrent(nav.filter((link) => link instanceof HTMLAnchorElement));
+      strip.append(...nav);
       inner.append(strip);
     }
 
@@ -161,14 +163,13 @@ function readApps(json: string): App[] {
   }
 }
 
-/** The link to the page this is says so, unless the app has already said which one is. */
-function markCurrent(link: HTMLAnchorElement) {
-  if (!link.hasAttribute("aria-current") && samePage(link.href)) link.setAttribute("aria-current", "page");
-}
-
-function samePage(href: string): boolean {
-  const url = new URL(href, location.href);
-  return url.origin === location.origin && url.pathname.replace(/\/$/, "") === location.pathname.replace(/\/$/, "");
+/** The link to the page this is says so. A link the app has already said it of, either way, is left alone. */
+function markCurrent(links: HTMLAnchorElement[]) {
+  const unsaid = links.filter((link) => !link.hasAttribute("aria-current"));
+  const current = currentLinks(unsaid.map((link) => link.href), location.href);
+  unsaid.forEach((link, i) => {
+    if (current[i]) link.setAttribute("aria-current", "page");
+  });
 }
 
 function sameApp(href: string): boolean {

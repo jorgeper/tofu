@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed
+
+- The bar no longer marks two links as the current page when they differ only by their query (`/?space=home`
+  and `/?space=work`): a link with a query is current only when the page's address has that query too. An app
+  that wrote `aria-current` itself to get round this can stop.
+
 ## 0.33.0 (2026-12-21)
 
 ### Added
