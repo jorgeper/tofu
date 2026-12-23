@@ -256,7 +256,7 @@ document.querySelector("#motion-dialog")!.addEventListener("click", async () => 
   more.className = "t-btn";
   more.type = "button";
   more.textContent = "Open a page on top";
-  more.addEventListener("click", () => sheet.push({ title: "On top", draw: () => line("Back, at the top, returns to the page before as it was.") }));
+  more.addEventListener("click", () => sheet.push({ title: "A page on top with a long title", draw: () => line("Back, at the top, returns to the page before as it was.") }));
   document.querySelector("#demo-sheet")?.addEventListener("click", () =>
     sheet.open({ title: "A sheet", draw: () => [line("A page of its own over the app. Close it, press Escape, or press outside it."), more] }),
   );

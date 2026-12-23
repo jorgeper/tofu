@@ -186,11 +186,14 @@
   min-height: 0;
 }
 
-/* Back on the left, the page's title, Close on the right. The first page's title stands on the left, larger. */
+/* Back on the left, the page's title, Close on the right. The first page's title stands on the left, larger.
+   Where they do not all fit, the title shortens first: Back and Close keep their width, and the title is in
+   the middle only while there is room for that. */
 .t-sheet-head {
+  container-type: inline-size;
   flex: none;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(auto, 1fr) minmax(0, auto) minmax(auto, 1fr);
   align-items: center;
   gap: var(--t-2);
   min-height: max(var(--t-tap), calc(40px * var(--t-density)));
@@ -223,7 +226,8 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  max-width: 100%;
+  /* A long name for the page before leaves the title its half. Not in %: that would be of its own column. */
+  max-width: 45cqi;
   min-height: var(--t-tap);
   margin: 0 0 0 calc(-6px * var(--t-density));
   padding: 0 calc(6px * var(--t-density)) 0 0;

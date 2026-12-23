@@ -7,6 +7,8 @@
 - The bar no longer marks two links as the current page when they differ only by their query (`/?space=home`
   and `/?space=work`): a link with a query is current only when the page's address has that query too. An app
   that wrote `aria-current` itself to get round this can stop.
+- On a sheet, a long page title no longer squeezes Back to one letter on a phone, or runs under Close: the
+  title shortens first, and Back keeps its label.
 
 ## 0.33.0 (2026-12-21)
 
