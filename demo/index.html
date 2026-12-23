@@ -35,7 +35,7 @@
     </header>
 
     <nav class="demo-toc t-cluster" aria-label="Sections">
-      <a href="#colors">Colours</a> <a href="#type">Type</a> <a href="#motion">Motion</a> <a href="#density">Density</a> <a href="#icons">Icons</a> <a href="#buttons">Buttons</a>
+      <a href="#colors">Colours</a> <a href="#type">Type</a> <a href="#motion">Motion</a> <a href="#density">Density</a> <a href="#widths">Widths</a> <a href="#icons">Icons</a> <a href="#buttons">Buttons</a>
       <a href="#seg">Segmented</a> <a href="#fields">Fields</a> <a href="#dictation">Dictation</a> <a href="#switches">Switches</a> <a href="#chips">Chips</a>
       <a href="#cards">Cards</a> <a href="#asking">Asking</a> <a href="#lists">Lists</a> <a href="#tree">Tree</a> <a href="#paging">Paging</a> <a href="#progress">Progress</a> <a href="#waiting">Waiting</a>
       <a href="#details">Details</a> <a href="#rows">Rows</a> <a href="#banners">Banners</a> <a href="#empty">Empty</a>
@@ -101,6 +101,37 @@
           <button type="button" data-density-choice="normal" aria-pressed="true">Normal</button>
           <button type="button" data-density-choice="compact" aria-pressed="false">Compact</button>
           <button type="button" data-density-choice="dense" aria-pressed="false">Dense</button>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="demo-section" id="widths">
+      <h2 class="t-section-title">Widths</h2>
+      <p>How wide a small thing is, or may grow: a token for each need, so no width is written out. They stay the same at every density.</p>
+      <div class="ex"><div class="ex-live t-stack">
+        <div class="measure" style="max-width: var(--t-short-w)">--t-short-w</div>
+        <div class="measure" style="max-width: var(--t-label-w)">--t-label-w</div>
+        <div class="measure" style="max-width: var(--t-note-w)">--t-note-w</div>
+        <div class="measure" style="max-width: var(--t-cell-w)">--t-cell-w</div>
+      </div></div>
+      <p>A short field, and a column of labels beside their fields.</p>
+      <div class="ex"><div class="ex-live labelled" style="grid-template-columns: var(--t-label-w) 1fr">
+        <label for="width-days">Keep for, in days</label>
+        <input class="t-input" id="width-days" inputmode="numeric" value="30" style="max-width: var(--t-short-w)">
+        <label for="width-code">Pairing code</label>
+        <input class="t-input" id="width-code" value="K3V9" style="max-width: var(--t-short-w)">
+      </div></div>
+      <p>A note, and a table whose long cell is cut.</p>
+      <div class="ex"><div class="ex-live t-stack">
+        <p class="t-card" style="max-width: min(var(--t-note-w), 100%); margin: 0; padding: var(--t-3)">Only the owner of this album can add photos to it.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Files">
+          <table class="plain-table">
+            <thead><tr><th>File</th><th>Size</th></tr></thead>
+            <tbody>
+              <tr><td style="max-width: var(--t-cell-w)">holiday-2026-the-long-way-round-the-lakes-and-back-over-the-pass.zip</td><td>1.4 GB</td></tr>
+              <tr><td style="max-width: var(--t-cell-w)">notes.txt</td><td>2 KB</td></tr>
+            </tbody>
+          </table>
         </div>
       </div></div>
     </section>

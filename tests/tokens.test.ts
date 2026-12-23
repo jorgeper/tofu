@@ -31,6 +31,15 @@ test("the gallery's swatches name real tokens", async () => {
   expect(names.filter((n) => !defined.has(n))).toEqual([]);
 });
 
+test("every measure is in the demo and in the skill", async () => {
+  const measures = ["--t-short-w", "--t-label-w", "--t-note-w", "--t-cell-w"];
+  const demo = await Bun.file(`${root}demo/index.html`).text();
+  const skill = await Bun.file(`${root}skills/building-with-tofu/SKILL.md`).text();
+  expect(measures.filter((m) => !defined.has(m))).toEqual([]);
+  expect(measures.filter((m) => !demo.includes(`var(${m})`))).toEqual([]);
+  expect(measures.filter((m) => !skill.includes(m))).toEqual([]);
+});
+
 test("only tokens.css names colours", async () => {
   // White on a coloured button, the switch's knob and black in a mask (which only says where to draw) are the
   // same in both themes, so they may stay; anything else belongs in a token.

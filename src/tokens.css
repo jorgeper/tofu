@@ -152,6 +152,14 @@
   --t-sheet-w: 560px;
   --t-sheet-wide-w: 880px;
 
+  /* Measures: how wide a small thing inside a page is, or may grow. They hold words, and type does not follow
+     --t-density, so neither do they. On a phone the wider two are held to the room there is:
+     min(var(--t-note-w), 100%). */
+  --t-short-w: 120px; /* a field for a number or a code, a name cut short in a bar */
+  --t-label-w: 160px; /* a column of labels beside their values or fields */
+  --t-note-w: 320px; /* a few words on their own: a tip, a note that floats */
+  --t-cell-w: 448px; /* the most a table's cell grows to before its words are cut or wrap */
+
   /* How much of the bottom of the screen a phone's keyboard covers. Tofu's script keeps it true; what is
      fixed to the bottom, such as a dialog that is a sheet, stands on it. */
   --t-keyboard: 0px;

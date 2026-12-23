@@ -4,6 +4,10 @@
 
 ### Added
 
+- Four tokens for how wide a small thing is, so an app no longer writes those widths out: `--t-short-w` (120px)
+  for a field that takes a number or a code, `--t-label-w` (160px) for a column of labels, `--t-note-w` (320px)
+  for a tip or a note, and `--t-cell-w` (448px) for the most a table's cell grows to. They stay the same at
+  every density.
 - What `during()` returns has `forget()`: it takes back the reason a failed wait left beside its control, with
   Try again, or the toast that said it when the whole window waited. For a view that moved on: when the
   person chooses something else and the app clears what was asked before, the failure of that goes too.

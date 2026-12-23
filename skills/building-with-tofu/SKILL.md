@@ -65,6 +65,7 @@ In order, each optional:
 | The connection to the server is lost, or back | `const online = connection()`, then `online(false)` and `online(true)`: a pill at the top after 2 s without one |
 | Something happened | `toast()`; `.t-banner` for what stays true |
 | A colour, a size, a corner, a font | a `--t-…` token from `tokens.css`, named directly |
+| How wide a small thing is, or may grow | A measure token, never a width written out: `--t-short-w` a field for a number or a code, or a name cut short in a bar; `--t-label-w` a column of labels; `--t-note-w` a tip or a note; `--t-cell-w` the most a table's cell grows to. Take the nearest one by what the thing is, as `max-width` (as a column's width for labels). Where a phone may have less room, `min(var(--t-note-w), 100%)`. A whole page's column is `--t-col` |
 | Less room around things, to fit more (a density setting) | `data-density="compact"` or `"dense"` on `<html>`. A padding, margin or gap the app writes out shrinks with the parts when it is `calc(10px * var(--t-density))` or a space token; a corner it writes out, when it is `calc(14px * var(--t-corner))` or a corner token. A button of the app's own that should look like tofu's takes `--t-r-btn`: a pill, or a rounded rectangle when tighter, and `min-height: var(--t-tap)`: 34px on a touch screen, less with a mouse when tighter |
 | An icon | `<tofu-icon name="…">` |
 

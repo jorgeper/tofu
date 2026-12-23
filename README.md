@@ -122,6 +122,11 @@ become rounded rectangles (`--t-r-btn`). With a mouse or a trackpad, buttons and
 out itself follows when it is a token or `calc(10px * var(--t-density))`, and a corner when it is a token or
 `calc(14px * var(--t-corner))`.
 
+Widths have tokens too, for the small things an app lays out itself: `--t-short-w` for a field that takes a
+number or a code, `--t-label-w` for a column of labels, `--t-note-w` for a tip or a note, and `--t-cell-w` for
+the most a table's cell grows to. `--t-col` is the width of a whole page's column. Density leaves them as they
+are.
+
 To keep a dark page from flashing light while it loads (and motion that was turned off from playing), put
 `src/theme-early.js` in the `<head>` before the stylesheets (as a plain `<script>`, or pasted inline).
 Don't add a `<meta name="theme-color">` of your own; tofu sets it.
