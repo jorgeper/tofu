@@ -48,9 +48,10 @@ export type Wait<T> = {
   /** Ends as the work does, once an indicator that was shown has had its time: for an app that also wants
    *  the failure. One that only draws the result uses done(). */
   settled: Promise<T>;
-  /** Takes back what the wait left beside its thing: the reason it failed, with Try again. For a view that
-   *  moved on (the person chose something else), so that it shows no failure that is not its own. Called
-   *  while the work still goes on, the failure is not said when it comes. */
+  /** Takes back what the wait left beside its thing: the reason it failed, with Try again, or the toast that
+   *  said it when the whole window waited. For a view that moved on (the person chose something else), so
+   *  that it shows no failure that is not its own. Called while the work still goes on, the failure is not
+   *  said when it comes. */
   forget: () => void;
 };
 
@@ -152,7 +153,7 @@ export function during<T>(work: Promise<T>, options: DuringOptions = {}): Wait<T
   /** The window itself has nowhere for a line of words: a failure there is a toast. */
   const toastLater = (words: string, bad: boolean) => {
     note = undefined;
-    if (bad) toast(words, { tone: "bad", action: options.again ? { label: "Try again", run: options.again } : undefined });
+    if (bad) takeBack = toast(words, { tone: "bad", action: options.again ? { label: "Try again", run: options.again } : undefined });
   };
 
   const drawFraction = () => {
@@ -254,10 +255,10 @@ export function during<T>(work: Promise<T>, options: DuringOptions = {}): Wait<T
 
   const forget = () => {
     forgotten = true;
-    if (!takeBack || !host) return;
+    if (!takeBack) return;
     takeBack();
     // Only when nothing started there since: what a later wait left is not this one's to take.
-    if (left.get(host) === takeBack) {
+    if (host && left.get(host) === takeBack) {
       left.delete(host);
       setPhase();
     }

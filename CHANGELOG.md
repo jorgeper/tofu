@@ -5,9 +5,9 @@
 ### Added
 
 - What `during()` returns has `forget()`: it takes back the reason a failed wait left beside its control, with
-  Try again. For a view that moved on: when the person chooses something else and the app clears what was
-  asked before, the failure of that goes too. Called while the work still goes on, the failure is not said
-  when it comes.
+  Try again, or the toast that said it when the whole window waited. For a view that moved on: when the
+  person chooses something else and the app clears what was asked before, the failure of that goes too.
+  Called while the work still goes on, the failure is not said when it comes.
 
 ### Fixed
 
