@@ -11,10 +11,10 @@ const settle = async () => {
 function fakeBrowser(options: { refuse?: boolean; byHand?: boolean } = {}) {
   let visible = true;
   let asked = 0;
-  const on = new Set<object>();
+  const on = new Set<{ release(): Promise<void> }>();
   const watchers = new Set<() => void>();
-  // With `byHand`, a request waits here until the test answers it.
-  const waiting: Array<() => void> = [];
+  // With `byHand`, a request waits here until the test answers it, with a lock or a refusal.
+  const waiting: Array<(refuse: boolean) => void> = [];
   const give = () => {
     const listeners: Array<() => void> = [];
     const lock = {
@@ -33,7 +33,9 @@ function fakeBrowser(options: { refuse?: boolean; byHand?: boolean } = {}) {
         asked++;
         if (options.refuse || !visible) return Promise.reject(new Error("NotAllowedError"));
         if (!options.byHand) return Promise.resolve(give());
-        return new Promise((resolve) => waiting.push(() => resolve(give())));
+        return new Promise((resolve, reject) =>
+          waiting.push((refuse) => (refuse ? reject(new Error("NotAllowedError")) : resolve(give()))),
+        );
       },
     },
     visible: () => visible,
@@ -47,11 +49,12 @@ function fakeBrowser(options: { refuse?: boolean; byHand?: boolean } = {}) {
     locks: () => on.size,
     asked: () => asked,
     watched: () => watchers.size,
-    answer: () => waiting.shift()?.(),
+    answer: () => waiting.shift()?.(false),
+    refuse: () => waiting.shift()?.(true),
     /** Hides or shows the page. Hiding takes every lock back, as a browser does. */
     show(now: boolean) {
       visible = now;
-      if (!now) for (const lock of [...on]) void (lock as { release(): Promise<void> }).release();
+      if (!now) for (const lock of [...on]) void lock.release();
       for (const seen of [...watchers]) seen();
     },
   };
@@ -165,7 +168,7 @@ test("released and held again while the browser is still answering: one lock, an
   expect(fake.locks()).toBe(0);
 });
 
-test("a refusal is not an error, and is not asked about again until the page shows again", async () => {
+test("a refusal is not an error, and is not asked about again while the page stays as it is", async () => {
   const fake = fakeBrowser({ refuse: true });
   const screen = awake(fake.browser);
   screen.hold();
@@ -173,6 +176,24 @@ test("a refusal is not an error, and is not asked about again until the page sho
   expect(fake.locks()).toBe(0);
   expect(fake.asked()).toBe(1);
   screen.release();
+});
+
+test("refused because the page was hidden while the browser was answering: asked once more, now that it shows", async () => {
+  const fake = fakeBrowser({ byHand: true });
+  const screen = awake(fake.browser);
+  screen.hold();
+  fake.show(false);
+  fake.show(true);
+  expect(fake.asked()).toBe(1);
+  fake.refuse();
+  await settle();
+  expect(fake.asked()).toBe(2);
+  fake.answer();
+  await settle();
+  expect(fake.locks()).toBe(1);
+  screen.release();
+  await settle();
+  expect(fake.locks()).toBe(0);
 });
 
 test("a browser with no wake lock: nothing happens", async () => {
