@@ -32,10 +32,12 @@ test("the gallery's swatches name real tokens", async () => {
 });
 
 test("every measure is in the demo and in the skill", async () => {
-  const measures = ["--t-short-w", "--t-label-w", "--t-note-w", "--t-cell-w"];
+  // The tokens of the block in tokens.css that starts with "Measures:", up to the next empty line.
+  const block = tokens.replaceAll("\r\n", "\n").match(/\/\* Measures:[\s\S]*?\n\n/)![0];
+  const measures = [...block.matchAll(/^\s*(--t-[\w-]+)\s*:/gm)].map((m) => m[1]!);
+  expect(measures.length).toBeGreaterThan(0);
   const demo = await Bun.file(`${root}demo/index.html`).text();
   const skill = await Bun.file(`${root}skills/building-with-tofu/SKILL.md`).text();
-  expect(measures.filter((m) => !defined.has(m))).toEqual([]);
   expect(measures.filter((m) => !demo.includes(`var(${m})`))).toEqual([]);
   expect(measures.filter((m) => !skill.includes(m))).toEqual([]);
 });
