@@ -1,6 +1,6 @@
 /* The components page: its colour swatches, and what its example buttons do. */
 
-import { ask, askText, checklist, chooseOne, compare, connection, copy, draft, during, eachRow, findPick, form, fullScreen, order, pageRow, slots, tile, track, PALETTES, setPalette, swatches as paletteStrip, type DictationSource, drawPager, icons, pick as pickOne, Settings, settingsGroup, Sheet, type TofuDictate, type TofuTree, toast, viewImage, type Wait } from "../src/index.ts";
+import { ask, askText, checklist, chooseOne, compare, connection, copy, draft, during, eachRow, findPick, form, fullScreen, order, type PageIcon, pageRow, slots, tile, track, PALETTES, setPalette, swatches as paletteStrip, type DictationSource, drawPager, icons, pick as pickOne, Settings, settingsGroup, Sheet, type TofuDictate, type TofuTree, toast, viewImage, type Wait } from "../src/index.ts";
 import { addFolder, loadAll, loadFolders } from "./folders.ts";
 import { motionChoice, showMarkup } from "./common.ts";
 
@@ -302,11 +302,11 @@ document.querySelector("#motion-dialog")!.addEventListener("click", async () => 
 
 // Rows that open an app: one with a picture, one whose picture is not there, and a plain icon among them.
 {
-  const row = (name: string, sub: string, icon: Parameters<typeof pageRow>[0]["icon"]) =>
+  const row = (name: string, sub: string, icon: PageIcon) =>
     pageRow({ name, sub, icon }, () => toast(`${name} would open here`));
   document.querySelector("#demo-tiles")!.append(
     settingsGroup("Apps", [
-      row("Tofu", "Brings a picture", () => tile("app", { src: "icon.svg" })),
+      row("Recipes", "Brings a picture", () => tile("app", { src: "icon.svg" })),
       row("Files", "Its picture cannot be read", () => tile("app", { src: "data:image/png,none" })),
       row("All apps", "An icon by its name", "app"),
     ]),

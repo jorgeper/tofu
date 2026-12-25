@@ -123,14 +123,11 @@
   border-radius: var(--t-r-md);
 }
 
-.t-tile > svg {
-  width: var(--icon-size, 1.2em);
-  height: var(--icon-size, 1.2em);
-}
-
-/* The picture brings its own ground, and one that is not square is seen whole. */
+/* The picture brings its own ground, and one that is not square is seen whole: the one cell is as large as the
+   tile, so that a tall picture does not make it taller. */
 .t-tile:has(> img),
 .t-tile.muted:has(> img) {
+  grid-template: 100% / 100%;
   background: none;
 }
 

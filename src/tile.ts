@@ -7,7 +7,7 @@
  *  tile is never empty or broken. It is decoration: the name stands beside it. A server that writes its pages
  *  puts the picture in the tile itself: <span class="t-tile"><img src="…" alt=""></span>. */
 
-import { icon, type IconName } from "./icon.ts";
+import type { IconName } from "./icons.ts";
 
 export type TileOptions = {
   /** The picture's address. */
@@ -23,7 +23,9 @@ const missing = new Set<string>();
 export function tile(name: IconName, { src, large }: TileOptions = {}): HTMLElement {
   const box = document.createElement("span");
   box.className = large ? "t-tile large" : "t-tile";
-  box.append(icon(name));
+  const drawing = document.createElement("tofu-icon");
+  drawing.setAttribute("name", name);
+  box.append(drawing);
   if (!src || missing.has(src)) return box;
   const picture = document.createElement("img");
   picture.alt = "";

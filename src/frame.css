@@ -396,8 +396,10 @@
   stroke-width: 1.75;
 }
 
-/* A tile there is as wide as the space it stands in, so the names of all rows line up. */
+/* A tile there is as wide as the space it stands in, so the names of all rows line up. It is small, whatever it
+   was made as. */
 .t-row-glyph > .t-tile {
+  --icon-size: 1.2em;
   width: 26px;
   height: 26px;
 }
