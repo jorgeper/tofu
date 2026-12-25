@@ -264,3 +264,19 @@ body.desk-demo {
   padding: 0;
   overflow: hidden;
 }
+
+/* The place of the thing that can be shown full screen: a column with a height, which its stage fills. */
+.demo-stage {
+  display: flex;
+  flex-direction: column;
+  height: 180px;
+  margin-bottom: var(--t-3);
+}
+
+.demo-stage iframe {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  border-radius: var(--t-r-md);
+}

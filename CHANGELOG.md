@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- `fullScreen(content)`: one thing of a page (a document, a game or a video in a frame, say) that can be shown
+  alone on the screen. Put the `stage` it gives back where the content would have gone, and call
+  `enter(button)` from a press. It gets the whole display where the browser gives it, and covers the window
+  where it does not (an iPhone). The content is never moved, so a frame does not load again. Escape, the
+  browser's Back, a button that slides in at the top edge with a mouse and a small tab that stays there on a
+  touch screen leave, and the focus goes back to the button that opened it.
+
 ## 0.35.0 (2026-12-25)
 
 ### Added

@@ -4,6 +4,7 @@
 
 import { copyButtons } from "./copy.ts";
 import { TofuDictate } from "./dictate.ts";
+import { watchBack } from "./full-screen.ts";
 import { watchKeyboard } from "./keyboard.ts";
 import { TofuIcon } from "./icon.ts";
 import { placeMenus } from "./menu.ts";
@@ -25,6 +26,7 @@ export { openMenu } from "./menu.ts";
 export { closePick, pick, type PickGroup, type PickItem, type PickOptions } from "./pick.ts";
 export { closeViewer, viewerOpen, viewImage, type ViewOptions } from "./viewer.ts";
 export { drawPager, pageList, type PagerOptions } from "./pager.ts";
+export { type FullScreen, fullScreen } from "./full-screen.ts";
 export { applyMotion, getMotion, type Motion, setMotion } from "./motion.ts";
 export { type App, TofuShell } from "./shell.ts";
 export { Sheet, type SheetOptions, type SheetPage } from "./sheet.ts";
@@ -43,6 +45,7 @@ watchTheme();
 applyMotion();
 glideSegs();
 watchKeyboard();
+watchBack();
 placeMenus();
 copyButtons();
 if (!customElements.get("tofu-icon")) customElements.define("tofu-icon", TofuIcon);

@@ -1,6 +1,7 @@
 /* A row of things to press at the top of a menu (.t-menu-strip: reactions, colours, a few quick choices), a
-   grey last line in one (.t-menu-note), the picker (pick(): a grid of small things on a sheet), and the
-   viewer (viewImage(): a picture over the whole screen under a toolbar). */
+   grey last line in one (.t-menu-note), the picker (pick(): a grid of small things on a sheet), the
+   viewer (viewImage(): a picture over the whole screen under a toolbar), and the stage (fullScreen(): one thing
+   of a page that can be shown alone on the screen). */
 
 .t-menu-strip {
   display: flex;
@@ -131,4 +132,111 @@
   object-fit: contain;
   padding: 0 0 max(var(--t-3), env(safe-area-inset-bottom));
   cursor: zoom-out;
+}
+
+/* The stage: in its place in the page it only holds what is in it, which the app lays out in a column. It fills
+   the room it is given in a column. `full` while it is alone on the screen. */
+.t-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.t-stage-edge {
+  display: none;
+}
+
+.t-stage.full {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  overflow: hidden;
+  background: var(--t-bg);
+  color: var(--t-text);
+}
+
+/* What is shown fills the screen, whatever its size and look are in the page. */
+.t-stage.full > :first-child {
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  overflow: auto;
+  object-fit: contain;
+}
+
+/* The way back. On a touch screen a small tab that stays, with room around it for a finger. */
+.t-stage.full > .t-stage-edge {
+  position: absolute;
+  top: env(safe-area-inset-top);
+  inset-inline: 0;
+  height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.t-stage-back {
+  flex: none;
+  align-items: flex-start;
+  padding: 0;
+  background: none;
+}
+
+.t-stage-back span {
+  display: none;
+}
+
+.t-stage-back svg {
+  box-sizing: content-box;
+  padding: 0 var(--t-4);
+  border-radius: 0 0 var(--t-r-md) var(--t-r-md);
+  background: var(--t-elevated);
+  box-shadow: var(--t-shadow);
+  opacity: 0.75;
+}
+
+/* With a mouse nothing stays: the top edge brings the button, and it is shown for a moment at first. */
+@media (hover: hover) and (pointer: fine) {
+  .t-stage.full > .t-stage-edge {
+    height: var(--t-2);
+  }
+
+  .t-stage-back {
+    align-items: center;
+    padding-inline: var(--t-4);
+    border-radius: 0 0 var(--t-r-md) var(--t-r-md);
+    background: var(--t-elevated);
+    transform: translateY(-120%);
+    transition: transform calc(var(--t-dur-2) * var(--t-move)) var(--t-ease);
+  }
+
+  .t-stage-back span {
+    display: inline;
+  }
+
+  .t-stage-back svg {
+    display: none;
+  }
+
+  .t-stage.hint .t-stage-back,
+  .t-stage-edge:hover .t-stage-back,
+  .t-stage-back:focus-visible {
+    transform: none;
+    box-shadow: var(--t-shadow-lg);
+  }
 }

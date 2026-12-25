@@ -1,6 +1,6 @@
 /* The components page: its colour swatches, and what its example buttons do. */
 
-import { ask, askText, checklist, chooseOne, compare, connection, copy, draft, during, eachRow, findPick, form, order, slots, track, PALETTES, setPalette, swatches as paletteStrip, type DictationSource, drawPager, icons, pick as pickOne, Settings, settingsGroup, Sheet, type TofuDictate, type TofuTree, toast, viewImage, type Wait } from "../src/index.ts";
+import { ask, askText, checklist, chooseOne, compare, connection, copy, draft, during, eachRow, findPick, form, fullScreen, order, slots, track, PALETTES, setPalette, swatches as paletteStrip, type DictationSource, drawPager, icons, pick as pickOne, Settings, settingsGroup, Sheet, type TofuDictate, type TofuTree, toast, viewImage, type Wait } from "../src/index.ts";
 import { addFolder, loadAll, loadFolders } from "./folders.ts";
 import { motionChoice, showMarkup } from "./common.ts";
 
@@ -201,6 +201,22 @@ document.querySelector("#demo-view")!.addEventListener("click", () => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(215 70% 62%)"/><stop offset="1" stop-color="hsl(160 50% 50%)"/></linearGradient></defs><rect width="400" height="260" fill="url(#g)"/><circle cx="300" cy="80" r="34" fill="hsl(48 95% 70%)"/><path d="M0 260L120 120l80 90 60-50 140 100z" fill="hsl(215 40% 30%)"/></svg>`;
   viewImage({ src: `data:image/svg+xml,${encodeURIComponent(svg)}`, name: "hills.svg", about: "a drawing", download: true, share: () => toast("Sharing hills.svg (not really)") });
 });
+
+// Full screen: a game in a frame of its own, which counts presses and keys, so that one that started over shows.
+const game = document.createElement("iframe");
+game.title = "A game that counts";
+game.setAttribute("sandbox", "allow-scripts");
+game.srcdoc = `<!doctype html><meta name="viewport" content="width=device-width"><style>
+  html,body{height:100%;margin:0}
+  button{width:100%;height:100%;border:0;font:600 24px system-ui;color:white;background:linear-gradient(135deg,hsl(215 60% 45%),hsl(160 50% 32%))}
+</style><button>Press me, or a key: 0</button><script>
+  let n=0;const b=document.querySelector("button");const add=()=>b.textContent="Press me, or a key: "+ ++n;
+  b.onclick=add;onkeydown=e=>{if(!e.repeat&&e.key.length===1&&e.key!==" ")add()}
+</script>`;
+const alone = fullScreen(game);
+document.querySelector("#demo-stage")!.append(alone.stage);
+const fullButton = document.querySelector<HTMLButtonElement>("#demo-full")!;
+fullButton.addEventListener("click", () => alone.enter(fullButton));
 
 document.querySelector("#ask")!.addEventListener("click", async () => {
   const yes = await ask({ title: "Share this?", body: "Anyone with the link can open it.", ok: "Share" });

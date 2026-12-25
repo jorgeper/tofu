@@ -19,7 +19,8 @@ test("bundleCss keeps the fonts as files and points the sheet at them", async ()
     expect(css).toContain(".mine");
     // No font is written into the sheet, and every address in it is one of the files handed back.
     expect(css).not.toContain("data:font");
-    expect(css.length).toBeLessThan(100_000);
+    // Room for tofu's own styles to grow, and far under what one font inside would add up to.
+    expect(css.length).toBeLessThan(120_000);
     const asked = [...css.matchAll(/url\(([^)]*\.woff2)\)/g)].map((m) => m[1]!);
     expect(asked.length).toBeGreaterThan(5);
     const served = new Set(fonts.map((f) => f.path));
