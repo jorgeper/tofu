@@ -37,25 +37,28 @@
  *  draws from the same data in both, so the app redraws both when that data changes (desk.redraw(),
  *  drawer.redraw()).
  *
+ *  A page may give buttons of its own (PageView.buttons), which stand in its head before those three.
+ *
  *  Pages are drawn from nodes, never from markup. */
 
 import { icon } from "./icon.ts";
-import type { IconName } from "./icons.ts";
+import { openMenu } from "./menu.ts";
+import { pageButtons, pageIcon, type PageButton, type PageIcon } from "./page-buttons.ts";
 import { classOf, classTail, firstClass, stackClass } from "./page-class.ts";
 import { chosen, fitOf, keepSize, keptUnder, pulled, sizesOf, type Edge, type Fit, type Kept, type PageSize, type Size, type Sizes } from "./fit.ts";
 import { add, alike, geometry, hit, inside, isSplit, landing, leaves, nodeKey, normalize, place, remove, resize, share, snap, SNAP, weigh, zones, type Box, type Choice, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
 
 export type PageRef = { kind: string; about?: string };
 
-/** A page's icon: one of tofu's by name, or the app's own, drawn at the size asked each time it is shown. */
-export type PageIcon = IconName | ((size: number) => Node);
-
-/** A page's icon as a node, `size` px. */
-const pageIcon = (ic: PageIcon, size: number): Node => (typeof ic === "function" ? ic(size) : icon(ic, size));
+export type { PageButton, PageIcon };
 
 export type PageView = {
   title: string;
   icon?: PageIcon;
+  /** Buttons of the app's own, in the page's head wherever the page has one: after the title and before
+   *  Maximize, Pop out and Close, with a thin line between. Where the head is narrow, the ones marked `keep`
+   *  stay in sight and the others go under three dots. Read each time the head is drawn. */
+  buttons?: PageButton[];
   /** What is on the page: called when it is shown and again by redraw(). `frame` is where it is, for
    *  frame.push() from a row on it. A page may give the same nodes each time (an app's main page, which
    *  keeps its own state, or a page with a frame of its own that must not load again): when redraw() gets
@@ -83,6 +86,7 @@ export type PageLookup = (ref: PageRef) => PageView | null;
 export const sameRef = (a: PageRef | undefined, b: PageRef | undefined) => !!a && !!b && a.kind === b.kind && (a.about ?? "") === (b.about ?? "");
 
 type Entry = { ref: PageRef; scroll: number };
+type Using = { ref: PageRef | undefined; open: boolean; at: number };
 type Tools = (frame: Frame) => (Node | null | false | undefined)[];
 
 export type FrameOptions = {
@@ -91,6 +95,8 @@ export type FrameOptions = {
   /** Buttons before Back in the head, and after the title: drawn again with the head. */
   start?: Tools;
   end?: Tools;
+  /** How large the icons of the page's own buttons are, in px, to match those of `end`: 18 without one. */
+  iconSize?: number;
   /** Told after it moved to another page. */
   onMove?: (frame: Frame) => void;
   /** Told each time the page showing is drawn, the first time too. */
@@ -107,6 +113,8 @@ export class Frame {
   readonly body: HTMLElement;
   #o: FrameOptions;
   #stack: Entry[];
+  /** The page whose buttons the head shows. */
+  #ownOf: PageRef | undefined;
 
   constructor(options: FrameOptions) {
     this.#o = options;
@@ -222,9 +230,40 @@ export class Frame {
     if (!before && view?.icon) title.append(pageIcon(view.icon, 18));
     title.append(text("span", "", view?.title ?? ""));
     parts.push(title);
-    for (const n of this.#o.end?.(this) ?? []) if (n) parts.push(n);
+    const own = view?.buttons?.length ? pageButtons(this, view.buttons, this.#o.iconSize ?? 18) : null;
+    if (own) parts.push(own);
+    const end = (this.#o.end?.(this) ?? []).filter((n) => !!n);
+    if (own && end.length) parts.push(el("span", "t-frame-rule"));
+    parts.push(...end);
+    const using = this.#using();
     this.head.replaceChildren(...parts);
     this.head.classList.toggle("deep", Boolean(before));
+    this.head.classList.toggle("own", Boolean(own));
+    if (own && using) this.#useAgain(own, using);
+    this.#ownOf = this.top;
+  }
+
+  /** What the person is at among the page's own buttons: the page, whether the menu is open, and which has the
+   *  focus. */
+  #using(): Using | null {
+    const own = this.head.querySelector(".t-frame-own");
+    if (!own) return null;
+    const open = !!own.querySelector(".t-menu:popover-open");
+    const at = [...own.querySelectorAll("a, button")].indexOf(document.activeElement as Element);
+    return open || at >= 0 ? { ref: this.#ownOf, open, at } : null;
+  }
+
+  /** The head was drawn again under the person's hand (what is on the page changed, say): the menu is open
+   *  still, and the focus where it was. Not when another page is showing now. */
+  #useAgain(own: HTMLElement, { ref, open, at }: Using) {
+    if (!sameRef(ref, this.top)) return;
+    const menu = own.querySelector<HTMLElement>(".t-menu");
+    const dots = own.querySelector(".t-frame-more");
+    if (open && menu && dots) {
+      menu.style.animation = "none";
+      openMenu(menu, dots);
+    }
+    own.querySelectorAll<HTMLElement>("a, button")[at]?.focus({ preventScroll: true });
   }
 
   #keepScroll() {
@@ -800,6 +839,7 @@ export class Desk extends EventTarget {
     const frame = new Frame({
       pages: this.#o.pages,
       stack,
+      iconSize: 16,
       start: (f) => {
         if (!this.isWide) return [];
         const grip = button("t-btn icon small quiet t-frame-grip", `Move ${f.view?.title ?? "this page"}`);

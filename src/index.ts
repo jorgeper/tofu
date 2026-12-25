@@ -29,7 +29,7 @@ export { applyMotion, getMotion, type Motion, setMotion } from "./motion.ts";
 export { type App, TofuShell } from "./shell.ts";
 export { Sheet, type SheetOptions, type SheetPage } from "./sheet.ts";
 export { type Kept, type PageSize, type Sizes } from "./fit.ts";
-export { type Arrangement, Desk, type DeskOptions, Drawer, type DrawerOptions, Frame, type FrameOptions, type PageIcon, type PageLookup, type PageRef, type PageView, sameRef } from "./pages.ts";
+export { type Arrangement, Desk, type DeskOptions, Drawer, type DrawerOptions, Frame, type FrameOptions, type PageButton, type PageIcon, type PageLookup, type PageRef, type PageView, sameRef } from "./pages.ts";
 export * as grid from "./grid.ts";
 export { DEFAULT_PALETTE, type Palette, PALETTES, paletteById, setPalette, swatches } from "./palettes.ts";
 export { pageRow, Settings, settingsGroup, type SettingsGroup, type SettingsOptions, type SettingsPage } from "./settings.ts";

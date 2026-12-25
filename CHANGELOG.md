@@ -7,6 +7,12 @@
 - `--t-logo` (32px): how large the app's icon in the bar is. An app that draws its own picture in a bar it
   writes gives it the class `t-logo` in place of a size of its own: the class sizes it and keeps the bar from
   growing. `var(--t-logo)` is the size alone, for something else that has to match the icon.
+- A page of the drawer or the grid may have buttons of the app's own in its head: `buttons` in what the lookup
+  gives for it, each with a label, an icon, and a press or a link (one that downloads, too). They stand after
+  the title, with a thin line between them and Maximize, Pop out and Close, wherever the page is shown. On a
+  phone, and in a narrow page, the ones marked `keep` stay in sight and the others go under three dots; a long
+  title is cut short before a button is. An app with a toolbar under the head that named the page again can
+  drop it. A page that gives none looks as before.
 
 ### Changed
 

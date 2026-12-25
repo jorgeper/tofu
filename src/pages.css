@@ -84,6 +84,78 @@
   cursor: pointer;
 }
 
+/* The app's own buttons for the page (page-buttons.ts), and the line between them and the ones every page has. */
+.t-frame-own {
+  --in-sight: inline-flex;
+  --dots: none;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--t-1);
+}
+
+.t-frame-own > .folds {
+  display: var(--in-sight);
+}
+
+.t-frame-own > .t-frame-more {
+  display: var(--dots);
+}
+
+.t-frame-rule {
+  flex: none;
+  width: 0;
+  height: 20px;
+  margin: 0 2px;
+  border-left: 1px solid var(--t-hair);
+}
+
+/* The title is cut short before a button is, and Back's name after it. */
+.t-frame-head.own {
+  container: t-frame-head / inline-size;
+}
+
+.t-frame-head.own > .t-btn {
+  flex: none;
+}
+
+.t-frame-head.own > .t-frame-back {
+  flex: 0 1 auto;
+  min-width: 34px;
+  max-width: 30%;
+}
+
+/* A phone, and a head with little room (a narrow page of the grid): the buttons that fold are in the menu under
+   the three dots. */
+@media (max-width: 560px) {
+  .t-frame-own {
+    --in-sight: none;
+    --dots: inline-flex;
+  }
+}
+
+@container t-frame-head (max-width: 400px) {
+  .t-frame-own {
+    --in-sight: none;
+    --dots: inline-flex;
+  }
+}
+
+/* The narrowest page of the grid: Back is its arrow alone, so the title has room beside the buttons. */
+@container t-frame-head (max-width: 360px) {
+  .t-desk .t-frame-back > span {
+    display: none;
+  }
+}
+
+/* A thumb presses these. */
+@media (pointer: coarse) {
+  .t-frame-own > .t-btn.icon.small {
+    width: var(--t-tap);
+    min-height: var(--t-tap);
+  }
+}
+
 .t-frame-body {
   flex: 1;
   min-height: 0;

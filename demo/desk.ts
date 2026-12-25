@@ -13,9 +13,12 @@
    width. Dragged by an edge, a page keeps that size the next time.
 
    Each page says how high it sits (its ground): the journal is part of the desk, a plant and its notes are
-   cards, and the lists and Settings are raised, so the three sorts are told apart by their shade. */
+   cards, and the lists and Settings are raised, so the three sorts are told apart by their shade.
 
-import { Desk, Drawer, type Frame, icon, type PageRef, type PageView } from "../src/index.ts";
+   A plant has buttons of its own in its head: Water today, which stays in sight on a phone, and Save the notes
+   and Copy the name, which go under three dots there. Its notes page has one, which never folds. */
+
+import { copy, Desk, Drawer, type Frame, icon, type PageButton, type PageRef, type PageView, toast } from "../src/index.ts";
 
 type Plant = { id: string; name: string; latin: string; water: boolean; notes: string[] };
 const plants: Plant[] = [
@@ -83,6 +86,19 @@ function leaf(size: number): Node {
   return svg;
 }
 
+/** A plant's notes as a file to save: a button that is a link. */
+const saveNotes = (p: Plant): PageButton => ({
+  label: "Save the notes",
+  icon: "download",
+  href: `data:text/plain;charset=utf-8,${encodeURIComponent(p.notes.join("\n"))}`,
+  download: `${p.id}.txt`,
+});
+const plantButtons = (p: Plant): PageButton[] => [
+  saveNotes(p),
+  { label: "Copy the name", icon: "copy", press: async () => void toast((await copy(plantName(p))) ? "Copied" : "This browser would not let the page copy") },
+  { label: p.water ? "No water today" : "Water today", icon: p.water ? "check" : "bell", keep: true, press: () => ((p.water = !p.water), changed()) },
+];
+
 /** Something changed: every page shown, wherever it is, is drawn again from the data. */
 function changed() {
   desk.redraw();
@@ -116,6 +132,7 @@ const pages = (ref: PageRef): PageView | null => {
         icon: leaf,
         class: "plant",
         ground: "card",
+        buttons: plantButtons(p),
         // As tall as what is on it; every plant keeps its size under one name.
         size: { width: 560, height: "content", keep: "plant" },
         draw: (f) => [
@@ -132,7 +149,7 @@ const pages = (ref: PageRef): PageView | null => {
       // A page that fills its frame: the notes scroll, the box to add one stays at the bottom.
       const p = plants.find((x) => x.id === ref.about);
       if (!p) return null;
-      return { title: `${plantName(p)} notes`, icon: "file-text", class: "plant", ground: "card", fill: true, size: "full", draw: () => notesPage(p) };
+      return { title: `${plantName(p)} notes`, icon: "file-text", class: "plant", ground: "card", buttons: [saveNotes(p)], fill: true, size: "full", draw: () => notesPage(p) };
     }
     case "jobs":
       return { title: "Jobs", icon: "check", class: "jobs", ground: "raised", size: { width: 520 }, draw: () => group(...jobs.map((j) => toggle(j.what, j.done, () => ((j.done = !j.done), changed())))) };
