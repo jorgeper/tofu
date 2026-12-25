@@ -10,7 +10,8 @@
  *  window instead, as a popover, which nothing around it can cut off.
  *
  *  Escape, the browser's Back, and a button at the top edge leave. Drawing the page again without the stage
- *  leaves too. */
+ *  leaves too. One gap: where the window is covered and the focus is in a frame, a page is told no keys, so
+ *  Escape does nothing there and the other ways stand. */
 
 import { icon } from "./icon.ts";
 
