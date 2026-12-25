@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.35.0 (2026-12-25)
+
 ### Added
 
 - `--t-logo` (32px): how large the app's icon in the bar is. An app that draws its own picture in a bar it
