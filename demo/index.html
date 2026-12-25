@@ -498,6 +498,30 @@
       </div></div>
     </section>
 
+    <section class="demo-section" id="tiles">
+      <h2 class="t-section-title">An app's icon</h2>
+      <p>A <code>.t-tile</code> holds a picture in place of an icon: the picture fills it and has its corners. Small at the start of a row, <code>.large</code> at the top of a page. An app that brings no picture has the <code>app</code> icon.</p>
+      <div class="ex"><div class="ex-live t-stack">
+        <ul class="t-list">
+          <li class="t-item">
+            <span class="t-item-lead"><span class="t-tile"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='hsl(215 60%25 60%25)'/%3E%3Ccircle cx='29' cy='12' r='5' fill='hsl(48 95%25 75%25)'/%3E%3Cpath d='M0 40l13-18 9 11 6-6 12 13z' fill='hsl(215 40%25 30%25)'/%3E%3C/svg%3E" alt=""></span></span>
+            <span class="t-item-main"><span class="t-item-title">Photos</span><span class="t-item-sub">Brings a picture</span></span>
+          </li>
+          <li class="t-item">
+            <span class="t-item-lead"><span class="t-tile"><tofu-icon name="app"></tofu-icon></span></span>
+            <span class="t-item-main"><span class="t-item-title">Notes</span><span class="t-item-sub">Brings none</span></span>
+          </li>
+        </ul>
+        <div class="t-cluster">
+          <span class="t-tile large"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='hsl(215 60%25 60%25)'/%3E%3Ccircle cx='29' cy='12' r='5' fill='hsl(48 95%25 75%25)'/%3E%3Cpath d='M0 40l13-18 9 11 6-6 12 13z' fill='hsl(215 40%25 30%25)'/%3E%3C/svg%3E" alt=""></span>
+          <span class="t-tile large"><tofu-icon name="app"></tofu-icon></span>
+          <span class="t-tile large muted"><tofu-icon name="app"></tofu-icon></span>
+        </div>
+      </div></div>
+      <p>From script, <code>tile("app", { src, large })</code> gives one that shows the icon until the picture is there, and keeps it when the picture cannot be read. <code>pageRow()</code> and the pages of <code>Settings</code> take it as <code>icon: () =&gt; tile("app", { src })</code>, beside rows with an icon's name.</p>
+      <div id="demo-tiles"></div>
+    </section>
+
     <section class="demo-section" id="tree">
       <h2 class="t-section-title">Tree</h2>
       <p><code>&lt;tofu-tree&gt;</code>: rows that hold rows. A folder opens in place, and what is in it is asked of the app when it is first opened (<code>tree.load</code>), so tofu knows nothing of files. Here: a slow folder, an empty one, a long one that comes twenty rows at a time, and one that fails the first time. Up, down, left and right move in it, and typing a letter goes to the next row that starts with it.</p>

@@ -10,6 +10,13 @@
   where it does not (an iPhone). The content is never moved, so a frame does not load again. Escape, the
   browser's Back, a button that slides in at the top edge with a mouse and a small tab that stays there on a
   touch screen leave, and the focus goes back to the button that opened it.
+- `tile("app", { src })`: an app's icon on a tile, for a list of apps. It shows the picture the app brings, and a
+  general drawing until the picture is there, when there is none, or when it cannot be read. It is small for a
+  row, and `large: true` for the top of a page. By hand, a `.t-tile` takes an `<img>` in place of an icon, and
+  `.large`.
+- `pageRow()` and the pages of `Settings` take an icon the app draws, as well as the name of one:
+  `icon: () => tile("app", { src })`.
+- An icon that means an app: `app`.
 
 ## 0.35.0 (2026-12-25)
 

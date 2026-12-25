@@ -48,6 +48,7 @@ const pick: Record<string, string> = {
   home: "house",
   settings: "settings",
   // Things
+  app: "app-window",
   file: "file",
   "file-text": "file-text",
   folder: "folder",

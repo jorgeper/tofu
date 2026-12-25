@@ -396,6 +396,12 @@
   stroke-width: 1.75;
 }
 
+/* A tile there is as wide as the space it stands in, so the names of all rows line up. */
+.t-row-glyph > .t-tile {
+  width: 26px;
+  height: 26px;
+}
+
 .t-row:has(> .t-row-glyph) + .t-row::before {
   left: calc(var(--t-4) + 26px + var(--t-3));
 }

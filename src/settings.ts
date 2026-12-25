@@ -12,14 +12,16 @@
  *  rows are a column beside the page that is open, and choosing one shows it there. A page can open more on
  *  top of itself with settings.sheet.push(). The app says what is on each page; tofu says where it all goes. */
 
-import { icon, type IconName } from "./icon.ts";
+import { pageIcon, type PageIcon } from "./page-icon.ts";
 import { Sheet, type SheetPage } from "./sheet.ts";
 
 export type SettingsPage = {
   name: string;
   /** What is on the page, in a few words, under its name. */
   sub?: string;
-  icon?: IconName;
+  /** One of tofu's icons by name, or what draws the app's own each time the row is drawn: an app's icon is
+   *  `() => tile("app", { src })`. */
+  icon?: PageIcon;
   /** A short value at the end of its row: a count, a version. */
   value?: string;
   draw: () => Node | Node[];
@@ -219,7 +221,7 @@ export function pageRow(page: Omit<SettingsPage, "draw">, go: () => void): HTMLB
   if (page.icon) {
     const glyph = document.createElement("span");
     glyph.className = "t-row-glyph";
-    glyph.append(icon(page.icon));
+    glyph.append(pageIcon(page.icon, 22));
     row.append(glyph);
   }
   row.append(words(page.name, page.sub));

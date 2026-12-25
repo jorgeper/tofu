@@ -36,6 +36,7 @@ export * as grid from "./grid.ts";
 export { DEFAULT_PALETTE, type Palette, PALETTES, paletteById, setPalette, swatches } from "./palettes.ts";
 export { pageRow, Settings, settingsGroup, type SettingsGroup, type SettingsOptions, type SettingsPage } from "./settings.ts";
 export { applyTheme, getTheme, setTheme, themePicker, type Theme } from "./theme.ts";
+export { tile, type TileOptions } from "./tile.ts";
 export { toast, type ToastOptions } from "./toast.ts";
 export { connection, during, held, late, mark, shape, type DuringOptions, type Wait, type WaitDrawing } from "./during.ts";
 export { WAIT, waitClock, type WaitPhase, type WaitTimers } from "./wait-clock.ts";

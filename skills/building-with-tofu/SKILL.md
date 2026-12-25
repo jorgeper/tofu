@@ -52,6 +52,7 @@ In order, each optional:
 | A title over a card | `.t-group-title`, with `<small>4</small>` for a count and an icon before the words for a lock |
 | A sentence that explains a card | `.t-group-foot`, under the card, one a card |
 | Settings | `.t-group-body` of `.t-row`: a name, a few words, then a switch, a value or a chevron. `Settings`, `pageRow()`, `settingsGroup()` |
+| The icon of an app (or of anything that may bring a picture of its own) in a list, a row or at the top of its page | `tile("app", { src })`: the picture on a tile, with the `app` icon until it is there and when there is none. In a `.t-item-lead`; as `icon: () => tile("app", { src })` in `pageRow()` and in a page of `Settings`; `large: true` at the top of a page. By hand, `<span class="t-tile">` (`.large`) with an `<img alt="">` or a `<tofu-icon>` in it. Never a size or a corner written out. For the app's own icon in the bar, the row below on `--t-logo` |
 | A choice of two to four | `.t-seg`; `.fill` in a setting's own row or in the find row |
 | The theme choice in settings | `themePicker()`: System, Light and Dark, already wired. Put it at the end of a `.t-row` |
 | On or off | `.t-switch` |
