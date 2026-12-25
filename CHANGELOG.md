@@ -10,9 +10,9 @@
 - A page of the drawer or the grid may have buttons of the app's own in its head: `buttons` in what the lookup
   gives for it, each with a label, an icon, and a press or a link (one that downloads, too). They stand after
   the title, with a thin line between them and Maximize, Pop out and Close, wherever the page is shown. On a
-  phone, and in a narrow page, the ones marked `keep` stay in sight and the others go under three dots; a long
-  title is cut short before a button is. An app with a toolbar under the head that named the page again can
-  drop it. A page that gives none looks as before.
+  phone, and in a narrow page, the ones marked `keep` stay in sight and the others go under three dots (a
+  single other one stays in sight too); a long title is cut short before a button is. An app with a toolbar
+  under the head that named the page again can drop it. A page that gives none looks as before.
 
 ### Changed
 

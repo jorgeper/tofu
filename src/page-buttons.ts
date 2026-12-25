@@ -6,21 +6,17 @@
 
 import { foldable } from "./fold.ts";
 import { icon } from "./icon.ts";
-import type { IconName } from "./icons.ts";
+import { openMenu } from "./menu.ts";
+import { type PageIcon, pageIcon } from "./page-icon.ts";
 import type { Frame } from "./pages.ts";
-
-/** A page's icon: one of tofu's by name, or the app's own, drawn at the size asked each time it is shown. */
-export type PageIcon = IconName | ((size: number) => Node);
-
-/** A page's icon as a node, `size` px. */
-export const pageIcon = (ic: PageIcon, size: number): Node => (typeof ic === "function" ? ic(size) : icon(ic, size));
 
 /** A button of the app's own in a page's head. */
 export type PageButton = {
   /** What it does, in a word or two: its name for a screen reader, its tip, and its words in the menu. */
   label: string;
   icon: PageIcon;
-  /** It stays in sight where there is room for few: for one of a page's buttons, two at most. */
+  /** It stays in sight where there is room for few: for one of a page's buttons, two at most. The others go
+   *  under the three dots, but a single one stays in sight as well, where the dots would have been. */
   keep?: boolean;
 } & (
   | {
@@ -78,6 +74,42 @@ export function pageButtons(frame: Frame, buttons: readonly PageButton[], size: 
   }
   box.append(dots, menu);
   return box;
+}
+
+/** What the person is at among a page's own buttons: whether the menu is open, and the control with the focus,
+ *  by its words, whether it is in the menu, and its place among `count`. */
+export type InUse = { open: boolean; focus: { words: string; inMenu: boolean; place: number; count: number } | null };
+
+const controls = (box: Element) => [...box.querySelectorAll<HTMLElement>("a, button")];
+const wordsOf = (node: Element) => node.getAttribute("aria-label") ?? node.textContent ?? "";
+const inMenu = (node: Element) => node.classList.contains("t-menu-item");
+
+/** What is in use among the buttons in `head`, or null: asked before they are drawn again. */
+export function buttonsInUse(head: HTMLElement): InUse | null {
+  const box = head.querySelector(".t-frame-own");
+  if (!box) return null;
+  const all = controls(box);
+  const open = !!box.querySelector(".t-menu:popover-open");
+  const place = all.indexOf(document.activeElement as HTMLElement);
+  const at = all[place];
+  if (!open && !at) return null;
+  return { open, focus: at ? { words: wordsOf(at), inMenu: inMenu(at), place, count: all.length } : null };
+}
+
+/** The same buttons drawn again, in `box`: the menu is open still, when its dots are still in sight, and the
+ *  focus is on the button it was on. One whose words changed (a press that turns something on) is known by its
+ *  place, as long as there are as many buttons as before. */
+export function useAgain(box: HTMLElement, { open, focus }: InUse) {
+  const menu = box.querySelector<HTMLElement>(".t-menu");
+  const dots = box.querySelector(".t-frame-more");
+  if (open && menu && dots?.getClientRects().length) {
+    menu.style.animation = "none";
+    openMenu(menu, dots);
+  }
+  if (!focus) return;
+  const all = controls(box);
+  const same = all.find((n) => inMenu(n) === focus.inMenu && wordsOf(n) === focus.words) ?? (all.length === focus.count ? all[focus.place] : undefined);
+  same?.focus({ preventScroll: true });
 }
 
 function control(b: PageButton, cls: string, press: (from: HTMLElement) => void): HTMLElement {

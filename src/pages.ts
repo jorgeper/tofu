@@ -42,9 +42,9 @@
  *  Pages are drawn from nodes, never from markup. */
 
 import { icon } from "./icon.ts";
-import { openMenu } from "./menu.ts";
-import { pageButtons, pageIcon, type PageButton, type PageIcon } from "./page-buttons.ts";
+import { buttonsInUse, pageButtons, useAgain, type PageButton } from "./page-buttons.ts";
 import { classOf, classTail, firstClass, stackClass } from "./page-class.ts";
+import { pageIcon, type PageIcon } from "./page-icon.ts";
 import { chosen, fitOf, keepSize, keptUnder, pulled, sizesOf, type Edge, type Fit, type Kept, type PageSize, type Size, type Sizes } from "./fit.ts";
 import { add, alike, geometry, hit, inside, isSplit, landing, leaves, nodeKey, normalize, place, remove, resize, share, snap, SNAP, weigh, zones, type Box, type Choice, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
 
@@ -86,7 +86,6 @@ export type PageLookup = (ref: PageRef) => PageView | null;
 export const sameRef = (a: PageRef | undefined, b: PageRef | undefined) => !!a && !!b && a.kind === b.kind && (a.about ?? "") === (b.about ?? "");
 
 type Entry = { ref: PageRef; scroll: number };
-type Using = { ref: PageRef | undefined; open: boolean; at: number };
 type Tools = (frame: Frame) => (Node | null | false | undefined)[];
 
 export type FrameOptions = {
@@ -235,35 +234,14 @@ export class Frame {
     const end = (this.#o.end?.(this) ?? []).filter((n) => !!n);
     if (own && end.length) parts.push(el("span", "t-frame-rule"));
     parts.push(...end);
-    const using = this.#using();
+    // Drawn again under the person's hand (what is on the page changed, say), its menu stays open and the focus
+    // where it was. Not when another page is showing now.
+    const inUse = sameRef(this.#ownOf, this.top) ? buttonsInUse(this.head) : null;
     this.head.replaceChildren(...parts);
     this.head.classList.toggle("deep", Boolean(before));
     this.head.classList.toggle("own", Boolean(own));
-    if (own && using) this.#useAgain(own, using);
+    if (own && inUse) useAgain(own, inUse);
     this.#ownOf = this.top;
-  }
-
-  /** What the person is at among the page's own buttons: the page, whether the menu is open, and which has the
-   *  focus. */
-  #using(): Using | null {
-    const own = this.head.querySelector(".t-frame-own");
-    if (!own) return null;
-    const open = !!own.querySelector(".t-menu:popover-open");
-    const at = [...own.querySelectorAll("a, button")].indexOf(document.activeElement as Element);
-    return open || at >= 0 ? { ref: this.#ownOf, open, at } : null;
-  }
-
-  /** The head was drawn again under the person's hand (what is on the page changed, say): the menu is open
-   *  still, and the focus where it was. Not when another page is showing now. */
-  #useAgain(own: HTMLElement, { ref, open, at }: Using) {
-    if (!sameRef(ref, this.top)) return;
-    const menu = own.querySelector<HTMLElement>(".t-menu");
-    const dots = own.querySelector(".t-frame-more");
-    if (open && menu && dots) {
-      menu.style.animation = "none";
-      openMenu(menu, dots);
-    }
-    own.querySelectorAll<HTMLElement>("a, button")[at]?.focus({ preventScroll: true });
   }
 
   #keepScroll() {

@@ -125,6 +125,13 @@
   max-width: 30%;
 }
 
+.t-frame-head.own > .t-frame-there {
+  flex: 0 1 auto;
+  min-width: 34px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
 /* A phone, and a head with little room (a narrow page of the grid): the buttons that fold are in the menu under
    the three dots. */
 @media (max-width: 560px) {
