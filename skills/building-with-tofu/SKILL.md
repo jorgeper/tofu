@@ -76,7 +76,7 @@ In order, each optional:
 
 - **Look before building.** Find the row of the table that names the need, and the part's markup in the demo.
 - **Everything belongs to a page.** A thing with something to do to it has a page of its own, opened from its
-  row; nothing opens in place under a row, and nothing floats that is not a menu, a sheet, a dialog or the viewer.
+  row; nothing opens in place under a row, and nothing floats that is not a menu, a sheet, a dialog, the viewer or the stage of `fullScreen()`.
 - **No colour written out.** Every colour is a token of `tokens.css`; one that is missing is added there, under
   a name that says what it is for.
 - **The same pattern everywhere.** What does the same thing looks and behaves the same in every view. A
