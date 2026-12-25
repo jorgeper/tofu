@@ -20,15 +20,19 @@ const HINT = 2500;
 const LEAVE = "Leave full screen";
 /** Where a history entry says that it was made here. */
 const MARK = "tofuFullScreen";
+/** The same on the entry under it, the page as it was: Back leads there. */
+const UNDER = "tofuFullScreenUnder";
+/** The longest a step back in the history is waited for, in milliseconds. */
+const STEP = 1000;
 
 /** What is asked of each popstate before the app hears of it: true when it was only about full screen. */
-const asked = new Set<() => boolean>();
+const backSteps = new Set<() => boolean>();
 
 /** Listens for the browser's Back. Called as tofu loads, since a window tells its listeners in the order they
  *  came: an app's router that heard of these steps would draw its page again, for no change of its own. */
 export function watchBack() {
   window.addEventListener("popstate", (event) => {
-    for (const mine of asked) if (mine()) return event.stopImmediatePropagation();
+    for (const mine of backSteps) if (mine()) return event.stopImmediatePropagation();
   });
 }
 
@@ -38,8 +42,9 @@ export type FullScreen = {
   /** Shows it alone, from a press: a browser gives the whole display to nothing else. `opener` gets the focus
    *  back at the end; without one, what has the focus now does. */
   enter(opener?: HTMLElement): Promise<void>;
-  /** Puts it back in its place, if it is shown alone. */
-  leave(): void;
+  /** Puts it back in its place, if it is shown alone. Wait for it before going to another address: until then
+   *  the history still has the entry made for Back. */
+  leave(): Promise<void>;
 };
 
 /** Puts `content` on a stage that can be shown alone on the screen. */
@@ -58,16 +63,17 @@ export function fullScreen(content: HTMLElement): FullScreen {
   const words = document.createElement("span");
   words.textContent = LEAVE;
   back.append(icon("chevron-down", 16), words);
-  back.addEventListener("click", () => leave());
+  back.addEventListener("click", () => void leave());
   edge.append(back);
   stage.append(content, edge);
 
   /** Set from the press that enters until it is left. */
-  let on: AbortController | null = null;
+  let session: AbortController | null = null;
   let opener: Element | null = null;
   let hint: ReturnType<typeof setTimeout> | undefined;
-  /** The history entry that Back takes away: its mark, and how long the history was with it. */
-  let entry: { mark: string; length: number } | null = null;
+  /** The history entry that Back takes away: its mark, how long the history was with it, and what the app had
+   *  in the entry under it. */
+  let entry: { mark: string; length: number; state: unknown } | null = null;
 
   const alone = () => stage.matches(":fullscreen, :popover-open");
 
@@ -75,16 +81,16 @@ export function fullScreen(content: HTMLElement): FullScreen {
    *  call ends one of them. */
   async function giveBack() {
     try {
-      while (!on && stage.matches(":fullscreen")) await document.exitFullscreen();
+      while (!session && stage.matches(":fullscreen")) await document.exitFullscreen();
     } catch {
       // Given back already.
     }
   }
 
-  function leave() {
-    if (!on) return;
-    on.abort();
-    on = null;
+  async function leave() {
+    if (!session) return;
+    session.abort();
+    session = null;
     clearTimeout(hint);
     stage.classList.remove("full", "hint");
     const from = opener;
@@ -92,34 +98,66 @@ export function fullScreen(content: HTMLElement): FullScreen {
     const refocus = () => from instanceof HTMLElement && from.isConnected && from.focus({ preventScroll: true });
     // A browser may refuse the focus to the page while the stage still has the display.
     void giveBack().then(() => {
-      if (!on && (document.activeElement === document.body || stage.contains(document.activeElement))) refocus();
+      if (!session && (document.activeElement === document.body || stage.contains(document.activeElement))) refocus();
     });
     if (stage.popover) {
       if (stage.matches(":popover-open")) stage.hidePopover();
       stage.popover = null;
     }
-    dropEntry();
     refocus();
+    await dropEntry();
   }
 
-  /** Takes the history entry away, when it is still the one the page is on. */
-  function dropEntry() {
+  /** Makes the history entry that the browser's own Back takes away: on a phone it is the way back that a hand
+   *  knows. */
+  function addEntry(signal: AbortSignal) {
+    const state: unknown = history.state;
+    const kept = typeof state === "object" ? state : null;
+    const mark = `${Date.now()}`;
+    history.replaceState({ ...kept, [UNDER]: mark }, "");
+    history.pushState({ ...kept, [MARK]: mark }, "");
+    entry = { mark, length: history.length, state };
+    const wentBack = () => {
+      // Anything else is not Back: a link to a place inside what is shown, say.
+      if (history.state?.[UNDER] !== mark) return false;
+      entry = null;
+      history.replaceState(state, "");
+      void leave();
+      return true;
+    };
+    backSteps.add(wentBack);
+    signal.addEventListener("abort", () => backSteps.delete(wentBack));
+  }
+
+  /** Takes the history entry away, when it is still the one the page is on, and waits until it is gone. */
+  async function dropEntry() {
     const mine = entry;
     entry = null;
     if (!mine || history.state?.[MARK] !== mine.mark) return;
     // A frame on the stage that went to another page made entries after this one. Going back would take the
     // frame back and not this page, so the entry stays, and one Back does nothing.
     if (history.length !== mine.length) return;
-    const step = () => asked.delete(step);
-    asked.add(step);
-    history.back();
+    await new Promise<void>((done) => {
+      const step = () => {
+        clearTimeout(late);
+        backSteps.delete(step);
+        done();
+        if (history.state?.[UNDER] !== mine.mark) return false;
+        history.replaceState(mine.state, "");
+        return true;
+      };
+      // A browser whose history is full makes it no longer, so a frame's entry was missed: no step comes.
+      const late = setTimeout(step, STEP);
+      backSteps.add(step);
+      history.back();
+    });
   }
 
   async function enter(from?: HTMLElement) {
-    if (on) return;
+    if (session) return;
     opener = from ?? document.activeElement;
-    on = new AbortController();
-    const { signal } = on;
+    session = new AbortController();
+    const { signal } = session;
     try {
       await stage.requestFullscreen({ navigationUI: "hide" });
     } catch {
@@ -134,24 +172,11 @@ export function fullScreen(content: HTMLElement): FullScreen {
     stage.classList.add("full", "hint");
     hint = setTimeout(() => stage.classList.remove("hint"), HINT);
 
-    // The browser's own Back leaves too: on a phone it is the way back that a hand knows.
-    const state: unknown = history.state;
-    const mark = `${Date.now()}`;
-    history.pushState({ ...(typeof state === "object" ? state : null), [MARK]: mark }, "");
-    entry = { mark, length: history.length };
-    const address = location.href;
-    const wentBack = () => {
-      // Still here, or a link to a place inside what is shown.
-      if (history.state?.[MARK] === mark || location.href !== address) return false;
-      leave();
-      return true;
-    };
-    asked.add(wentBack);
-    signal.addEventListener("abort", () => asked.delete(wentBack));
+    addEntry(signal);
 
     // Ended by the browser, or the page was drawn again and the stage is gone from it.
     const ended = () => {
-      if (!alone()) leave();
+      if (!alone()) void leave();
     };
     document.addEventListener("fullscreenchange", ended, { signal });
     const gone = new MutationObserver(ended);
@@ -161,20 +186,20 @@ export function fullScreen(content: HTMLElement): FullScreen {
     // With the whole display Escape is the browser's; this is for the covered window. It is taken before what
     // the stage is in (a drawer would close on it), and left to what is open over the stage.
     document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape" || over()) return;
+      if (event.key !== "Escape" || openOver()) return;
       event.preventDefault();
       event.stopPropagation();
-      leave();
+      void leave();
     }, { capture: true, signal });
     // Tab goes round in the stage, not to the page behind it.
     document.addEventListener("focusin", (event) => {
-      if (!stage.contains(event.target as Node) && !over()) focusContent();
+      if (!stage.contains(event.target as Node) && !openOver()) focusContent();
     }, { signal });
     focusContent();
   }
 
   /** Whether a dialog or a menu is open over the stage, and not around it. */
-  const over = () => [...document.querySelectorAll("dialog:modal, .t-menu:popover-open")].some((node) => !node.contains(stage));
+  const openOver = () => [...document.querySelectorAll("dialog:modal, .t-menu:popover-open")].some((node) => !node.contains(stage));
 
   /** Keys go to what is shown at once: a game's, or the arrows that scroll a document. */
   function focusContent() {
