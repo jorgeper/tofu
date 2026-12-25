@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.36.0 (2026-12-25)
+
 ### Added
 
 - `fullScreen(content)`: one thing of a page (a document, a game or a video in a frame, say) that can be shown
