@@ -88,7 +88,7 @@ They read this table. `spacemonkey-setup` wrote it; change a row by hand when it
 | | |
 |---|---|
 | Kind | client app: a library that apps depend on by git tag; nothing is installed anywhere |
-| Worktrees | `../tofu-work/<slug>` (beside the main checkout), on the branch `work/<slug>` |
+| Worktrees | `../../src-worktrees/tofu/<slug>` (beside the folder the clones are in), on the branch `work/<slug>` |
 | After making a worktree | `bun install --frozen-lockfile` |
 | Check a change | `bun run typecheck`, then the nearest test file |
 | Check before landing | `bun run typecheck`, then `bun test`; for a change to how anything looks, `bun run shots` before and after |
