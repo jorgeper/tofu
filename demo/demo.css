@@ -220,6 +220,25 @@ body.desk-demo {
   font-size: var(--t-text-sm);
 }
 
+/* A meter of the Water page, and a line for a plant that needs water. */
+.desk-meter {
+  display: grid;
+  grid-template-columns: var(--t-label-w) 1fr 5ch;
+  align-items: center;
+  gap: var(--t-2);
+  min-height: 28px;
+}
+
+.desk-meter > small {
+  color: var(--t-muted);
+  text-align: right;
+}
+
+.desk-thirsty {
+  color: var(--t-muted);
+  font-size: var(--t-text-sm);
+}
+
 .desk-journal {
   flex: 1;
   display: flex;

@@ -184,12 +184,18 @@ export function share(root: GridNode | null, w: Weights, key: string): number {
   return w[key] ?? 1;
 }
 
+/** Whether a page or a split is only as high as what is on it: a compact page, or a split with no other pages
+ *  in it. In a column it takes no share of the height, and what is above and below it gets the rest. */
+export function snug(n: GridNode, compact: (id: string) => boolean): boolean {
+  return leaves(n).every(compact);
+}
+
 /** The least size of a page or a split along `dir` ("row": its width, "col": its height), as a CSS length, so
  *  that nothing in it sticks out, however deep: along its own direction a split needs the sum of its items and
- *  the gaps between them, across it as much as the item that needs the most. page, gap: the least size of one
- *  page, and the size of a gap, as CSS lengths. */
-export function least(n: GridNode, dir: Split["dir"], page: string, gap: string): string {
-  if (!isSplit(n)) return page;
+ *  the gaps between them, across it as much as the item that needs the most. page, gap: the least size of a
+ *  page (one for all, or each its own, by its id), and the size of a gap, as CSS lengths. */
+export function least(n: GridNode, dir: Split["dir"], page: string | ((id: string) => string), gap: string): string {
+  if (!isSplit(n)) return typeof page === "string" ? page : page(n);
   const items = n.items.map((c) => least(c, dir, page, gap));
   return n.dir === dir ? `calc(${items.join(` + ${gap} + `)})` : `max(${items.join(", ")})`;
 }
