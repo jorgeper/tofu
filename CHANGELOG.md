@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- The ring around a page of the desk plays once each time the page is pointed to (`desk.flash()`, `desk.show()`).
+  It played again around every page pointed to before when a page was closed, added or moved, and when the
+  window became narrow and wide again.
 - Pages stacked in a column on the desk are no longer covered by the page beside them, nor by the one below:
   a column or a row of pages is never smaller than what is in it, at any depth, and when there is no room the
   desk scrolls.
