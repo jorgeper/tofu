@@ -1,0 +1,47 @@
+/* The menu of a desk's layouts (layouts.ts): each with a small picture of where its pages are, its name, and
+   dots for what can be done to it. The menu itself is a .t-menu. */
+
+.t-layouts {
+  width: max-content;
+  max-width: min(calc(100vw - 16px), var(--t-note-w));
+}
+
+/* Many layouts scroll, and the line that saves another stays in sight. */
+.t-layouts-list {
+  max-height: 50dvh;
+  overflow-y: auto;
+}
+
+.t-layouts-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.t-layouts-row > .t-menu-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.t-layouts-row > .t-btn {
+  flex: none;
+}
+
+/* A long name is cut short before the mark and the dots are. */
+.t-layouts-words {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.t-layouts-picture {
+  flex: none;
+  fill: none;
+  stroke: var(--t-muted);
+}
+
+.t-layouts-picture > .main {
+  fill: var(--t-muted);
+}

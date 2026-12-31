@@ -1,6 +1,7 @@
 /* The Desk sample app: a garden journal whose pages (plants, jobs, settings) open in a drawer, and on a wide
    screen pop out beside the journal into a grid that can be arranged. Kept in memory; the arrangement is kept
-   in the browser. Every page draws from the same data, so a change shows wherever the page is.
+   in the browser, and so are the layouts saved under names from the Layouts button in the bar. Every page draws
+   from the same data, so a change shows wherever the page is.
 
    Each page says its class: the list of plants is "plants", and one plant with its notes is "plant". Popped out,
    Plants is in the grid alone: its row in the drawer points to it there. A plant chosen in it opens in place
@@ -18,7 +19,7 @@
    A plant has buttons of its own in its head: Water today, which stays in sight on a phone, and Save the notes
    and Copy the name, which go under three dots there. Its notes page has one, which never folds. */
 
-import { copy, Desk, Drawer, type Frame, icon, type PageButton, type PageRef, type PageView, toast } from "../src/index.ts";
+import { copy, Desk, Drawer, type Frame, icon, Layouts, type PageButton, type PageRef, type PageView, toast } from "../src/index.ts";
 
 type Plant = { id: string; name: string; latin: string; water: boolean; notes: string[] };
 const plants: Plant[] = [
@@ -218,4 +219,4 @@ const drawer = new Drawer({ pages, desk });
 // A page of another class opened in the grid opens in place, and pops out from there (not into the drawer).
 desk.elsewhere = null;
 document.getElementById("me")!.addEventListener("click", () => drawer.open([{ kind: "home" }]));
-document.getElementById("tools")!.append(desk.arrangeButton());
+document.getElementById("tools")!.append(new Layouts({ desk, key: "tofu-demo.layouts" }).button(), desk.arrangeButton());
