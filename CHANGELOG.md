@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed
+
+- The ring around a page of the desk plays once each time the page is pointed to (`desk.flash()`, `desk.show()`).
+  It played again around every page pointed to before when a page was closed, added or moved, and when the
+  window became narrow and wide again.
+
 ## 0.36.0 (2026-12-25)
 
 ### Added
