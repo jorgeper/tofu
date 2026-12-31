@@ -184,6 +184,16 @@ export function share(root: GridNode | null, w: Weights, key: string): number {
   return w[key] ?? 1;
 }
 
+/** The least size of a page or a split along `dir` ("row": its width, "col": its height), as a CSS length, so
+ *  that nothing in it sticks out, however deep: along its own direction a split needs the sum of its items and
+ *  the gaps between them, across it as much as the item that needs the most. page, gap: the least size of one
+ *  page, and the size of a gap, as CSS lengths. */
+export function least(n: GridNode, dir: Split["dir"], page: string, gap: string): string {
+  if (!isSplit(n)) return page;
+  const items = n.items.map((c) => least(c, dir, page, gap));
+  return n.dir === dir ? `calc(${items.join(` + ${gap} + `)})` : `max(${items.join(", ")})`;
+}
+
 /** The arrange view's picture of the grid in a box `width` × `height`: each page's tile (with the splits it
  *  is in, outermost first), each split, and the gaps between neighbours. */
 export function geometry(root: GridNode | null, w: Weights, width: number, height: number, box: Box): Geometry {
@@ -356,11 +366,12 @@ export function gapAt(geo: Geometry, p: { x: number; y: number }): Gap | null {
 }
 
 /** Two neighbours' weights after the gap between them moved by `delta` px: their sum stays, each keeps at
- *  least `min` px. px: their sizes now; w: their weights now. */
-export function resize(px: [number, number], w: [number, number], delta: number, min = 60): [number, number] {
+ *  least `min` px (a pair: each its own). px: their sizes now; w: their weights now. */
+export function resize(px: [number, number], w: [number, number], delta: number, min: number | [number, number] = 60): [number, number] {
+  const [minA, minB] = typeof min === "number" ? [min, min] : min;
   const total = px[0] + px[1];
-  if (total <= 2 * min) return w;
-  const a = Math.min(total - min, Math.max(min, px[0] + delta));
+  if (total <= minA + minB) return w;
+  const a = Math.min(total - minB, Math.max(minA, px[0] + delta));
   const sum = w[0] + w[1];
   // Kept fine enough that a gap brought into line with another (snap) is in line to the eye, on any screen.
   const round = (n: number) => Math.round(n * 100000) / 100000;

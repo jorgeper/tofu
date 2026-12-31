@@ -1,7 +1,7 @@
 // The grid's model, with the cases of Black Sun's own tests (mods/side-by-side/tests/model.test.js), where it
 // was first written for terminals.
 import { expect, test } from "bun:test";
-import { add, alike, gapAt, geometry, has, hit, landing, leaves, normalize, place, prune, remove, resize, share, simplify, snap, STRIP, weigh, zones, type Beside, type Grid, type GridNode, type Target } from "../src/grid.ts";
+import { add, alike, gapAt, geometry, has, hit, landing, least, leaves, normalize, place, prune, remove, resize, share, simplify, snap, STRIP, weigh, zones, type Beside, type Grid, type GridNode, type Target } from "../src/grid.ts";
 
 // A tree written short: R(...) a row, C(...) a column; ids n1, n2, ... outermost first, in reading order.
 type Short = string | { dir: "row" | "col"; items: Short[] };
@@ -256,6 +256,23 @@ test("three columns, the outer two split in two: built one drop at a time", () =
   expect(of(s)).toEqual(["row", ["col", "a", "b"], "c", "d", "e"]);
 });
 
+test("least: a split needs room for what is in it, at any depth", () => {
+  const row = (id: string, ...items: GridNode[]): GridNode => ({ id, dir: "row", items });
+  const col = (id: string, ...items: GridNode[]): GridNode => ({ id, dir: "col", items });
+  // The CSS length worked out, with a gap of 8px.
+  const px = (n: GridNode, dir: "row" | "col", page: number) => new Function("max", `return ${least(n, dir, `${page}`, "8").replaceAll("calc", "")}`)(Math.max) as number;
+  expect(least("a", "row", "320px", "8px")).toBe("320px");
+  // A column is as wide as one page, and as high as its pages and the gap.
+  const two = col("s1", "a", "b");
+  expect([px(two, "row", 320), px(two, "col", 160)]).toEqual([320, 328]);
+  // A row inside a column inside a row.
+  const deep = row("s1", "m", col("s2", "a", row("s3", "b", "c")), "d");
+  expect(px(deep, "row", 320)).toBe(320 + 8 + (320 + 8 + 320) + 8 + 320);
+  expect(px(deep, "col", 160)).toBe(328);
+  // An app that lets its pages be narrower gets narrower columns and rows with them.
+  expect([px(two, "row", 240), px(deep, "row", 240)]).toEqual([240, 4 * 240 + 3 * 8]);
+});
+
 test("gapAt and resize: the gap under the pointer, and two neighbours' weights after it moves", () => {
   const g = geo(nested());
   expect([gapAt(g, { x: 205, y: 74 })!.a, gapAt(g, { x: 205, y: 74 })!.b]).toEqual(["a", "n2"]);
@@ -265,6 +282,12 @@ test("gapAt and resize: the gap under the pointer, and two neighbours' weights a
   expect(resize([190, 190], [1, 1], 95)).toEqual([1.5, 0.5]);
   expect(resize([190, 190], [1, 1], -500)).toEqual([0.31579, 1.68421]);
   expect(resize([50, 50], [1, 1], 30)).toEqual([1, 1]);
+  // One number is the least size of both; a pair gives each its own.
+  expect(resize([200, 200], [1, 1], -500, 100)).toEqual([0.5, 1.5]);
+  expect(resize([200, 200], [1, 1], 500, 100)).toEqual([1.5, 0.5]);
+  expect(resize([600, 400], [1, 1], -500, [500, 100])).toEqual([1, 1]);
+  expect(resize([600, 400], [3, 2], -500, [500, 100])).toEqual([2.5, 2.5]);
+  expect(resize([600, 400], [3, 2], 500, [500, 100])).toEqual([4.5, 0.5]);
 });
 
 test("a page left alone fills the grid, whatever share it kept from when it had a neighbour", () => {

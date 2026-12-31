@@ -12,6 +12,19 @@
   another device changed. An app that built such a menu on `desk.arrangement` can drop it.
 - Two icons: `layouts` and `save`.
 
+### Fixed
+
+- `min` on a `Desk` is now how narrow its pages get when they are laid out too, not only while a gap is dragged:
+  with `min: 240`, more pages that are short menus and lists fit beside each other before the desk scrolls. An
+  app that says nothing keeps 320px. An app that set `min` already sees it take effect now.
+- The pages beside a maximized one no longer move or change size under it.
+- The ring around a page of the desk plays once each time the page is pointed to (`desk.flash()`, `desk.show()`).
+  It played again around every page pointed to before when a page was closed, added or moved, and when the
+  window became narrow and wide again.
+- Pages stacked in a column on the desk are no longer covered by the page beside them, nor by the one below:
+  a column or a row of pages is never smaller than what is in it, at any depth, and when there is no room the
+  desk scrolls.
+
 ## 0.36.0 (2026-12-25)
 
 ### Added
