@@ -280,7 +280,9 @@ test("gapAt and resize: the gap under the pointer, and two neighbours' weights a
   expect(resize([190, 190], [1, 1], 95)).toEqual([1.5, 0.5]);
   expect(resize([190, 190], [1, 1], -500)).toEqual([0.31579, 1.68421]);
   expect(resize([50, 50], [1, 1], 30)).toEqual([1, 1]);
-  // Each neighbour has a least size of its own.
+  // One number is the least size of both; a pair gives each its own.
+  expect(resize([200, 200], [1, 1], -500, 100)).toEqual([0.5, 1.5]);
+  expect(resize([200, 200], [1, 1], 500, 100)).toEqual([1.5, 0.5]);
   expect(resize([600, 400], [1, 1], -500, [500, 100])).toEqual([1, 1]);
   expect(resize([600, 400], [3, 2], -500, [500, 100])).toEqual([2.5, 2.5]);
   expect(resize([600, 400], [3, 2], 500, [500, 100])).toEqual([4.5, 0.5]);

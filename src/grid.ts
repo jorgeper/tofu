@@ -366,11 +366,12 @@ export function gapAt(geo: Geometry, p: { x: number; y: number }): Gap | null {
 }
 
 /** Two neighbours' weights after the gap between them moved by `delta` px: their sum stays, each keeps at
- *  least its own `min` px. px: their sizes now; w: their weights now. */
-export function resize(px: [number, number], w: [number, number], delta: number, min: [number, number] = [60, 60]): [number, number] {
+ *  least `min` px (a pair: each its own). px: their sizes now; w: their weights now. */
+export function resize(px: [number, number], w: [number, number], delta: number, min: number | [number, number] = 60): [number, number] {
+  const [minA, minB] = typeof min === "number" ? [min, min] : min;
   const total = px[0] + px[1];
-  if (total <= min[0] + min[1]) return w;
-  const a = Math.min(total - min[1], Math.max(min[0], px[0] + delta));
+  if (total <= minA + minB) return w;
+  const a = Math.min(total - minB, Math.max(minA, px[0] + delta));
   const sum = w[0] + w[1];
   // Kept fine enough that a gap brought into line with another (snap) is in line to the eye, on any screen.
   const round = (n: number) => Math.round(n * 100000) / 100000;
