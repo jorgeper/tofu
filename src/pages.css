@@ -316,6 +316,10 @@
 /* The desk: the grid fills it. On a wide screen its pages are cards on the desk's colour; on a phone, and while
    it has no other page, the main page fills it alone, without a head. */
 .t-desk {
+  /* The least a page of the grid gets, across and down. A split is at least as big as what is in it (pages.ts
+     works that out from these), so where there is no room the desk scrolls and no page covers another. */
+  --page-min-w: 320px;
+  --page-min-h: 160px;
   position: relative;
   min-width: 0;
   min-height: 0;
@@ -365,8 +369,8 @@
 }
 
 .t-desk:not(.narrow, .alone) .t-frame {
-  min-width: 320px;
-  min-height: 160px;
+  min-width: var(--page-min-w);
+  min-height: var(--page-min-h);
   border: 0.5px solid var(--t-hair);
   border-radius: var(--t-r-md);
   overflow: hidden;
@@ -561,8 +565,8 @@
 
 .t-desk-hole {
   flex: 1 1 0;
-  min-width: 320px;
-  min-height: 160px;
+  min-width: var(--page-min-w);
+  min-height: var(--page-min-h);
 }
 
 @keyframes t-max-in {
