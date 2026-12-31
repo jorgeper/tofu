@@ -129,6 +129,16 @@ become rounded rectangles (`--t-r-btn`). With a mouse or a trackpad, buttons and
 out itself follows when it is a token or `calc(10px * var(--t-density))`, and a corner when it is a token or
 `calc(14px * var(--t-corner))`.
 
+Text has sizes of its own to choose from: `<html data-text-size="smaller">`, `"small"` and `"large"` make all
+text 82%, 90% and 112% of the usual, at any density; without it nothing changes. Only text follows: every text
+token is multiplied by `--t-text-scale`, and space, icons and pictures are not. Text an app sizes itself follows
+when it is a token or `calc(14px * var(--t-text-scale))`. A field that is typed in stays at 16px or more on a
+touch screen, where a phone would zoom into it; a field of the app's own does with
+`font-size: max(var(--t-field-min), var(--t-text-md))`. From code, `setTextSize("small")` and `getTextSize()`;
+what draws its text outside CSS (a terminal, a canvas) multiplies its size by `textScale()` and does it again
+when `watchTextSize(fn)` calls. At `large`, the names in a list's rows, on cards and on attachments wrap, as they
+would be cut sooner. The app keeps the choice and has its row in the settings.
+
 Widths have tokens too, for the small things an app lays out itself: `--t-short-w` for a field that takes a
 number or a code, `--t-label-w` for a column of labels, `--t-note-w` for a tip or a note, and `--t-cell-w` for
 the most a table's cell grows to. `--t-col` is the width of a whole page's column. Density leaves them as they

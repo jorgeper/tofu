@@ -32,6 +32,14 @@ textarea {
   color: inherit;
 }
 
+/* A field with no class is as large as the text around it, but at a smaller text size not under what a phone
+   zooms into. */
+@media (any-pointer: coarse) {
+  :where(:root:is([data-text-size="smaller"], [data-text-size="small"])) :is(input, textarea) {
+    font-size: max(var(--t-field-min), 1em);
+  }
+}
+
 a {
   color: var(--t-link);
   text-underline-offset: 2px;
@@ -75,7 +83,7 @@ pre {
   border-radius: var(--t-r-md);
   background: var(--t-pre);
   overflow-x: auto;
-  font-size: 14px;
+  font-size: calc(14px * var(--t-text-scale));
   line-height: 1.45;
 }
 

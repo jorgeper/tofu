@@ -278,7 +278,7 @@
 
 .t-skeleton.block {
   height: 46px;
-  margin: 0.3em 0;
+  margin: calc(0.3em / var(--t-text-scale)) 0;
 }
 
 /* The steps of one piece of work, by name, each ticked as it ends: <ol class="t-step-list"> with .done on
@@ -480,7 +480,7 @@
 
 .t-skeleton.line {
   height: 0.8em;
-  margin: 0.3em 0;
+  margin: calc(0.3em / var(--t-text-scale)) 0;
   border-radius: var(--t-r-sm);
 }
 

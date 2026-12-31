@@ -44,7 +44,19 @@
 
 .ex-code pre {
   margin: 0 var(--t-3) var(--t-3);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--t-text-scale));
+}
+
+/* A bare paragraph's margin is the browser's, a line of its text: the text size does not change this one. */
+#tree-opened,
+#tree-many-count {
+  margin-block: 13px;
+}
+
+/* Text drawn by a script, for the text size. */
+#text-size-canvas {
+  width: 260px;
+  height: 32px;
 }
 
 .swatches {
@@ -138,9 +150,14 @@
   max-width: 100%;
   overflow: hidden;
   color: var(--t-muted);
-  font: 11px/1.2 var(--t-mono);
+  font: calc(11px * var(--t-text-scale)) / 1.2 var(--t-mono);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+:root[data-text-size="large"] .icon-cell span {
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 /* The example bar sits in its box, not at the top of the page, and without the room a real one leaves for a

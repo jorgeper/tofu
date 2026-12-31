@@ -884,7 +884,7 @@
   outline: 0;
   background: none;
   color: var(--t-text);
-  font: var(--t-text-base) / 1.2 var(--t-font);
+  font: max(var(--t-field-min), var(--t-text-base)) / 1.2 var(--t-font);
 }
 
 .t-find-box:focus-within {

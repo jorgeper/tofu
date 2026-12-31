@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added
+
+- A person can choose how large the text is. `<html data-text-size="smaller">`, `"small"` or `"large"`, or
+  `setTextSize()`, makes all text 82%, 90% or 112% of the usual, at any density; space, icons and pictures stay
+  as they are, and a page that sets none looks as before. On a touch screen a field that is typed in stays at
+  16px or more. At `large`, the names in a list's rows, on cards and on attachments wrap instead of being cut.
+  An app that draws text outside CSS reads `textScale()` and hears of a change with
+  `watchTextSize()`. An app that multiplied the `--t-text-…` tokens itself can drop that. The app keeps the choice.
+- `--t-text-scale` and `--t-field-min`, for text and fields an app sizes itself.
+
 ### Fixed
 
 - `min` on a `Desk` is now how narrow its pages get when they are laid out too, not only while a gap is dragged:

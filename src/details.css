@@ -2,12 +2,13 @@
 
 /* ---------- Icon ---------- */
 
-/* The size of the text around it unless its size attribute says otherwise; the space is kept before it draws. */
+/* The size of the text around it unless its size attribute says otherwise, and that of the usual text when a person
+   chose a smaller or larger one; the space is kept before it draws. */
 tofu-icon {
   flex: none;
   display: inline-flex;
-  width: var(--icon-size, 1.2em);
-  height: var(--icon-size, 1.2em);
+  width: var(--icon-size, calc(1.2em / var(--t-text-scale)));
+  height: var(--icon-size, calc(1.2em / var(--t-text-scale)));
   vertical-align: -0.22em;
 }
 

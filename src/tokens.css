@@ -107,12 +107,18 @@
   --t-font-title: "Manrope", var(--t-font);
   --t-title-weight: 500;
   --t-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --t-text-xs: 12px;
-  --t-text-sm: 13px;
-  --t-text-md: 15px;
-  --t-text-base: 17px;
-  --t-text-lg: 20px;
-  --t-text-xl: 28px;
+  /* How large text is: 1 is the usual. Every text size is multiplied by it, and nothing else is: the room around
+     things, icons and pictures stay as they are. Set with <html data-text-size="smaller | small | large">. */
+  --t-text-scale: 1;
+  /* The least a field that is typed in may be: 16px on a touch screen (below), whatever size is chosen. A field
+     says font-size: max(var(--t-field-min), its size). */
+  --t-field-min: 0px;
+  --t-text-xs: calc(12px * var(--t-text-scale));
+  --t-text-sm: calc(13px * var(--t-text-scale));
+  --t-text-md: calc(15px * var(--t-text-scale));
+  --t-text-base: calc(17px * var(--t-text-scale));
+  --t-text-lg: calc(20px * var(--t-text-scale));
+  --t-text-xl: calc(28px * var(--t-text-scale));
 
   /* How much room there is around things: 1 is the usual, less fits more on the screen. Every space token and
      every padding, margin and gap the parts write out is multiplied by it, and rows shrink with it down to
@@ -212,6 +218,26 @@
 :root[data-density="dense"] {
   --t-density: 0.55;
   --t-r-btn: var(--t-r-md);
+}
+
+/* How large text is. It goes with any density. */
+:root[data-text-size="smaller"] {
+  --t-text-scale: 0.82;
+}
+
+:root[data-text-size="small"] {
+  --t-text-scale: 0.9;
+}
+
+:root[data-text-size="large"] {
+  --t-text-scale: 1.12;
+}
+
+/* Where there is a touch screen: a phone zooms the page into a field with smaller text. */
+@media (any-pointer: coarse) {
+  :root {
+    --t-field-min: 16px;
+  }
 }
 
 /* With a fine pointer (a mouse, a trackpad) nothing pressed needs a thumb's room: buttons and rows get shorter

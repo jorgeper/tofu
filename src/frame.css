@@ -399,7 +399,7 @@
 /* A tile there is as wide as the space it stands in, so the names of all rows line up. It is small, whatever it
    was made as. */
 .t-row-glyph > .t-tile {
-  --icon-size: 1.2em;
+  --icon-size: calc(1.2em / var(--t-text-scale));
   width: 26px;
   height: 26px;
 }
