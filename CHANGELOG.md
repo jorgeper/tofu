@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.37.0 (2026-12-30)
+
 ### Added
 
 - A person can choose how large the text is. `<html data-text-size="smaller">`, `"small"` or `"large"`, or
