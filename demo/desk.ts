@@ -12,6 +12,8 @@
    a box around what is on it, a plant's notes the whole window, and Settings nothing, which is a moderate
    width. Dragged by an edge, a page keeps that size the next time.
 
+   No page gets narrower than 320px, tofu's own least; /desk?min=240 shows the desk of an app that says 240.
+
    Each page says how high it sits (its ground): the journal is part of the desk, a plant and its notes are
    cards, and the lists and Settings are raised, so the three sorts are told apart by their shade.
 
@@ -213,7 +215,8 @@ function drawJournal() {
 drawJournal();
 journalPage.append(list, form);
 
-const desk = new Desk({ element: document.getElementById("desk")!, pages, fixed: { kind: "journal" }, key: "tofu-demo.desk" });
+const min = Number(new URLSearchParams(location.search).get("min")) || undefined;
+const desk = new Desk({ element: document.getElementById("desk")!, pages, fixed: { kind: "journal" }, key: "tofu-demo.desk", min });
 const drawer = new Drawer({ pages, desk });
 // A page of another class opened in the grid opens in place, and pops out from there (not into the drawer).
 desk.elsewhere = null;

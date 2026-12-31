@@ -269,6 +269,8 @@ test("least: a split needs room for what is in it, at any depth", () => {
   const deep = row("s1", "m", col("s2", "a", row("s3", "b", "c")), "d");
   expect(px(deep, "row", 320)).toBe(320 + 8 + (320 + 8 + 320) + 8 + 320);
   expect(px(deep, "col", 160)).toBe(328);
+  // An app that lets its pages be narrower gets narrower columns and rows with them.
+  expect([px(two, "row", 240), px(deep, "row", 240)]).toEqual([240, 4 * 240 + 3 * 8]);
 });
 
 test("gapAt and resize: the gap under the pointer, and two neighbours' weights after it moves", () => {

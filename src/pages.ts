@@ -473,7 +473,8 @@ export type DeskOptions = {
   key?: string;
   /** When there is room for more than the main page: a media query. */
   wide?: string;
-  /** The narrowest a page in the grid gets, in CSS px. */
+  /** The narrowest a page in the grid gets, in CSS px, laid out or resized: 320 when the app says nothing. Less
+   *  suits pages that are short menus and lists. */
   min?: number;
 };
 
@@ -525,6 +526,8 @@ export class Desk extends EventTarget {
     this.#o = options;
     this.element = options.element;
     this.element.classList.add("t-desk");
+    // The styles hold every page, every split and the hole to it, and a dragged gap reads it from them.
+    if (options.min !== undefined) this.element.style.setProperty("--page-min-w", `${options.min}px`);
     this.#view = el("div", "t-desk-grid");
     // Under a maximized page: the rest of the window, dimmed; and in the grid, the room the page left.
     this.#scrim = el("div", "t-desk-scrim");
@@ -935,7 +938,7 @@ export class Desk extends EventTarget {
       // The least each of the two gets: what the styles hold it to, which for a split is what is in it.
       const leastOf = (node: HTMLElement) => {
         const css = getComputedStyle(node);
-        return row ? Math.max(this.#o.min ?? 0, parseFloat(css.minWidth) || 0) : parseFloat(css.minHeight) || 0;
+        return parseFloat(row ? css.minWidth : css.minHeight) || 0;
       };
       const min: [number, number] = [leastOf(a), leastOf(b)];
       // The other gaps that run the same way and stay where they are while this one moves (those inside the
