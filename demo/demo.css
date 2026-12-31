@@ -223,6 +223,11 @@ body.desk-demo {
   justify-content: space-between;
 }
 
+.desk-tools {
+  display: flex;
+  gap: var(--t-2);
+}
+
 .desk-main {
   flex: 1;
 }
