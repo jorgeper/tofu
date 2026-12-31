@@ -18,6 +18,9 @@
    Each page says how high it sits (its ground): the journal is part of the desk, a plant and its notes are
    cards, and the lists and Settings are raised, so the three sorts are told apart by their shade.
 
+   Water has a compact version (its `compact`): the barrel's meter and a line for each plant that needs water, so
+   it is higher or lower as plants need it. In the grid, the button in its head makes it compact.
+
    A plant has buttons of its own in its head: Water today, which stays in sight on a phone, and Save the notes
    and Copy the name, which go under three dots there. Its notes page has one, which never folds. */
 
@@ -37,6 +40,11 @@ const jobs = [
 ];
 const journal = ["The basil is taller than the pot.", "Rain all afternoon: no watering.", "Two figs, still green."];
 const prefs = { latin: false };
+/** How full the rain barrel and the watering can are, of 100. */
+const meters = [
+  { what: "Rain barrel", full: 64 },
+  { what: "Watering can", full: 30 },
+];
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = ""): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
@@ -69,6 +77,16 @@ function toggle(label: string, on: boolean, flip: () => void): HTMLElement {
   box.checked = on;
   box.addEventListener("change", flip);
   row.append(make("span", "t-row-main", label), box);
+  return row;
+}
+/** A meter: what it measures, its bar, and the number. */
+function meter({ what, full }: (typeof meters)[number]): HTMLElement {
+  const row = make("div", "desk-meter");
+  const bar = make("progress", "t-progress");
+  bar.max = 100;
+  bar.value = full;
+  bar.setAttribute("aria-label", what);
+  row.append(make("span", "", what), bar, make("small", "", `${full}%`));
   return row;
 }
 /** The app's own drawing for its plants (a page's icon need not be one of tofu's): a leaf, `size` px. */
@@ -120,7 +138,7 @@ const pages = (ref: PageRef): PageView | null => {
         title: "Garden",
         icon: "home",
         draw: (f) => [
-          group(go(f, "Plants", `${plants.length}`, { kind: "plants" }), go(f, "Jobs", `${jobs.filter((j) => !j.done).length} to do`, { kind: "jobs" })),
+          group(go(f, "Plants", `${plants.length}`, { kind: "plants" }), go(f, "Jobs", `${jobs.filter((j) => !j.done).length} to do`, { kind: "jobs" }), go(f, "Water", `${meters[0]!.full}% in the barrel`, { kind: "water" })),
           make("div", "desk-gap"),
           group(go(f, "Settings", "", { kind: "settings" })),
         ],
@@ -156,6 +174,23 @@ const pages = (ref: PageRef): PageView | null => {
     }
     case "jobs":
       return { title: "Jobs", icon: "check", class: "jobs", ground: "raised", size: { width: 520 }, draw: () => group(...jobs.map((j) => toggle(j.what, j.done, () => ((j.done = !j.done), changed())))) };
+    case "water": {
+      const thirsty = plants.filter((p) => p.water);
+      return {
+        title: "Water",
+        icon: "activity",
+        class: "water",
+        ground: "raised",
+        size: { width: 520, height: "content" },
+        draw: () => [
+          ...meters.map(meter),
+          make("p", "desk-sub", "The barrel fills from the roof. Below a quarter, water from the tap."),
+          group(...plants.map((p) => toggle(plantName(p), p.water, () => ((p.water = !p.water), changed())))),
+        ],
+        // The page says what it is about without its title, which is out of sight.
+        compact: () => [...meters.map(meter), ...thirsty.map((p) => make("div", "desk-thirsty", `${plantName(p)}: water today`))],
+      };
+    }
     case "settings":
       return {
         title: "Settings",
@@ -170,7 +205,17 @@ const pages = (ref: PageRef): PageView | null => {
           keep.addEventListener("click", () => (keptLayout = desk.arrangement));
           const back = make("button", "t-row", "Bring the kept layout back");
           back.addEventListener("click", () => keptLayout && desk.arrangeAs(keptLayout));
-          return [group(toggle("Latin names", prefs.latin, () => ((prefs.latin = !prefs.latin), changed()))), make("div", "desk-gap"), group(keep, back, reset)];
+          // One the app has ready: Water over the journal, and the plants beside them.
+          const sample = make("button", "t-row", "Water over the journal");
+          sample.addEventListener("click", () =>
+            desk.arrangeAs({
+              root: { id: "n1", dir: "row", items: [{ id: "n2", dir: "col", items: ["p1", "main"] }, "p2"] },
+              w: {},
+              stacks: { p1: [{ kind: "water" }], p2: [{ kind: "plants" }] },
+              next: 3,
+            }),
+          );
+          return [group(toggle("Latin names", prefs.latin, () => ((prefs.latin = !prefs.latin), changed()))), make("div", "desk-gap"), group(sample, keep, back, reset)];
         },
       };
   }

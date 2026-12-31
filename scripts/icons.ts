@@ -25,6 +25,8 @@ const pick: Record<string, string> = {
   collapse: "minimize-2",
   "window-fill": "maximize",
   "window-fit": "minimize",
+  compact: "chevrons-down-up",
+  full: "chevrons-up-down",
   pin: "pin",
   "pop-out": "square-arrow-out-up-right",
   "pop-in": "square-arrow-down-left",

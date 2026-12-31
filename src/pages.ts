@@ -39,6 +39,12 @@
  *
  *  A page may give buttons of its own (PageView.buttons), which stand in its head before those three.
  *
+ *  A page there to be glanced at (a few meters, a small graph) may have a compact version (PageView.compact). In
+ *  the grid its head then has a button that makes it compact: only as high as what is on it, while the pages
+ *  above and below it get the rest. Its head is out of sight, and comes over the page when the pointer is on the
+ *  page or the keyboard's focus is in it; on a touch screen a small handle brings it. Maximized, in the drawer
+ *  and on a phone the page is always full.
+ *
  *  Pages are drawn from nodes, never from markup. */
 
 import { icon } from "./icon.ts";
@@ -46,7 +52,7 @@ import { buttonsInUse, pageButtons, useAgain, type PageButton } from "./page-but
 import { classOf, classTail, firstClass, stackClass } from "./page-class.ts";
 import { pageIcon, type PageIcon } from "./page-icon.ts";
 import { chosen, fitOf, keepSize, keptUnder, pulled, sizesOf, type Edge, type Fit, type Kept, type PageSize, type Size, type Sizes } from "./fit.ts";
-import { add, alike, geometry, hit, inside, isSplit, landing, least, leaves, nodeKey, normalize, place, remove, resize, share, snap, SNAP, weigh, zones, type Box, type Choice, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
+import { add, alike, geometry, hit, inside, isSplit, landing, least, leaves, nodeKey, normalize, place, remove, resize, share, snap, SNAP, snug, weigh, zones, type Box, type Choice, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
 
 export type PageRef = { kind: string; about?: string };
 
@@ -64,6 +70,9 @@ export type PageView = {
    *  keeps its own state, or a page with a frame of its own that must not load again): when redraw() gets
    *  the nodes the page shows already, they are left where they are. */
   draw: (frame: Frame) => Node | Node[];
+  /** What is on the page when it is compact, for a page that has such a version: a few lines, said without the
+   *  title, which is out of sight. Only a page with this can be made compact, in the grid. */
+  compact?: (frame: Frame) => Node | Node[];
   /** The page fills the room under the head, wherever it is shown, and scrolls only what it chooses: for a
    *  chat, say, whose list scrolls above a box that stays at the bottom. Without it the whole page scrolls. */
   fill?: boolean;
@@ -102,6 +111,8 @@ export type FrameOptions = {
   onShow?: (frame: Frame) => void;
   /** Asked before push() opens a page here: true when it showed the page somewhere else, so it is not opened here. */
   route?: (ref: PageRef, frame: Frame) => boolean;
+  /** Whether the page showing is drawn compact, when it has a compact version. */
+  compact?: (frame: Frame) => boolean;
 };
 
 /** A stack of pages shown in one box: a head with Back (named for the page before), the title and the
@@ -114,9 +125,15 @@ export class Frame {
   #stack: Entry[];
   /** The page whose buttons the head shows. */
   #ownOf: PageRef | undefined;
+  /** Whether it shows the page's compact version. */
+  #small = false;
+  /** What brings the head of a compact page where nothing can be pointed at. */
+  #handle: HTMLElement;
 
   constructor(options: FrameOptions) {
     this.#o = options;
+    this.#handle = button("t-frame-handle", "Show the title and the buttons");
+    this.#handle.addEventListener("click", () => this.element.classList.add("headed"));
     this.#stack = options.stack.map((ref) => ({ ref: { ...ref }, scroll: 0 }));
     this.element = el("section", "t-frame");
     this.head = el("header", "t-frame-head");
@@ -212,6 +229,15 @@ export class Frame {
     this.#show(null);
   }
 
+  /** Draws the page showing again if it is to be compact and is not, or the other way round. */
+  recompact() {
+    if (this.#toBeSmall(this.view) !== this.#small) this.redraw();
+  }
+
+  #toBeSmall(view: PageView | null): boolean {
+    return !!view?.compact && !!this.#o.compact?.(this);
+  }
+
   /** Draws only the head again: after what its buttons depend on changed. */
   drawHead() {
     const view = this.view;
@@ -246,18 +272,27 @@ export class Frame {
 
   #keepScroll() {
     const top = this.#stack.at(-1);
-    if (top) top.scroll = this.body.scrollTop;
+    // A compact page does not scroll: the place the full one was at is kept.
+    if (top && !this.#small) top.scroll = this.body.scrollTop;
   }
 
   #show(how: "on" | "back" | "fade" | null) {
     this.drawHead();
     const top = this.#stack.at(-1);
     const view = this.view;
-    this.element.classList.toggle("fill", Boolean(view?.fill));
+    const small = this.#toBeSmall(view);
+    if (small !== this.#small) {
+      this.#small = small;
+      this.element.classList.toggle("compact", small);
+      this.element.classList.remove("headed");
+      if (small) this.element.append(this.#handle);
+      else this.#handle.remove();
+    }
+    this.element.classList.toggle("fill", Boolean(view?.fill) && !small);
     if (view?.ground) this.element.dataset.ground = view.ground;
     else delete this.element.dataset.ground;
     this.#o.onShow?.(this);
-    const got = view ? view.draw(this) : [text("p", "t-frame-gone", "This is no longer here.")];
+    const got = view ? (small ? view.compact!(this) : view.draw(this)) : [text("p", "t-frame-gone", "This is no longer here.")];
     const nodes = Array.isArray(got) ? got : [got];
     // Drawn again with the very nodes it shows: nothing is moved, so what is in them (a frame, a video, the
     // place a list is scrolled to) stays as it is.
@@ -267,7 +302,7 @@ export class Frame {
     page.append(...nodes);
     if (how) page.dataset.slide = how;
     this.body.replaceChildren(page);
-    this.body.scrollTop = top?.scroll ?? 0;
+    this.body.scrollTop = small ? 0 : (top?.scroll ?? 0);
   }
 }
 
@@ -479,8 +514,9 @@ export type DeskOptions = {
 };
 
 /** A desk's arrangement, as desk.arrangement gives it and desk.arrangeAs() takes it: the tree of pages (the
- *  main page is "main"), how big each page and split is beside its neighbours, and each page's pages. */
-export type Arrangement = { root: GridNode | null; w: Weights; stacks: Record<string, PageRef[]>; next: number };
+ *  main page is "main"), how big each page and split is beside its neighbours, each page's pages, and which
+ *  pages are compact (left out when none is, and in an arrangement kept from before there were any). */
+export type Arrangement = { root: GridNode | null; w: Weights; stacks: Record<string, PageRef[]>; next: number; compact?: string[] };
 
 /** What is dragged: a page in the grid by its id, or a stack that is not in it yet, which a press without a
  *  drag puts at `target` (at the right edge without one). */
@@ -492,6 +528,9 @@ type Arranging = { mode: "edit" | "drag"; carry: string | null; info: Carry | nu
 const MAIN = "main";
 const BOX: Box = { pad: 18, gap: 12, top: 52 };
 const DRAG = 6;
+/** A share as the styles take it: large, so that a few small shares beside a compact page still take all the
+ *  room there is (shares that add up to less than 1 leave the rest empty). */
+const grow = (w: number) => String(w * 1000);
 const SIDE = { left: "left of", right: "right of", top: "above", bottom: "below" } as const;
 
 /** The grid of pages beside the app's main page, on a wide screen. Sends "change" when its pages change. */
@@ -511,6 +550,24 @@ export class Desk extends EventTarget {
   #alone: Alone | null = null;
   #alones = new Set<Alone>();
   #sizes: Sizes = {};
+  /** The splits drawn now, by their ids. */
+  #splits = new Map<string, HTMLElement>();
+  /** The pages the person made compact, by their ids: also while they are not drawn so (maximized, on a phone). */
+  #compact = new Set<string>();
+  /** How high the compact pages are now, in px, and the boxes that are watched for it. */
+  #heights = new Map<string, number>();
+  #watched = new Map<Element, string>();
+  #watcher = new ResizeObserver((seen) => {
+    let changed = false;
+    for (const { target } of seen) {
+      const id = this.#watched.get(target);
+      const high = target.getBoundingClientRect().height;
+      if (id === undefined || !high || !target.classList.contains("compact") || this.#heights.get(id) === high) continue;
+      this.#heights.set(id, high);
+      changed = true;
+    }
+    if (changed) this.#share();
+  });
   #scrim: HTMLElement;
   #hole: HTMLElement;
   /** Where a page goes that was opened in the grid, is of another class than the page it was opened from, and
@@ -545,6 +602,10 @@ export class Desk extends EventTarget {
     });
     window.addEventListener("pointermove", (e) => this.#move(e));
     window.addEventListener("pointerup", (e) => this.#up(e));
+    // A head that a compact page's handle brought goes with a press anywhere else.
+    window.addEventListener("pointerdown", (e) => {
+      for (const { element } of this.#frames.values()) if (!element.contains(e.target as Node)) element.classList.remove("headed");
+    });
     window.addEventListener("keydown", (e) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
       if (this.#arr) {
@@ -641,6 +702,7 @@ export class Desk extends EventTarget {
     this.#grid = remove(this.#grid, id);
     this.#frames.delete(id);
     delete this.#w[id];
+    this.#compact.delete(id);
     this.#settle();
   }
 
@@ -650,7 +712,29 @@ export class Desk extends EventTarget {
     for (const id of [...this.#frames.keys()]) if (id !== MAIN) this.#frames.delete(id);
     this.#grid = { root: MAIN };
     this.#w = {};
+    this.#compact.clear();
     this.#settle();
+  }
+
+  /** Makes a page of the grid compact, only as high as what is on it and with its head out of sight, or (`on`
+   *  false) full again. Nothing for a page that has no compact version (PageView.compact). */
+  compact(id: string, on = true) {
+    const frame = this.#frames.get(id);
+    if (!frame || on === this.#compact.has(id) || (on && !frame.view?.compact)) return;
+    if (on) this.#compact.add(id);
+    else this.#compact.delete(id);
+    // The keyboard's focus stays on the button. A mouse's is let go: it would hold the head over the page.
+    const held = frame.head.querySelector(".t-frame-compact")?.matches(":focus-visible");
+    frame.redraw();
+    this.#share();
+    if (held) frame.head.querySelector<HTMLElement>(".t-frame-compact")?.focus({ preventScroll: true });
+    this.#save();
+    this.#changed();
+  }
+
+  /** Whether a page of the grid has its compact place there, though maximized it is drawn full. */
+  #isCompact(id: string): boolean {
+    return this.isWide && this.#compact.has(id) && this.count > 1 && !!this.#frames.get(id)?.view?.compact;
   }
 
   /** Points to a page in the grid, with a short ring around it. */
@@ -675,6 +759,8 @@ export class Desk extends EventTarget {
     this.restore();
     this.#max = id;
     this.#alone = new Alone(this, frame.element, () => frame);
+    // A compact page is shown alone in full.
+    frame.recompact();
     this.#lift();
     this.#heads();
     this.#frames.get(id)!.head.querySelector<HTMLElement>(".t-frame-max")?.focus({ preventScroll: true });
@@ -695,6 +781,8 @@ export class Desk extends EventTarget {
     }
     topLayer(this.#scrim, false);
     this.#hole.remove();
+    this.#frames.get(id)?.recompact();
+    this.#share();
     this.#heads();
     this.#frames.get(id)?.head.querySelector<HTMLElement>(".t-frame-max")?.focus({ preventScroll: true });
   }
@@ -704,8 +792,8 @@ export class Desk extends EventTarget {
   #lift() {
     const node = this.#max === null ? null : this.#frames.get(this.#max)?.element;
     if (!node?.isConnected) return;
-    this.#hole.style.flexGrow = node.style.flexGrow;
     node.before(this.#hole);
+    this.#share();
     topLayer(this.#scrim, true);
     node.classList.remove("t-flash");
     node.classList.add("max");
@@ -798,9 +886,12 @@ export class Desk extends EventTarget {
   /** Lays the grid out again from its tree: on a phone, the main page alone. With no other page, the main page
    *  is shown as on a phone (class "alone"): there is nothing to move or arrange. */
   layout() {
-    const keep = this.#scrolls();
     const wide = this.isWide;
     if (!wide || this.count < 2) this.restore();
+    for (const f of this.#frames.values()) f.recompact();
+    for (const [node, id] of this.#watched) if (this.#frames.get(id)?.element !== node) this.#watch(node, id, false);
+    const keep = this.#scrolls();
+    this.#splits.clear();
     // Every page is put in the document again, which would play the ring again around those pointed to before.
     for (const f of this.#frames.values()) f.element.classList.remove("t-flash");
     this.element.classList.toggle("narrow", !wide);
@@ -809,8 +900,12 @@ export class Desk extends EventTarget {
       // Alone on a phone, the main page fills the grid, whatever share it has beside the others on a wide screen.
       const main = this.#frames.get(MAIN)!.element;
       main.style.flexGrow = "1";
+      main.classList.remove("snug");
       this.#view.replaceChildren(main);
-    } else this.#view.replaceChildren(this.#node(this.#grid.root ?? MAIN));
+    } else {
+      this.#view.replaceChildren(this.#node(this.#grid.root ?? MAIN));
+      this.#share();
+    }
     // Laid out again under a maximized page (a page beside it changed): it is put over everything again.
     if (this.#max !== null) this.#lift();
     this.#heads();
@@ -835,6 +930,7 @@ export class Desk extends EventTarget {
         const out: Node[] = [];
         if (this.isWide && this.count > 1) {
           const on = this.#max === id;
+          if (!on && f.view?.compact) out.push(compactButton(this.#compact.has(id), 16, () => this.compact(id, !this.#compact.has(id))));
           if (on) out.push(...(this.#alone?.tools(16) ?? []));
           out.push(maxButton(on, 16, () => (on ? this.restore() : this.maximize(id))));
         }
@@ -885,8 +981,11 @@ export class Desk extends EventTarget {
         this.elsewhere(ref);
         return true;
       },
-      onShow: () => {
+      compact: () => this.#isCompact(id) && this.#max !== id,
+      onShow: (f) => {
         if (this.#max === id) this.#alone?.fit();
+        // Another page showing in it, or one that says something else now, may have a compact version or none.
+        if (this.#frames.get(id) === f && f.element.classList.contains("snug") !== this.#isCompact(id)) this.#share();
       },
       onMove: (f) => {
         // What the other heads offer (Pop out, or "In the grid") depends on what this one shows.
@@ -902,21 +1001,74 @@ export class Desk extends EventTarget {
   #node(n: GridNode): HTMLElement {
     if (!isSplit(n)) {
       const node = this.#frames.get(n)!.element;
-      node.style.flexGrow = String(share(this.#grid.root, this.#w, n));
       node.dataset.key = n;
       return node;
     }
     const split = el("div", `t-desk-split t-desk-${n.dir}`);
     split.dataset.key = n.id;
-    split.style.flexGrow = String(share(this.#grid.root, this.#w, n.id));
-    // Never smaller than what is in it: the desk scrolls instead.
-    split.style.minWidth = least(n, "row", "var(--page-min-w)", "var(--t-2)");
-    split.style.minHeight = least(n, "col", "var(--page-min-h)", "var(--t-2)");
+    this.#splits.set(n.id, split);
     n.items.forEach((c, i) => {
       if (i) split.append(this.#gap(n.dir));
       split.append(this.#node(c));
     });
     return split;
+  }
+
+  /** Gives each page and split its share of the room, where they are in the document: a compact page in a column
+   *  takes only what is on it. `up`: which way the split around it runs. */
+  #share(n: GridNode | null = this.#grid.root, up?: "row" | "col") {
+    if (!n || !this.isWide) return;
+    const key = nodeKey(n);
+    const small = snug(n, (id) => this.#isCompact(id));
+    const put = (node: HTMLElement) => {
+      node.style.flexGrow = small && up === "col" ? "0" : grow(share(this.#grid.root, this.#w, key));
+      node.classList.toggle("snug", small);
+    };
+    if (!isSplit(n)) {
+      const node = this.#frames.get(n)?.element;
+      if (!node) return;
+      put(node);
+      this.#watch(node, n, small);
+      if (this.#max !== n) return;
+      put(this.#hole);
+      this.#hole.style.height = small ? `${this.#heights.get(n) ?? 0}px` : "";
+      return;
+    }
+    const split = this.#splits.get(n.id);
+    if (!split) return;
+    put(split);
+    // Never smaller than what is in it: the desk scrolls instead.
+    split.style.minWidth = least(n, "row", "var(--page-min-w)", "var(--t-2)");
+    split.style.minHeight = least(n, "col", (id) => (this.#isCompact(id) ? `${this.#heights.get(id) ?? 0}px` : "var(--page-min-h)"), "var(--t-2)");
+    for (const c of n.items) this.#share(c, n.dir);
+    for (const gap of split.children) if (gap.classList.contains("t-desk-gap")) gap.classList.toggle("still", !this.#sides(gap));
+  }
+
+  /** From now on (or no longer) how high a compact page is, is known: the splits around it need that room. */
+  #watch(node: Element, id: string, on: boolean) {
+    if (on === this.#watched.has(node)) return;
+    if (on) {
+      this.#watched.set(node, id);
+      this.#watcher.observe(node);
+    } else {
+      this.#watched.delete(node);
+      this.#watcher.unobserve(node);
+      this.#heights.delete(id);
+    }
+  }
+
+  /** The two that share the room when `gap` is dragged: its neighbours, or in a column the nearest on each side
+   *  that is not as high as what is on it. Null when a side has none: there is nothing to drag. */
+  #sides(gap: Element): [HTMLElement, HTMLElement] | null {
+    const col = gap.parentElement!.classList.contains("t-desk-col");
+    const near = (step: "previousElementSibling" | "nextElementSibling") => {
+      let n = gap[step];
+      while (n && (n.classList.contains("t-desk-gap") || (col && n.classList.contains("snug")))) n = n[step];
+      return n as HTMLElement | null;
+    };
+    const a = near("previousElementSibling");
+    const b = near("nextElementSibling");
+    return a && b ? [a, b] : null;
   }
 
   /** The gap between two neighbours: dragged to share the room between them, double-clicked to share it equally. */
@@ -927,8 +1079,9 @@ export class Desk extends EventTarget {
     gap.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
       event.preventDefault();
-      const a = gap.previousElementSibling as HTMLElement;
-      const b = gap.nextElementSibling as HTMLElement;
+      const sides = this.#sides(gap);
+      if (!sides) return;
+      const [a, b] = sides;
       const row = dir === "row";
       const ra = a.getBoundingClientRect();
       const rb = b.getBoundingClientRect();
@@ -947,10 +1100,12 @@ export class Desk extends EventTarget {
       const at = where(gap);
       const others = [...this.element.querySelectorAll<HTMLElement>(".t-desk-gap")]
         .filter((g) => g !== gap && g.getAttribute("aria-orientation") === gap.getAttribute("aria-orientation") && !a.contains(g) && !b.contains(g))
+        // One across a compact page from this one moves with it as well.
+        .filter((g) => g.parentElement !== gap.parentElement || this.#sides(g)?.[0] !== a)
         .map((g) => ({ gap: g, at: where(g) }));
       // And where one of the two neighbours is as wide (or as tall) as others in its split, so they are
       // easily made the same size: the ones it is then like are outlined.
-      const items = [...gap.parentElement!.children].filter((c): c is HTMLElement => !c.classList.contains("t-desk-gap"));
+      const items = [...gap.parentElement!.children].filter((c): c is HTMLElement => !c.classList.contains("t-desk-gap") && (row || !c.classList.contains("snug")));
       const sizes = alike(
         items.map((c) => (row ? c.getBoundingClientRect().width : c.getBoundingClientRect().height)),
         items.indexOf(a),
@@ -992,8 +1147,8 @@ export class Desk extends EventTarget {
           const [x, y] = resize(px, w0, by, min);
           this.#w[a.dataset.key!] = x;
           this.#w[b.dataset.key!] = y;
-          a.style.flexGrow = String(x);
-          b.style.flexGrow = String(y);
+          a.style.flexGrow = grow(x);
+          b.style.flexGrow = grow(y);
         };
         put(delta);
         // Whether it got there, or the least size of a neighbour kept it short.
@@ -1027,12 +1182,13 @@ export class Desk extends EventTarget {
       gap.addEventListener("pointercancel", up);
     });
     gap.addEventListener("dblclick", () => {
-      const a = gap.previousElementSibling as HTMLElement;
-      const b = gap.nextElementSibling as HTMLElement;
+      const sides = this.#sides(gap);
+      if (!sides) return;
+      const [a, b] = sides;
       const even = ((this.#w[a.dataset.key!] ?? 1) + (this.#w[b.dataset.key!] ?? 1)) / 2;
       this.#w[a.dataset.key!] = even;
       this.#w[b.dataset.key!] = even;
-      a.style.flexGrow = b.style.flexGrow = String(even);
+      a.style.flexGrow = b.style.flexGrow = grow(even);
       this.#save();
     });
     return gap;
@@ -1058,12 +1214,14 @@ export class Desk extends EventTarget {
     this.dispatchEvent(new Event("change"));
   }
 
-  /** The arrangement as it is now: the tree, how big each part is beside its neighbours, and each page's pages.
+  /** The arrangement as it is now: the tree, how big each part is beside its neighbours, each page's pages, and
+   *  which pages are compact.
    *  A copy, plain enough for JSON: an app keeps it (under a name, say) and gives it back to arrangeAs(). */
   get arrangement(): Arrangement {
     const stacks: Record<string, PageRef[]> = {};
     for (const id of leaves(this.#grid.root)) if (id !== MAIN) stacks[id] = this.#frames.get(id)!.stack.map((r) => ({ ...r }));
-    return JSON.parse(JSON.stringify({ root: this.#grid.root, w: this.#w, stacks, next: this.#next })) as Arrangement;
+    const compact = leaves(this.#grid.root).filter((id) => this.#compact.has(id));
+    return JSON.parse(JSON.stringify({ root: this.#grid.root, w: this.#w, stacks, next: this.#next, ...(compact.length ? { compact } : {}) })) as Arrangement;
   }
 
   /** Puts the grid in an arrangement that arrangement() gave, at once: the pages of now go, and its pages are
@@ -1075,6 +1233,7 @@ export class Desk extends EventTarget {
     for (const id of [...this.#frames.keys()]) if (id !== MAIN) this.#frames.delete(id);
     this.#grid = { root: MAIN };
     this.#w = {};
+    this.#compact.clear();
     this.#take(kept);
     this.#settle();
   }
@@ -1105,7 +1264,7 @@ export class Desk extends EventTarget {
   /** Makes the grid from a kept arrangement, over the main page alone. */
   #take(raw: unknown) {
     if (!raw || typeof raw !== "object") return;
-    const kept = raw as { root?: unknown; w?: unknown; stacks?: unknown; next?: unknown };
+    const kept = raw as { root?: unknown; w?: unknown; stacks?: unknown; next?: unknown; compact?: unknown };
     const stacks = kept.stacks && typeof kept.stacks === "object" ? (kept.stacks as Record<string, unknown>) : {};
     const good = (s: unknown): s is PageRef[] => Array.isArray(s) && s.length > 0 && s.every((r) => r && typeof r === "object" && typeof (r as PageRef).kind === "string");
     let grid: Grid = { root: normalize(kept.root) };
@@ -1133,6 +1292,7 @@ export class Desk extends EventTarget {
       this.#frames.set(id, this.#frame(id, stack));
     }
     this.#grid = grid;
+    if (Array.isArray(kept.compact)) for (const id of leaves(grid.root)) if (kept.compact.includes(id)) this.#compact.add(id);
     if (kept.w && typeof kept.w === "object") for (const [k, v] of Object.entries(kept.w)) if (typeof v === "number" && v > 0) this.#w[k] = v;
     const next = Number(kept.next);
     const most = leaves(grid.root).reduce((m, id) => Math.max(m, Number(/^p(\d+)$/.exec(id)?.[1] ?? 0)), 0);
@@ -1570,6 +1730,15 @@ class Alone {
     });
     return node;
   }
+}
+
+/** In the head of a page that has a compact version: makes it compact, or full again while it is (`on`). */
+function compactButton(on: boolean, size: number, press: () => void): HTMLButtonElement {
+  const b = button("t-btn icon small quiet t-frame-compact", on ? "Make it full again" : "Make it compact");
+  b.title = on ? "Full again: all of the page, with its title" : "Compact: only as high as what is on it, with no title";
+  b.append(icon(on ? "full" : "compact", size));
+  b.addEventListener("click", press);
+  return b;
 }
 
 /** Maximize in a page's head, or Restore while it is (`on`). */

@@ -4,6 +4,14 @@
 
 ### Added
 
+- A page of the desk may have a compact version: `compact` in what the lookup gives for it draws it. Its head
+  then has a button that makes it compact, and one that makes it full again. A compact page is only as high as
+  what is on it, also when that changes, and the pages above and below it get the rest. Its head is out of
+  sight and comes over the page, moving nothing, when the pointer is on it or the keyboard's focus is in it; on
+  a touch screen a small handle brings it. Which pages are compact is kept with the arrangement
+  (`desk.arrangement` has a new optional part, `compact`). `desk.compact(id, on)` does it from script. Pages that
+  give no compact version are as before.
+- Two icons: `compact` and `full`.
 - `Layouts`: the arrangements of a `Desk` saved under names. `new Layouts({ desk, key }).button()` is a button for
   the bar, there on a wide screen only, whose menu lists the layouts, each with a small picture of where its pages
   are, and marks the one in use. A press on one puts the pages in it at once; from the menu the open pages are

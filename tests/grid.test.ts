@@ -1,7 +1,7 @@
 // The grid's model, with the cases of Black Sun's own tests (mods/side-by-side/tests/model.test.js), where it
 // was first written for terminals.
 import { expect, test } from "bun:test";
-import { add, alike, gapAt, geometry, has, hit, landing, least, leaves, normalize, place, prune, remove, resize, share, simplify, snap, STRIP, weigh, zones, type Beside, type Grid, type GridNode, type Target } from "../src/grid.ts";
+import { add, alike, gapAt, geometry, has, hit, landing, least, leaves, normalize, place, prune, remove, resize, share, simplify, snap, snug, STRIP, weigh, zones, type Beside, type Grid, type GridNode, type Target } from "../src/grid.ts";
 
 // A tree written short: R(...) a row, C(...) a column; ids n1, n2, ... outermost first, in reading order.
 type Short = string | { dir: "row" | "col"; items: Short[] };
@@ -271,6 +271,20 @@ test("least: a split needs room for what is in it, at any depth", () => {
   expect(px(deep, "col", 160)).toBe(328);
   // An app that lets its pages be narrower gets narrower columns and rows with them.
   expect([px(two, "row", 240), px(deep, "row", 240)]).toEqual([240, 4 * 240 + 3 * 8]);
+});
+
+test("snug: only as high as what is on it, when every page in it is compact", () => {
+  const compact = (id: string) => id === "a" || id === "b";
+  expect(["a", "c"].map((id) => snug(id, compact))).toEqual([true, false]);
+  expect(snug(st(() => C("a", "b")).root!, compact)).toBe(true);
+  expect(snug(st(() => R("a", C("b", "a"))).root!, compact)).toBe(true);
+  expect(snug(st(() => C("a", R("b", "c"))).root!, compact)).toBe(false);
+});
+
+test("least: a compact page needs the room it has, the others theirs", () => {
+  const high = (id: string) => (id === "a" ? "70px" : "160px");
+  expect(least(st(() => C("a", "b")).root!, "col", high, "8px")).toBe("calc(70px + 8px + 160px)");
+  expect(least(st(() => R("a", "b")).root!, "col", high, "8px")).toBe("max(70px, 160px)");
 });
 
 test("gapAt and resize: the gap under the pointer, and two neighbours' weights after it moves", () => {
