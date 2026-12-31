@@ -4,6 +4,10 @@
 
 ### Fixed
 
+- `min` on a `Desk` is now how narrow its pages get when they are laid out too, not only while a gap is dragged:
+  with `min: 240`, more pages that are short menus and lists fit beside each other before the desk scrolls. An
+  app that says nothing keeps 320px. An app that set `min` already sees it take effect now.
+- The pages beside a maximized one no longer move or change size under it.
 - Pages stacked in a column on the desk are no longer covered by the page beside them, nor by the one below:
   a column or a row of pages is never smaller than what is in it, at any depth, and when there is no room the
   desk scrolls.

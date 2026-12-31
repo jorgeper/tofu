@@ -317,7 +317,8 @@
    it has no other page, the main page fills it alone, without a head. */
 .t-desk {
   /* The least a page of the grid gets, across and down. A split is at least as big as what is in it (pages.ts
-     works that out from these), so where there is no room the desk scrolls and no page covers another. */
+     works that out from these), so where there is no room the desk scrolls and no page covers another. An app
+     sets the width with the desk's `min`. */
   --page-min-w: 320px;
   --page-min-h: 160px;
   position: relative;
@@ -563,8 +564,10 @@
   background: var(--t-scrim);
 }
 
-.t-desk-hole {
+/* As big as the page it stands for, its border too, so nothing beside it moves. */
+.t-desk .t-desk-hole {
   flex: 1 1 0;
+  border: 0.5px solid transparent;
   min-width: var(--page-min-w);
   min-height: var(--page-min-h);
 }
