@@ -6,13 +6,14 @@
    bun run shots --update    save these as the pictures to compare with from now on
 
    Pictures are kept in .shots/ on this machine only: fonts differ between machines, so they are not shared.
-   It needs Chromium once: bunx playwright-core install chromium (or CHROME=/path/to/chrome). */
+   scripts/browser.ts finds the browser; CHROME=/path/to/chrome names another. */
 
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdir, rm } from "node:fs/promises";
 import pixelmatch from "pixelmatch";
-import { chromium, type Browser } from "playwright-core";
+import type { Browser } from "playwright-core";
 import { PNG } from "pngjs";
+import { openBrowser } from "./browser.ts";
 import { pages, startDemo } from "./server.ts";
 import { fileURLToPath } from "node:url";
 
@@ -35,7 +36,7 @@ const schemes = ["light", "dark"] as const;
 const server = startDemo(0, { hmr: false });
 let browser: Browser;
 try {
-  browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
+  browser = await openBrowser();
 } catch (error) {
   console.error(`No Chromium to take pictures with. Run:\n\n  bunx playwright-core install chromium\n\nor set CHROME to a Chrome or Chromium.\n\n${(error as Error).message.split("\n")[0]}`);
   server.stop(true);
@@ -44,28 +45,31 @@ try {
 
 const result = { same: [] as string[], changed: [] as string[], added: [] as string[], errors: [] as string[] };
 
-for (const path of pages) {
-  for (const view of views) {
-    for (const scheme of schemes) {
-      const name = `${path === "/" ? "components" : path.slice(1)}-${view.name}-${scheme}`;
-      const context = await browser.newContext({
-        viewport: { width: view.width, height: view.height },
-        colorScheme: scheme,
-        reducedMotion: "reduce",
-        deviceScaleFactor: 1,
-      });
-      const page = await context.newPage();
-      page.on("pageerror", (e) => result.errors.push(`${name}: ${e.message}`));
-      page.on("console", (m) => m.type() === "error" && result.errors.push(`${name}: ${m.text()}`));
-      await page.goto(new URL(path, server.url).href, { waitUntil: "networkidle" });
-      // Long enough for the sample apps' pretend loading to finish.
-      await page.waitForTimeout(900);
-      const file = `${name}.png`;
-      await page.screenshot({ path: dirs.current + file, fullPage: true });
-      await context.close();
-      compare(file, name);
-    }
-  }
+const shots = pages.flatMap((path) => views.flatMap((view) => schemes.map((scheme) => ({ path, view, scheme }))));
+
+// Four at a time: they do not depend on each other.
+await Promise.all(Array.from({ length: 4 }, async () => {
+  for (let shot = shots.shift(); shot; shot = shots.shift()) await take(shot);
+}));
+
+async function take({ path, view, scheme }: (typeof shots)[number]) {
+  const name = `${path === "/" ? "components" : path.slice(1)}-${view.name}-${scheme}`;
+  const context = await browser.newContext({
+    viewport: { width: view.width, height: view.height },
+    colorScheme: scheme,
+    reducedMotion: "reduce",
+    deviceScaleFactor: 1,
+  });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => result.errors.push(`${name}: ${e.message}`));
+  page.on("console", (m) => m.type() === "error" && result.errors.push(`${name}: ${m.text()}`));
+  await page.goto(new URL(path, server.url).href, { waitUntil: "networkidle" });
+  // Long enough for the sample apps' pretend loading to finish.
+  await page.waitForTimeout(900);
+  const file = `${name}.png`;
+  await page.screenshot({ path: dirs.current + file, fullPage: true });
+  await context.close();
+  compare(file, name);
 }
 
 function compare(file: string, name: string) {

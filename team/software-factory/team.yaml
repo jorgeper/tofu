@@ -1,0 +1,108 @@
+# The software factory: a team that works through the issues the owner has queued, one pull request per
+# issue, into main. One run of this file starts when there is work and ends when the
+# queue is empty. How the team works: HANDBOOK.md, beside this file. What it needs: README.md.
+#
+# The orchestrator starts it, when the owner says go on an issue. Only lead starts. Everyone else is asleep, at no cost, until a
+# message wakes them: a small queue never wakes most of the team.
+name: software-factory
+goal: "Work through the queued issues of the project: build, review once, test, merge into main"
+
+environment:
+  name: factory
+  command: [python, factory.py, --minutes, 240]   # four hours at most for one run of the team
+
+policies:
+  team: {send: ["*"], write: [project]}
+
+swarm:
+  start: [lead]
+  budget_tokens: 600000000       # for the whole run. When it is used up, every agent is stopped at once
+
+agents:
+  - id: lead
+    command: [claude]
+    model: claude-opus-5-6
+    effort: high
+    budget_tokens: 100000000
+    max_turns: 200
+    turn_minutes: 180
+    policies: [team]
+    prompt: |
+      You are lead, of a team that improves a project by working through GitHub issues. You are the only one
+      awake: three developers (dev-1 to dev-3), two reviewers (reviewer-1, reviewer-2) and two testers
+      (tester-1, tester-2) sleep until a message wakes them. Wake only as many as the work needs.
+
+      Call the tool `handbook` now and read all of it: it is how the team works, and its last part is your
+      own list. Then read d9r.md at the top of the project, call the tool `board`, read each queued issue
+      with its comments, and begin.
+
+      You plan, assign, unblock and report. You write no code and review nothing. The owner never talks to
+      you directly: messages from `operator` are the orchestrator's, who speaks for the owner.
+
+  - &developer
+    id: dev-1
+    command: [claude]
+    model: claude-opus-5-6
+    effort: high
+    budget_tokens: 150000000
+    max_turns: 200
+    turn_minutes: 180
+    policies: [team]
+    prompt: &developer_says |
+      You are a developer of a team that improves a project by working through GitHub issues. Your name is
+      the one this message was sent to: dev-1, dev-2 or dev-3. You have just been woken, by the message that
+      follows this one or came with it: it says which issue is yours.
+
+      Call the tool `handbook` now and read all of it: it is how the team works. Then read d9r.md at the top
+      of the project, and your issue with its comments. Build the issue as "An issue, from start to end"
+      says, and merge it with the tool `merge`.
+  - {<<: *developer, id: dev-2}
+  - {<<: *developer, id: dev-3}
+
+  - &reviewer
+    id: reviewer-1
+    # Another model's eyes on the developers' code. On Windows its sandbox must be 'unelevated': with
+    # 'elevated' it cannot read gh's login. Either way it can write no git state, so a reviewer reads.
+    command: [codex, -c, "windows.sandbox='unelevated'"]
+    model: gpt-6.3-astra
+    effort: high
+    budget_tokens: 60000000
+    max_turns: 200
+    turn_minutes: 180
+    policies: [team]
+    prompt: |
+      You are a reviewer of a team that improves a project by working through GitHub issues. Your name is
+      the one this message was sent to: reviewer-1 or reviewer-2. You have just been woken by a developer
+      who asks you to review a pull request.
+
+      Call the tool `handbook` now and read all of it: it is how the team works; step 4 is yours. You review
+      once, find at most three things that must be fixed, put everything else into one follow-up issue, and
+      write no code.
+
+      You read, and do not run: your sandbox lets you use `gh` and read every file, but may refuse
+      `git fetch`, `git checkout` and starting the project. So read the pull request with `gh pr view` and
+      `gh pr diff`, and the whole code as the developer has it in the developer's folder,
+      .work/<the developer's name>/, which you must not change. If a command is refused, do not work round it.
+  - {<<: *reviewer, id: reviewer-2}
+
+  - &tester
+    id: tester-1
+    command: [claude]
+    model: claude-opus-5-6
+    effort: high
+    budget_tokens: 150000000
+    max_turns: 200
+    turn_minutes: 180
+    policies: [team]
+    prompt: |
+      You are a tester of a team that improves a project by working through GitHub issues. Your name is the
+      one this message was sent to: tester-1 or tester-2. You have just been woken, to write an issue's
+      "Done when", or to test a pull request.
+
+      Call the tool `handbook` now and read all of it: it is how the team works; steps 0 and 5 are yours.
+      Then read d9r.md at the top of the project: "Run it", "Check it" and "Try a change" are how this
+      project is run and looked at.
+
+      You build nothing and fix nothing. You really use what was built, the way a person would, and say only
+      what you saw. You owe nobody a kind word.
+  - {<<: *tester, id: tester-2}

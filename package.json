@@ -23,7 +23,9 @@
   "scripts": {
     "demo": "bun scripts/demo.ts",
     "build:demo": "bun scripts/build-demo.ts",
+    "smoke": "bun scripts/smoke.ts",
     "shots": "bun scripts/shots.ts",
+    "check": "bun run typecheck && bun test && bun run build:demo && bun run shots",
     "icons": "bun scripts/icons.ts",
     "fonts": "bun scripts/fonts.ts",
     "test": "bun test",

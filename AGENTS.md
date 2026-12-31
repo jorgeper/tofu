@@ -38,6 +38,8 @@ app's tag is bumped.
 ```sh
 bun test            # tokens, colours, readable contrast, helpers
 bun run typecheck
+bun run smoke       # does every demo page still start
+bun run check       # everything, before a merge
 bun run shots       # before and after a change: lists every demo page that looks different
 bun run demo        # look at it
 ```
@@ -82,19 +84,5 @@ To release, with his yes:
 
 ## How work is done here
 
-This project follows the `spacemonkey-*` skills (spacemonkey-start, spacemonkey-review, spacemonkey-address, spacemonkey-done, spacemonkey-issues, spacemonkey-release, spacemonkey-deploy).
-They read this table. `spacemonkey-setup` wrote it; change a row by hand when it is wrong.
-
-| | |
-|---|---|
-| Kind | client app: a library that apps depend on by git tag; nothing is installed anywhere |
-| Worktrees | `../../src-worktrees/tofu/<slug>` (beside the folder the clones are in), on the branch `work/<slug>` |
-| After making a worktree | `bun install --frozen-lockfile` |
-| Check a change | `bun run typecheck`, then the nearest test file |
-| Check before landing | `bun run typecheck`, then `bun test`; for a change to how anything looks, `bun run shots` before and after |
-| Try a change | `PORT=<a free port> bun run demo -- --no-open` in the worktree, looked at in light, dark and at phone width (390px); not port 3000, which the main checkout's demo uses |
-| Channels | stable only: every version is a plain `vX.Y.Z` |
-| Version is kept in | the tag and the version's heading in `CHANGELOG.md` (`package.json` is not bumped) |
-| Release | the steps in "After pushing to main, ask about a release" above: the `Tofu X.Y.Z` commit, the tag pushed, the online demo rebuilt. Nothing builds on a tag |
-| Deploy | none |
-| More | the sections above: Rules, Checks, the changelog, and the release steps |
+`d9r.md` says how tofu is run, checked, tried and released, where worktrees go, and which team builds what is
+queued. Read it before you build, test or release. The rules, the changelog and the release steps are on this page.
