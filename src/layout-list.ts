@@ -17,7 +17,8 @@ export type LayoutStore = {
   /** The layouts kept: what save() was last given, or anything else when there are none yet. */
   load: () => unknown;
   /** Keeps the whole list, in its order, after each change. `change` says which one it was, for an app that
-   *  keeps each layout by itself. A promise that fails says it could not be kept: the list goes back. */
+   *  keeps each layout by itself. A promise that fails says it could not be kept: the change is
+   *  taken back. The next change waits until it has settled. */
   save: (layouts: Layout[], change: LayoutChange) => unknown;
 };
 
@@ -60,22 +61,48 @@ export function layoutPicture(arrangement: unknown, width: number, height: numbe
   return geometry(normalize(root) ?? "main", weights, width, height, { pad: 0, gap, top: 0 }).tiles.map(({ page, x, y, w, h }) => ({ x, y, w, h, main: page === "main" }));
 }
 
-/** The list as it is now, kept in a store: read from it once, and given to it after each change. */
+/** The list and which layout in it is in use: the one chosen or saved last, by its name. */
+type State = { list: Layout[]; used: string | null };
+/** A step from one state to the next; with a change, one the store has to keep first. */
+type Step = { to: (s: State) => State; change?: LayoutChange; done?: (kept: boolean) => void };
+
+/** The list as it is now, kept in a store: read from it once, and given to it after each change. The store is
+ *  given one change at a time, so a slow one never puts an older list over a newer. What is shown is what the
+ *  store has with the steps still to be kept done to it: one that fails is left out, and those after it stay. */
 export class LayoutList {
   #store: LayoutStore;
   #changed: () => void;
-  #all: Layout[] = [];
+  #kept: State;
+  #steps: Step[] = [];
+  #running = false;
   #state: "reading" | "ready" | "failed" = "reading";
   #reads = 0;
 
-  /** changed: told each time the list or its state is another. */
-  constructor(store: LayoutStore, changed: () => void) {
+  /** changed: told each time the list, its state or the layout in use is another. used: the one in use when
+   *  the app was left. */
+  constructor(store: LayoutStore, changed: () => void, used: string | null = null) {
     this.#store = store;
     this.#changed = changed;
+    this.#kept = { list: [], used };
+  }
+
+  get #now(): State {
+    return this.#steps.reduce((s, step) => step.to(s), this.#kept);
   }
 
   get all(): Layout[] {
-    return [...this.#all];
+    return [...this.#now.list];
+  }
+
+  /** The name of the layout in use, or null. */
+  get used(): string | null {
+    const { list, used } = this.#now;
+    return (used !== null && layoutNamed(list, used)?.name) || null;
+  }
+
+  /** The same, without what the store has not kept yet: what to remember for the next time. */
+  get usedKept(): string | null {
+    return this.#kept.used;
   }
 
   /** Until it is "ready" nothing can be saved: that would put a list of one over those that were not read. */
@@ -101,39 +128,66 @@ export class LayoutList {
   /** Another list in place of this one, as the store has it now. It is not given back to the store. */
   take(raw: unknown) {
     this.#reads++;
-    this.#all = layoutsFrom(raw);
+    this.#kept = { ...this.#kept, list: layoutsFrom(raw) };
     this.#state = "ready";
     this.#changed();
   }
 
+  /** Marks `layout`, one of the list, as the one in use. */
+  use({ name, arrangement }: Layout) {
+    // Found by what it holds: a rename that is not kept yet may still fail, and give its name back to another.
+    this.#steps.push({ to: ({ list }) => ({ list, used: (list.find((l) => l.arrangement === arrangement) ?? layoutNamed(list, name))?.name ?? null }) });
+    void this.#run();
+  }
+
   save(name: string, arrangement: Arrangement): Promise<boolean> {
-    return this.#put(saveLayout(this.#all, name, arrangement), { did: "save", name: name.trim() });
+    return this.#put({ did: "save", name: name.trim() }, ({ list }) => ({ list: saveLayout(list, name, arrangement), used: name.trim() }));
   }
 
   rename(was: string, name: string): Promise<boolean> {
-    return this.#put(renameLayout(this.#all, was, name), { did: "rename", name: name.trim(), was: layoutNamed(this.#all, was)?.name ?? was });
+    return this.#put({ did: "rename", name: name.trim(), was: layoutNamed(this.all, was)?.name ?? was }, ({ list, used }) => {
+      // The layout of that name that goes takes its mark with it.
+      const mark = used === null ? null : sameName(used, was) ? name.trim() : sameName(used, name) ? null : used;
+      return { list: renameLayout(list, was, name), used: mark };
+    });
   }
 
   delete(name: string): Promise<boolean> {
-    return this.#put(deleteLayout(this.#all, name), { did: "delete", name });
+    return this.#put({ did: "delete", name }, ({ list, used }) => ({ list: deleteLayout(list, name), used: used !== null && sameName(used, name) ? null : used }));
   }
 
-  /** Shows the new list at once and gives it to the store: false when that could not keep it, and the list is
-   *  then as it was, unless it has changed again since. */
-  async #put(next: Layout[], change: LayoutChange): Promise<boolean> {
-    if (this.#state !== "ready") return false;
-    const before = this.#all;
-    this.#all = next;
+  /** Shows a change at once and gives it to the store in its turn: false when that could not keep it, and the
+   *  change is then taken back. */
+  #put(change: LayoutChange, to: Step["to"]): Promise<boolean> {
+    if (this.#state !== "ready") return Promise.resolve(false);
+    return new Promise((done) => {
+      this.#steps.push({ to, change, done });
+      void this.#run();
+    });
+  }
+
+  async #run() {
     this.#changed();
-    try {
-      await this.#store.save([...next], change);
-      return true;
-    } catch {
-      if (this.#all === next) {
-        this.#all = before;
-        this.#changed();
+    if (this.#running) return;
+    this.#running = true;
+    for (let step = this.#steps[0]; step; step = this.#steps[0]) {
+      let kept = true;
+      if (step.change) {
+        const { list } = step.to(this.#kept);
+        // The same list: what it was about is gone, as a layout whose save has just failed.
+        kept = list !== this.#kept.list;
+        try {
+          if (kept) await this.#store.save([...list], step.change);
+        } catch {
+          kept = false;
+        }
       }
-      return false;
+      // From the list as it is by now: another may have been taken meanwhile.
+      if (kept) this.#kept = step.to(this.#kept);
+      this.#steps.shift();
+      this.#changed();
+      step.done?.(kept);
     }
+    this.#running = false;
   }
 }

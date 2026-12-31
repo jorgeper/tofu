@@ -87,3 +87,84 @@ test("a list handed over while the store is still being read is not put back by 
   await reading;
   expect(names(list.all)).toEqual(["Evening"]);
 });
+
+/** A store whose saves wait until they are let go, in the order they came. */
+function slow() {
+  const saves: { list: string[]; keep: () => void; fail: () => void }[] = [];
+  const save = (all: Layout[]) => new Promise<void>((keep, fail) => void saves.push({ list: names(all), keep, fail: () => fail(new Error("offline")) }));
+  return { saves, store: { load: () => two, save } };
+}
+const settle = () => new Promise((r) => setTimeout(r, 0));
+
+test("a change made while another is being kept waits for it, so the newest list is the last one kept", async () => {
+  const { saves, store } = slow();
+  const list = new LayoutList(store, () => {});
+  await list.read();
+  const saved = list.save("Noon", arr("p3"));
+  const renamed = list.rename("Noon", "Lunch");
+  await settle();
+  expect(saves.length).toBe(1);
+  expect(names(list.all)).toEqual(["Morning", "Evening", "Lunch"]);
+  saves[0]!.keep();
+  await settle();
+  expect(saves.map((s) => s.list)).toEqual([["Morning", "Evening", "Noon"], ["Morning", "Evening", "Lunch"]]);
+  saves[1]!.keep();
+  expect(await Promise.all([saved, renamed])).toEqual([true, true]);
+});
+
+test("a failed change is taken back alone: one after it is kept without it, and one about it fails too", async () => {
+  const { saves, store } = slow();
+  const list = new LayoutList(store, () => {});
+  await list.read();
+  const done = Promise.all([list.save("Noon", arr("p3")), list.rename("Noon", "Lunch"), list.delete("Morning")]);
+  saves[0]!.fail();
+  await settle();
+  expect(saves.map((s) => s.list)).toEqual([["Morning", "Evening", "Noon"], ["Evening"]]);
+  saves[1]!.keep();
+  expect(await done).toEqual([false, false, true]);
+  expect(names(list.all)).toEqual(["Evening"]);
+});
+
+test("the mark goes back when a save over another layout fails, unless one was chosen since", async () => {
+  const { saves, store } = slow();
+  const list = new LayoutList(store, () => {}, "Morning");
+  await list.read();
+  const first = list.save("Evening", arr("p3"));
+  expect(list.used).toBe("Evening");
+  expect(list.usedKept).toBe("Morning");
+  saves[0]!.fail();
+  await first;
+  expect([list.used, list.usedKept]).toEqual(["Morning", "Morning"]);
+  const second = list.save("Morning", arr("p3"));
+  list.use(list.all[1]!);
+  saves[1]!.fail();
+  await second;
+  expect([list.used, list.usedKept]).toEqual(["Evening", "Evening"]);
+});
+
+test("the mark follows a rename, and goes with a layout that a rename replaces or that is deleted", async () => {
+  const marked = async (used: string, act: (l: LayoutList) => Promise<boolean>) => {
+    const list = new LayoutList({ load: () => two, save: () => {} }, () => {}, used);
+    await list.read();
+    await act(list);
+    return list.used;
+  };
+  expect(await marked("Morning", (l) => l.rename("Morning", "Early"))).toBe("Early");
+  expect(await marked("Morning", (l) => l.rename("Evening", "Morning"))).toBe(null);
+  expect(await marked("Evening", (l) => l.rename("Evening", "Morning"))).toBe("Morning");
+  expect(await marked("Morning", (l) => l.delete("Morning"))).toBe(null);
+  expect(await marked("Morning", (l) => l.delete("Evening"))).toBe("Morning");
+});
+
+test("a layout chosen under its new name keeps the mark when that rename fails", async () => {
+  const { saves, store } = slow();
+  const list = new LayoutList(store, () => {});
+  await list.read();
+  const renamed = list.rename("Morning", "Evening");
+  list.use(list.all[0]!);
+  expect(list.used).toBe("Evening");
+  saves[0]!.fail();
+  expect(await renamed).toBe(false);
+  await settle();
+  expect(list.used).toBe("Morning");
+});

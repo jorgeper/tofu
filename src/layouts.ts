@@ -44,14 +44,21 @@ export class Layouts {
   #desk: Desk;
   #key: string;
   #list: LayoutList;
-  #used: string | null;
   #menus: { button: HTMLButtonElement; menu: HTMLElement }[] = [];
 
   constructor(options: LayoutsOptions) {
     this.#desk = options.desk;
     this.#key = options.key;
-    this.#used = read(`${this.#key}.used`);
-    this.#list = new LayoutList(options.store ?? browserStore(this.#key), () => this.#draw());
+    let was = read(`${this.#key}.used`);
+    this.#list = new LayoutList(
+      options.store ?? browserStore(this.#key),
+      () => {
+        const used = this.#list.usedKept;
+        if (used !== was) write(`${this.#key}.used`, (was = used));
+        this.#draw();
+      },
+      was,
+    );
     void this.#list.read();
     // Changed in another tab of this browser.
     if (!options.store) window.addEventListener("storage", (e) => e.key === this.#key && void this.#list.read());
@@ -66,7 +73,7 @@ export class Layouts {
 
   /** The name of the layout in use, the one chosen or saved last, or null. */
   get used(): string | null {
-    return (this.#used !== null && layoutNamed(this.#list.all, this.#used)?.name) || null;
+    return this.#list.used;
   }
 
   /** Shows this list from now on: the store's layouts were changed somewhere else. The pages stay as they are. */
@@ -79,7 +86,7 @@ export class Layouts {
     const layout = layoutNamed(this.#list.all, name);
     if (!layout) return false;
     this.#desk.arrangeAs(layout.arrangement);
-    this.#mark(layout.name);
+    this.#list.use(layout);
     return true;
   }
 
@@ -173,9 +180,7 @@ export class Layouts {
   }
 
   async #save(name: string) {
-    const kept = this.#list.save(name, this.#desk.arrangement);
-    this.#mark(name);
-    this.#say(await kept, "The layout could not be saved");
+    this.#say(await this.#list.save(name, this.#desk.arrangement), "The layout could not be saved");
   }
 
   async #rename(was: string) {
@@ -183,12 +188,7 @@ export class Layouts {
     if (!name || name === was) return;
     const there = layoutNamed(this.#list.all, name);
     if (there && !sameName(name, was) && !(await ask({ title: `Replace “${there.name}”?`, body: "There is a layout of that name already. It will be deleted.", ok: "Replace", danger: true }))) return;
-    const { used } = this;
-    const kept = this.#list.rename(was, name);
-    if (used === was) this.#mark(name);
-    const ok = await kept;
-    if (!ok && used === was) this.#mark(was);
-    this.#say(ok, "The layout could not be renamed");
+    this.#say(await this.#list.rename(was, name), "The layout could not be renamed");
   }
 
   async #delete(name: string) {
@@ -198,12 +198,6 @@ export class Layouts {
 
   #say(ok: boolean, words: string) {
     if (!ok) toast(words, { tone: "bad" });
-  }
-
-  #mark(name: string) {
-    this.#used = name;
-    write(`${this.#key}.used`, name);
-    this.#draw();
   }
 }
 
@@ -230,9 +224,10 @@ function read(key: string): string | null {
   }
 }
 
-function write(key: string, value: string): boolean {
+function write(key: string, value: string | null): boolean {
   try {
-    localStorage.setItem(key, value);
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
     return true;
   } catch {
     return false;
