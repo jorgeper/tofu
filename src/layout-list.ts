@@ -63,12 +63,16 @@ export function layoutPicture(arrangement: unknown, width: number, height: numbe
 
 /** The list and which layout in it is in use: the one chosen or saved last, by its name. */
 type State = { list: Layout[]; used: string | null };
-/** A step from one state to the next; with a change, one the store has to keep first. */
-type Step = { to: (s: State) => State; change?: LayoutChange; done?: (kept: boolean) => void };
+/** A step from one state to the next; with a change, one the store has to keep first. fits: whether the layouts
+ *  it names are still those it was asked for; begun: it was, and the store has been given it. */
+type Step = { to: (s: State) => State; fits?: (list: Layout[]) => boolean; begun?: boolean; change?: LayoutChange; done?: (kept: boolean) => void };
+const after = (s: State, step: Step): State => (step.begun || !step.fits || step.fits(s.list) ? step.to(s) : s);
 
 /** The list as it is now, kept in a store: read from it once, and given to it after each change. The store is
  *  given one change at a time, so a slow one never puts an older list over a newer. What is shown is what the
- *  store has with the steps still to be kept done to it: one that fails is left out, and those after it stay. */
+ *  store has with the steps still to be kept done to it: one that fails is left out, and those after it stay,
+ *  unless a name they use then stands for another layout than when they were asked for. Those fail too: the
+ *  person never said that one could be saved over, or deleted. */
 export class LayoutList {
   #store: LayoutStore;
   #changed: () => void;
@@ -87,7 +91,7 @@ export class LayoutList {
   }
 
   get #now(): State {
-    return this.#steps.reduce((s, step) => step.to(s), this.#kept);
+    return this.#steps.reduce(after, this.#kept);
   }
 
   get all(): Layout[] {
@@ -160,8 +164,11 @@ export class LayoutList {
    *  change is then taken back. */
   #put(change: LayoutChange, to: Step["to"]): Promise<boolean> {
     if (this.#state !== "ready") return Promise.resolve(false);
+    // What is under each name the change is about, as the person saw it.
+    const under = (list: Layout[]) => JSON.stringify([change.name, change.was ?? change.name].map((n) => layoutNamed(list, n)?.arrangement ?? null));
+    const asked = under(this.all);
     return new Promise((done) => {
-      this.#steps.push({ to, change, done });
+      this.#steps.push({ to, change, done, fits: (list) => under(list) === asked });
       void this.#run();
     });
   }
@@ -173,9 +180,10 @@ export class LayoutList {
     for (let step = this.#steps[0]; step; step = this.#steps[0]) {
       let kept = true;
       if (step.change) {
-        const { list } = step.to(this.#kept);
-        // The same list: what it was about is gone, as a layout whose save has just failed.
+        const { list } = after(this.#kept, step);
+        // The same list: it does not fit any more, or what it was about is gone.
         kept = list !== this.#kept.list;
+        step.begun = kept;
         try {
           if (kept) await this.#store.save([...list], step.change);
         } catch {

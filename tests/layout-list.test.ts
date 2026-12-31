@@ -168,3 +168,33 @@ test("a layout chosen under its new name keeps the mark when that rename fails",
   await settle();
   expect(list.used).toBe("Morning");
 });
+
+test("when a rename fails, what was asked for after it never touches the layout that gets its name back", async () => {
+  // Morning is free once it is called Early, so saving under it asked nothing; and a deleted Evening was Morning.
+  for (const [to, then] of [
+    ["Early", (l: LayoutList) => l.save("Morning", arr("p3"))],
+    ["Evening", (l: LayoutList) => l.delete("Evening")],
+    ["Evening", (l: LayoutList) => l.rename("Evening", "Night")],
+  ] as const) {
+    const { saves, store } = slow();
+    const list = new LayoutList(store, () => {});
+    await list.read();
+    const done = Promise.all([list.rename("Morning", to), then(list)]);
+    saves[0]!.fail();
+    expect(await done).toEqual([false, false]);
+    expect(saves.length).toBe(1);
+    expect(list.all).toEqual(two);
+  }
+});
+
+test("a change the store sends back as another list while it is being kept is still that change", async () => {
+  const { saves, store } = slow();
+  const list = new LayoutList(store, () => {}, "Morning");
+  await list.read();
+  const saved = list.save("Noon", arr("p3"));
+  list.take([...two, { name: "Noon", arrangement: arr("p3") }]);
+  saves[0]!.keep();
+  expect(await saved).toBe(true);
+  expect(names(list.all)).toEqual(["Morning", "Evening", "Noon"]);
+  expect(list.used).toBe("Noon");
+});
