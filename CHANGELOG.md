@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added
+
+- `Layouts`: the arrangements of a `Desk` saved under names. `new Layouts({ desk, key }).button()` is a button for
+  the bar, there on a wide screen only, whose menu lists the layouts, each with a small picture of where its pages
+  are, and marks the one in use. A press on one puts the pages in it at once; from the menu the open pages are
+  saved under a name, and a layout is renamed, saved over (after asking) and deleted. They are kept in the browser,
+  or where the app says, with a `store` that loads and saves the list, and `layouts.take(list)` shows a list that
+  another device changed. An app that built such a menu on `desk.arrangement` can drop it.
+- Two icons: `layouts` and `save`.
+
 ### Fixed
 
 - `min` on a `Desk` is now how narrow its pages get when they are laid out too, not only while a gap is dragged:

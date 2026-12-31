@@ -29,6 +29,8 @@ const pick: Record<string, string> = {
   "pop-out": "square-arrow-out-up-right",
   "pop-in": "square-arrow-down-left",
   arrange: "layout-panel-left",
+  layouts: "layout-dashboard",
+  save: "save",
   star: "star",
   archive: "archive",
   undo: "undo-2",
