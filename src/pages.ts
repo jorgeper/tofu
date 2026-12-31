@@ -46,7 +46,7 @@ import { buttonsInUse, pageButtons, useAgain, type PageButton } from "./page-but
 import { classOf, classTail, firstClass, stackClass } from "./page-class.ts";
 import { pageIcon, type PageIcon } from "./page-icon.ts";
 import { chosen, fitOf, keepSize, keptUnder, pulled, sizesOf, type Edge, type Fit, type Kept, type PageSize, type Size, type Sizes } from "./fit.ts";
-import { add, alike, geometry, hit, inside, isSplit, landing, leaves, nodeKey, normalize, place, remove, resize, share, snap, SNAP, weigh, zones, type Box, type Choice, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
+import { add, alike, geometry, hit, inside, isSplit, landing, least, leaves, nodeKey, normalize, place, remove, resize, share, snap, SNAP, weigh, zones, type Box, type Choice, type Grid, type GridNode, type Hit, type Rect, type Target, type Weights } from "./grid.ts";
 
 export type PageRef = { kind: string; about?: string };
 
@@ -906,6 +906,9 @@ export class Desk extends EventTarget {
     const split = el("div", `t-desk-split t-desk-${n.dir}`);
     split.dataset.key = n.id;
     split.style.flexGrow = String(share(this.#grid.root, this.#w, n.id));
+    // Never smaller than what is in it: the desk scrolls instead.
+    split.style.minWidth = least(n, "row", "var(--page-min-w)", "var(--t-2)");
+    split.style.minHeight = least(n, "col", "var(--page-min-h)", "var(--t-2)");
     n.items.forEach((c, i) => {
       if (i) split.append(this.#gap(n.dir));
       split.append(this.#node(c));
@@ -929,7 +932,12 @@ export class Desk extends EventTarget {
       const px: [number, number] = row ? [ra.width, rb.width] : [ra.height, rb.height];
       const w0: [number, number] = [this.#w[a.dataset.key!] ?? 1, this.#w[b.dataset.key!] ?? 1];
       const start = row ? event.clientX : event.clientY;
-      const min = Math.min(row ? (this.#o.min ?? 320) : 140, (px[0] + px[1]) / 2 - 1);
+      // The least each of the two gets: what the styles hold it to, which for a split is what is in it.
+      const leastOf = (node: HTMLElement) => {
+        const css = getComputedStyle(node);
+        return row ? Math.max(this.#o.min ?? 0, parseFloat(css.minWidth) || 0) : parseFloat(css.minHeight) || 0;
+      };
+      const min: [number, number] = [leastOf(a), leastOf(b)];
       // The other gaps that run the same way and stay where they are while this one moves (those inside the
       // two neighbours move with it): the lines this one snaps to, so pages' edges end up in line.
       const where = (g: Element) => (row ? g.getBoundingClientRect().left : g.getBoundingClientRect().top);
@@ -986,7 +994,7 @@ export class Desk extends EventTarget {
         };
         put(delta);
         // Whether it got there, or the least size of a neighbour kept it short.
-        const reached = px[0] + delta >= min && px[1] - delta >= min;
+        const reached = px[0] + delta >= min[0] && px[1] - delta >= min[1];
         // On a line, it is put exactly on it: a neighbour's share is not all of its size (its border is not
         // shared out), so the gap can be a little off where the sums say, and in line means to the pixel.
         const held = delta !== raw && reached;
