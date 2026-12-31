@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed
+
+- Pages stacked in a column on the desk are no longer covered by the page beside them, nor by the one below:
+  a column or a row of pages is never smaller than what is in it, at any depth, and when there is no room the
+  desk scrolls.
+
 ## 0.36.0 (2026-12-25)
 
 ### Added
