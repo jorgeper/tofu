@@ -377,6 +377,88 @@
   overflow: hidden;
 }
 
+/* A compact page is only as high as what is on it (pages.ts gives it no share of a column's height). Beside
+   other pages, with nothing above or below it, it stays so at the top and the desk shows under it. */
+.t-desk-split.t-desk-col > .snug {
+  flex-basis: auto;
+  flex-shrink: 0;
+}
+
+.t-desk-split.t-desk-row > .t-frame.snug {
+  align-self: flex-start;
+}
+
+/* Never lower than its head, which comes over it. */
+.t-desk:not(.narrow, .alone) .t-frame.compact {
+  position: relative;
+  min-height: max(var(--t-tap), calc(44px * var(--t-density)));
+}
+
+.t-frame.compact > .t-frame-body {
+  flex: none;
+  padding-bottom: var(--t-3);
+  overflow: hidden;
+}
+
+/* Its head is out of sight, but there for a screen reader and for Tab. It comes over the page, so nothing moves:
+   under the pointer, with the keyboard's focus or an open menu in it, or brought by the handle. */
+.t-desk:not(.narrow, .alone) .t-frame.compact > .t-frame-head {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  /* Nothing of the page shows through. */
+  background: linear-gradient(var(--t-hover) 0 0), var(--t-elevated);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-dur-1) var(--t-ease);
+}
+
+.t-desk:not(.narrow, .alone) .t-frame.compact:is(.headed, :has(:focus-visible, .t-menu:popover-open)) > .t-frame-head {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .t-desk:not(.narrow, .alone) .t-frame.compact:hover > .t-frame-head {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* Where nothing can be pointed at: a short bar at the top of a compact page. A press on it brings the head. */
+.t-frame-handle {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  width: 72px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.t-frame-handle::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  border-radius: var(--t-r-pill);
+  background: var(--t-muted);
+  transform: translateX(-50%);
+}
+
+@media (hover: none) {
+  .t-frame-handle {
+    display: block;
+  }
+}
+
 /* The pages beside the main page look as they do in the drawer. */
 .t-desk .t-frame:not([data-page="main"]) {
   background: var(--t-surface-2);
@@ -418,7 +500,7 @@
 }
 
 /* A raised page's head is a band a little lighter than the page, so the page is not one flat shade. */
-.t-desk:not(.narrow, .alone) .t-frame[data-ground="raised"] > .t-frame-head {
+.t-desk:not(.narrow, .alone) .t-frame[data-ground="raised"]:not(.compact) > .t-frame-head {
   background: var(--t-hover);
 }
 
@@ -564,12 +646,26 @@
   background: var(--t-scrim);
 }
 
-/* As big as the page it stands for, its border too, so nothing beside it moves. */
+/* As big as the page it stands for, its border too, so nothing beside it moves. For a compact page pages.ts
+   gives it that page's height. */
 .t-desk .t-desk-hole {
   flex: 1 1 0;
   border: 0.5px solid transparent;
   min-width: var(--page-min-w);
   min-height: var(--page-min-h);
+}
+
+.t-desk .t-desk-hole.snug {
+  box-sizing: border-box;
+  min-height: 0;
+}
+
+.t-desk-split.t-desk-row > .t-desk-hole.snug {
+  align-self: flex-start;
+}
+
+.t-desk-split.t-desk-col > .t-desk-hole.snug {
+  flex: none;
 }
 
 @keyframes t-max-in {
@@ -609,6 +705,15 @@
 .t-desk-gap:hover::after,
 .t-desk-gap.on::after {
   background: var(--t-accent);
+}
+
+/* Nothing to share: on one side of it every page is only as high as what is on it. */
+.t-desk-split > .t-desk-gap.still {
+  cursor: default;
+}
+
+.t-desk-split > .t-desk-gap.still::after {
+  background: none;
 }
 
 /* Over a page (or a group of them) that a dragged gap just made the same size as its neighbour: it shows
