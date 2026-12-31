@@ -801,6 +801,8 @@ export class Desk extends EventTarget {
     const keep = this.#scrolls();
     const wide = this.isWide;
     if (!wide || this.count < 2) this.restore();
+    // Every page is put in the document again, which would play the ring again around those pointed to before.
+    for (const f of this.#frames.values()) f.element.classList.remove("t-flash");
     this.element.classList.toggle("narrow", !wide);
     this.element.classList.toggle("alone", this.count < 2);
     if (!wide) {
