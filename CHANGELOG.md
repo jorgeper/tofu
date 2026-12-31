@@ -4,6 +4,13 @@
 
 ### Added
 
+- A person can choose how large the text is. `<html data-text-size="smaller">`, `"small"` or `"large"`, or
+  `setTextSize()`, makes all text 82%, 90% or 112% of the usual, at any density; space, icons and pictures stay
+  as they are, and a page that sets none looks as before. On a touch screen a field that is typed in stays at
+  16px or more. At `large`, the names in a list's rows, on cards and on attachments wrap instead of being cut.
+  An app that draws text outside CSS reads `textScale()` and hears of a change with
+  `watchTextSize()`. An app that multiplied the `--t-text-…` tokens itself can drop that. The app keeps the choice.
+- `--t-text-scale` and `--t-field-min`, for text and fields an app sizes itself.
 - A page of the desk may have a compact version: `compact` in what the lookup gives for it draws it. Its head
   then has a button that makes it compact, and one that makes it full again. A compact page is only as high as
   what is on it, also when that changes, and the pages above and below it get the rest. Its head is out of

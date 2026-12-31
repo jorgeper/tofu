@@ -171,11 +171,18 @@
   white-space: normal;
 }
 
+/* Large text has less room on a line: its words wrap too, so none are cut that were not before. */
+:where(:root[data-text-size="large"]) :is(.t-item-title, .t-item-sub) {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 /* Labels at the end of a row's second line. */
 .t-item-sub > .t-chip {
   margin-left: calc(6px * var(--t-density));
   padding: 1px var(--t-2);
-  font-size: 11px;
+  font-size: calc(11px * var(--t-text-scale));
   vertical-align: 1px;
 }
 

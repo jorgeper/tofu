@@ -198,7 +198,7 @@ button.t-answer-row {
   border: 0;
   background: transparent;
   color: var(--t-text);
-  font: 400 max(16px, var(--t-text-md)) / 1.45 var(--t-font);
+  font: 400 max(var(--t-field-min), calc(16px * var(--t-text-scale))) / 1.45 var(--t-font);
   resize: vertical;
   field-sizing: content;
 }

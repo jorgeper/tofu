@@ -1,6 +1,6 @@
 /* The components page: its colour swatches, and what its example buttons do. */
 
-import { ask, askText, checklist, chooseOne, compare, connection, copy, draft, during, eachRow, findPick, form, fullScreen, order, type PageIcon, pageRow, slots, tile, track, PALETTES, setPalette, swatches as paletteStrip, type DictationSource, drawPager, icons, pick as pickOne, Settings, settingsGroup, Sheet, type TofuDictate, type TofuTree, toast, viewImage, type Wait } from "../src/index.ts";
+import { ask, askText, checklist, chooseOne, compare, connection, copy, draft, during, eachRow, findPick, form, fullScreen, order, type PageIcon, pageRow, slots, tile, track, PALETTES, setPalette, setTextSize, swatches as paletteStrip, type DictationSource, drawPager, icons, pick as pickOne, Settings, settingsGroup, Sheet, textScale, type TextSize, type TofuDictate, type TofuTree, toast, viewImage, type Wait, watchTextSize } from "../src/index.ts";
 import { addFolder, loadAll, loadFolders } from "./folders.ts";
 import { motionChoice, showMarkup } from "./common.ts";
 
@@ -407,6 +407,33 @@ densitySeg.addEventListener("click", (event) => {
   else document.documentElement.dataset.density = density;
   for (const b of densitySeg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === pressed));
 });
+
+// Text size: the same way. The canvas is text no stylesheet reaches: it is drawn again when the size changes.
+const textSizeSeg = document.querySelector("#text-size-seg")!;
+textSizeSeg.addEventListener("click", (event) => {
+  const pressed = (event.target as Element).closest<HTMLButtonElement>("button");
+  if (pressed) setTextSize(pressed.value as TextSize);
+});
+const textCanvas = document.querySelector<HTMLCanvasElement>("#text-size-canvas")!;
+function drawTextSize() {
+  const dots = devicePixelRatio;
+  textCanvas.width = 260 * dots;
+  textCanvas.height = 32 * dots;
+  const pen = textCanvas.getContext("2d")!;
+  const style = getComputedStyle(textCanvas);
+  pen.scale(dots, dots);
+  pen.font = `${15 * textScale()}px ${style.fontFamily}`;
+  pen.fillStyle = style.color;
+  pen.textBaseline = "middle";
+  pen.fillText(`Drawn by a script at ${Math.round(textScale() * 100)}%`, 0, 16);
+}
+watchTextSize((size) => {
+  for (const b of textSizeSeg.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.value === size));
+  drawTextSize();
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawTextSize);
+addEventListener("tofu-theme", drawTextSize);
+void document.fonts.load("15px Nunito").then(drawTextSize, drawTextSize);
 
 // An answer to tick: what is sent shows as a toast, and the list locks as it was sent.
 const answer = checklist({
